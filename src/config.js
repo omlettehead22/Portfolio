@@ -82,6 +82,8 @@ export const AMBIENT = {
   shootingStarEverySec: [7, 20],   // at night
   planeEverySec: [35, 70],         // a blinking plane light at night
   lampFlickerEverySec: [6, 15],    // one street lamp stutters now and then
+  breathMs: 4200,                  // at night lamps and building lights swell and fade over this long
+  breathDepth: 0.3,                // how far they fade at the bottom of a breath, at full night
   rotorFps: { large: 7, medium: 9, small: 11 }, // rotor frames per second: big rotors turn slower
   flameFps: 18,           // how often the gas flame's fire moves on
 };

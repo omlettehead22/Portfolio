@@ -266,7 +266,7 @@ export default class Ambient {
   // --- lights on the street ----------------------------------------------------
 
   addLamp(glow, pool) {
-    this.lamps.push({ glow, pool, phase: Math.random() * Math.PI * 2, dip: 0 });
+    this.lamps.push({ glow, pool, phase: Math.random() * Math.PI * 2, dip: 0, scale: glow.scaleX });
   }
 
   // Lights drawn into a building or scenery sprite (see FIXTURES in config.js).
@@ -282,7 +282,7 @@ export default class Ambient {
         .setBlendMode(Phaser.BlendModes.ADD)
         .setTint(0xffb45c)
         .setDepth(DEPTH.fixture);
-      this.fixtures.push({ glow });
+      this.fixtures.push({ glow, phase: Math.random() * Math.PI * 2 });
     }
     if (fx.flare) {
       const [fx0, fy0] = at(fx.flare);
@@ -369,7 +369,7 @@ export default class Ambient {
     const cloudTint = mix(L.light, 0x2c3858, L.night);
     for (const c of this.clouds) c.sprite.setTint(cloudTint).setAlpha(1 - L.night * 0.55);
     for (const w of this.windows) w.sprite.setAlpha(L.night);
-    for (const f of this.fixtures) f.glow.setAlpha(L.glow * 0.9);
+    // (building lights breathe in update)
     for (const r of this.rotors) {
       if (r.lit) r.night.setTint(L.light);
       else {
@@ -393,9 +393,13 @@ export default class Ambient {
     for (const b of this.streetBeacons) b.setAlpha(this.light.night * (blink ? 1 : 0));
     this.turnRotors();
 
-    // street lamps breathe a little, and one now and then stutters
+    // At night the lights breathe: a slow swell and fade, each lamp and each
+    // building light at its own pace, deeper the darker it is. On the ambient
+    // clock, so they hold still while paused. A lamp now and then stutters.
+    const breath = (phase, period) =>
+      this.calm ? 1 : 1 - A.breathDepth * this.light.night * (0.5 - 0.5 * Math.cos((this.clock / period) * Math.PI * 2 + phase));
     for (const lamp of this.lamps) {
-      let level = this.calm ? 1 : 0.96 + 0.04 * Math.sin(time / 900 + lamp.phase);
+      let level = breath(lamp.phase, A.breathMs);
       if (lamp.dip > 0 && !this.frozen) {
         lamp.dip = Math.max(0, lamp.dip - delta / 450);
         // a soft stutter: eased between a few levels, never cutting to dark
@@ -405,8 +409,12 @@ export default class Ambient {
         level *= Phaser.Math.Linear(steps[k], steps[Math.min(k + 1, steps.length - 1)], at - k);
       }
       lamp.glow.setAlpha(this.light.glow * level);
+      // the halo swells a touch with the light (no change in daylight)
+      if (!this.calm) lamp.glow.setScale(lamp.scale * (1 + 0.06 * this.light.night * (level - 1 + A.breathDepth) / A.breathDepth));
       lamp.pool?.setAlpha(this.light.glow * level * 0.5);
     }
+
+    for (const f of this.fixtures) f.glow.setAlpha(this.light.glow * 0.9 * breath(f.phase, A.breathMs * 1.3));
 
     // the flare never goes out: the fire burns on, its glow bright at night, faint by day
     for (const f of this.flares) {

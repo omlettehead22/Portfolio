@@ -14,7 +14,6 @@ const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, back: 4, ground: 
 
 // Props that cast a contact shadow: anything standing on the street in front of
 // the buildings that is solid down to the ground (not plants, not the fence).
-const CASTS_SHADOW = new Set(["crates", "charger", "van", "transformer", "h2_cylinder", "lamp", "cart", "bicycle", "forklift", "solar_panel"]);
 
 export default class World extends Phaser.Scene {
   constructor() {
@@ -138,6 +137,49 @@ export default class World extends Phaser.Scene {
     return key;
   }
 
+  // The part of a sprite you can stand on: the longest run of columns whose
+  // first drawn pixel is at (or within a pixel of) the sprite's top, read from
+  // the art itself, so a cable, a bonnet or a lower ledge beside it is not
+  // mistaken for a surface. Returns [left, top, width] in sprite pixels.
+  topEdge(atlas, frame) {
+    const f = this.textures.getFrame(atlas, frame);
+    const tops = [];
+    for (let x = 0; x < f.width; x++) {
+      let y = 0;
+      while (y < f.height && this.textures.getPixelAlpha(x, y, atlas, frame) === 0) y++;
+      tops.push(y);
+    }
+    const highest = Math.min(...tops);
+    let best = [0, 0];
+    for (let x = 0, start = -1; x <= tops.length; x++) {
+      const on = x < tops.length && tops[x] <= highest + 1;
+      if (on && start < 0) start = x;
+      if (!on && start >= 0) {
+        if (x - start > best[1]) best = [start, x - start];
+        start = -1;
+      }
+    }
+    // a pixel in from each end, so you do not stand on the outline's corner
+    return [best[0] + 1, highest, Math.max(2, best[1] - 2)];
+  }
+
+  // How wide a prop meets the ground: the span of its lowest few rows (legs,
+  // wheels and posts included), in sprite pixels.
+  footprint(atlas, frame) {
+    const f = this.textures.getFrame(atlas, frame);
+    let lo = f.width;
+    let hi = -1;
+    for (let y = Math.max(0, f.height - 3); y < f.height; y++) {
+      for (let x = 0; x < f.width; x++) {
+        if (this.textures.getPixelAlpha(x, y, atlas, frame) > 0) {
+          lo = Math.min(lo, x);
+          hi = Math.max(hi, x);
+        }
+      }
+    }
+    return hi >= lo ? hi - lo + 1 : f.width;
+  }
+
   addShadow(x, width) {
     this.shadows ??= [];
     const s = this.add.image(Math.round(x), WORLD.groundY + 1, this.shadowTexture(width)).setDepth(DEPTH.shadow);
@@ -192,9 +234,14 @@ export default class World extends Phaser.Scene {
 
   addGround() {
     const h = VIEW.height - WORLD.groundY;
+    // The paving's walkable top is a light band 4 pixels deep. Drawn from
+    // groundY, everything stood on its very back row, against the backdrop,
+    // and looked pasted on. Raised by half the band, feet, bases, wheels and
+    // walls stand in the middle of the walkway, with paving behind them too.
+    const sink = 2;
     this.lit.push(
       this.add
-        .tileSprite(0, WORLD.groundY, WORLD.width, h, "props", "tile_street")
+        .tileSprite(0, WORLD.groundY - sink, WORLD.width, h + sink, "props", "tile_street")
         .setTileScale(GROUND_SCALE)
         .setOrigin(0)
         .setDepth(DEPTH.ground)
@@ -235,7 +282,7 @@ export default class World extends Phaser.Scene {
         const top = WORLD.groundY - img.displayHeight;
         const surfaces = Array.isArray(item.platform)
           ? item.platform.map(([sx, sy, sw]) => [left + sx * scale, top + sy * scale, sw * scale])
-          : [[left + 3, top, img.displayWidth - 6]];
+          : [this.topEdge(atlas, item.sprite)].map(([sx, sy, sw]) => [left + sx * scale, top + sy * scale, sw * scale]);
         for (const [zx, zy, zw] of surfaces) {
           // Deep enough that even a slow frame (see fps.min in game.js) cannot
           // carry a falling player straight through it.
@@ -263,7 +310,9 @@ export default class World extends Phaser.Scene {
         );
       }
       if (atlas === "buildings") this.ambient.addFixtures(item.sprite, item.x, scale);
-      if (CASTS_SHADOW.has(item.sprite) && !item.back && !item.lift) this.addShadow(item.x, img.displayWidth * 0.8);
+      // every prop standing on the paving gets a contact shadow, as wide as
+      // the part of it that meets the ground (lifted props stand on a slab)
+      if (!item.lift && atlas === "props") this.addShadow(item.x, Math.max(6, this.footprint(atlas, item.sprite) * scale + 4));
     }
   }
 
