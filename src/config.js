@@ -246,9 +246,10 @@ export const NPCS = [
     },
   },
   { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
-  // the ladder leans on the workshop's left-hand pillar (x is its right rail);
-  // he steps on, climbs, works a while at the top and comes back down
-  { x: 2660, sheet: "ladder", play: [0, 1, 2, 3, 3, 3, 3, 3, 3, 2, 1, 0], fps: 1.8, rest: 3000 },
+  // the ladder leans on the workshop's left-hand pillar (x is its right rail).
+  // His sheet's last two frames show him in another outfit, so he climbs on
+  // the first two, as drawn
+  { x: 2660, sheet: "ladder", play: [0, 1], fps: 1.2, rest: 1600 },
   // reading on a bench outside the library
   { x: 2920, sheet: "bench", play: [0, 1, 2, 3], fps: 4, rest: 3500 },
   { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },

@@ -1,27 +1,27 @@
 {
  "elder": {
   "frames": 4,
-  "w": 24,
-  "h": 38,
-  "anchor": 10
+  "w": 25,
+  "h": 40,
+  "anchor": 11
  },
  "valve": {
   "frames": 6,
-  "w": 30,
-  "h": 39,
-  "anchor": 10
+  "w": 32,
+  "h": 42,
+  "anchor": 12
  },
  "laptop": {
   "frames": 4,
-  "w": 33,
-  "h": 37,
-  "anchor": 16
+  "w": 38,
+  "h": 43,
+  "anchor": 19
  },
  "vest": {
   "frames": 8,
-  "w": 23,
-  "h": 37,
-  "anchor": 11
+  "w": 26,
+  "h": 44,
+  "anchor": 12
  },
  "trolley": {
   "frames": 6,
@@ -31,20 +31,20 @@
  },
  "ladder": {
   "frames": 4,
-  "w": 21,
-  "h": 47,
-  "anchor": 20
+  "w": 23,
+  "h": 50,
+  "anchor": 22
  },
  "bench": {
   "frames": 4,
-  "w": 32,
-  "h": 30,
-  "anchor": 16
+  "w": 38,
+  "h": 36,
+  "anchor": 20
  },
  "bike": {
   "frames": 4,
-  "w": 42,
-  "h": 42,
-  "anchor": 20
+  "w": 46,
+  "h": 46,
+  "anchor": 22
  }
 }
