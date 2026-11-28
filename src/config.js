@@ -214,12 +214,12 @@ export const NPCS = [
   },
   {
     // his sheet has no real walk (the feet hardly move between frames), so he
-    // stands: shifts his weight, checks his phone, and waves as you pass
+    // stands, glances at his phone now and then, and waves as you pass
     x: 1440,
     sheet: "vest",
-    play: [5, 3, 5, 4, 5, 7, 7, 5],
-    fps: 1.5,
-    rest: 1500,
+    play: [5, 5, 7, 7, 5],
+    fps: 1,
+    rest: 3000,
     talkFrame: 6,
     wave: true,
     turns: true,

@@ -1110,7 +1110,13 @@ def npcs():
         thick = 3 if name in ("laptop", "ladder") else 2  # (a page turn, a pedal stroke or a bending body would lose detail)
         region = 0.45 if furniture else 1.0
         placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
-        placed = keep_motion_only(steady_colours(placed), thick)
+        placed = steady_colours(placed)
+        # Rebuilding frames from their common pixels only works where a small
+        # part moves against still furniture (hands at a desk, a page on a
+        # bench). On a whole moving body it mixes parts of different frames
+        # (a hat from one, legs from another), which plays as glitching.
+        if name in ("laptop", "bench"):
+            placed = keep_motion_only(placed, thick)
         if anchor == "rail":
             placed = still_ladder(placed)
         placed = [drop_specks(f) for f in placed]
