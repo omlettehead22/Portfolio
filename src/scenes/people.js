@@ -89,7 +89,9 @@ export default class People {
       else {
         if (cfg.turns) sprite.setFlipX(Math.abs(d) < LOOK_RANGE ? d < 0 : p.faceLeft);
         // look up from work to talk while you stand by them
-        if (cfg.talkFrame !== undefined && cfg.say) this.hold(p, Math.abs(d) <= TALK_RANGE ? cfg.talkFrame : null);
+        // (or, for someone who only waves, while you pass close by)
+        const range = cfg.say ? TALK_RANGE : cfg.wave ? NEAR : -1;
+        if (cfg.talkFrame !== undefined) this.hold(p, Math.abs(d) <= range ? cfg.talkFrame : null);
       }
       p.shadow?.setX(Math.round(sprite.x));
     }

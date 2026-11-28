@@ -35,7 +35,7 @@ export const VIEW = {
 export const WORLD = {
   width: 3240,  // nine buildings 320 pixels apart, about seven screens
   groundY: 238, // y of the surface the player walks on
-  startX: 240,  // where a first-time visitor appears (outside the welcome hall)
+  startX: 170,  // where a first-time visitor appears (outside the welcome hall, by its door)
   skyRows: 66,  // height of the sky above the horizon line in the background art
 };
 
@@ -139,6 +139,7 @@ export const GROUND_SCALE = 2; // the paving, drawn at the same pixel size as th
 export const SCENERY = [
   // the welcome hall where you start is the About building: see "about" in public/projects.json
   { x: 205, sprite: "lamp", scale: 2, glow: true },
+  // (between the lamp and the bush: the coder at his desk, in NPCS)
   { x: 285, sprite: "bush" },
   { x: 345, sprite: "pine", scale: 2, back: true },
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
@@ -181,7 +182,8 @@ export const SCENERY = [
 //   sheet:    which animation in npcs.png (see npcs_meta.json); or frame: a still
 //             pose from character.png (the older sheet)
 //   play:     frame order of the loop, at fps; rest: a pause in ms between loops
-//   talkFrame: the frame shown while they speak to you (looking up from work)
+//   talkFrame: the frame shown while they speak to you (looking up from work),
+//             or, with wave, while you pass close by
 //   turns:    turns to face you as you pass (only people without a desk, bench...)
 //   walk:     paces between from and to at speed (px/s); stops while you are near
 //             (still: standing frame, near: frame shown then, such as a wave)
@@ -192,8 +194,8 @@ export const NPCS = [
     x: 655,
     sheet: "elder",
     play: [1, 2, 3, 2],
-    fps: 3,
-    rest: 1200,
+    fps: 2,
+    rest: 1800,
     talkFrame: 0,
     faceLeft: true,
     turns: true,
@@ -203,16 +205,24 @@ export const NPCS = [
     },
   },
   {
+    // two steps per six frames, about 20 pixels of ground: speed = 20 * fps / 6,
+    // so his feet stay planted instead of sliding
     sheet: "trolley",
-    walk: { from: 1050, to: 1200, speed: 24 },
+    walk: { from: 1050, to: 1200, speed: 15 },
     play: [0, 1, 2, 3, 4, 5],
-    fps: 7,
+    fps: 4.5,
   },
   {
+    // his sheet has no real walk (the feet hardly move between frames), so he
+    // stands: shifts his weight, checks his phone, and waves as you pass
+    x: 1440,
     sheet: "vest",
-    walk: { from: 1350, to: 1530, speed: 30, still: 5, near: 6 },
-    play: [0, 1, 2, 3, 4],
-    fps: 7,
+    play: [5, 3, 5, 4, 5, 7, 7, 5],
+    fps: 1.5,
+    rest: 1500,
+    talkFrame: 6,
+    wave: true,
+    turns: true,
   },
   {
     x: 1560,
@@ -227,22 +237,21 @@ export const NPCS = [
     x: 1808,
     sheet: "valve",
     play: [0, 1, 2, 3, 4, 3, 2, 1],
-    fps: 6,
-    rest: 900,
+    fps: 4,
+    rest: 1400,
     talkFrame: 5,
     say: {
       keys: "Hop up on the crates, the van or the cart. ↓ drops you back down.",
       touch: "Hop up on the crates, the van or the cart. ▼ drops you back down.",
     },
   },
-  // at his desk against the control room's wall, left of its door
-  { x: 2050, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 4 },
+  { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
   // the ladder leans on the workshop's left-hand pillar (x is its right rail);
   // he steps on, climbs, works a while at the top and comes back down
-  { x: 2660, sheet: "ladder", play: [0, 1, 2, 3, 3, 3, 3, 3, 3, 2, 1, 0], fps: 2.5, rest: 2500 },
+  { x: 2660, sheet: "ladder", play: [0, 1, 2, 3, 3, 3, 3, 3, 3, 2, 1, 0], fps: 1.8, rest: 3000 },
   // reading on a bench outside the library
-  { x: 2920, sheet: "bench", play: [0, 1, 2, 3], fps: 6, rest: 2600 },
-  { sheet: "bike", ride: { speed: 70, x: 300 }, play: [0, 1, 2, 3], fps: 8 },
+  { x: 2920, sheet: "bench", play: [0, 1, 2, 3], fps: 4, rest: 3500 },
+  { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },
 ];
 export const TALK_RANGE = 64; // how close you must be for an NPC to speak
 

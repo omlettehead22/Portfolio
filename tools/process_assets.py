@@ -91,11 +91,15 @@ def grid_phase(edges, pitch):
 
 
 @lru_cache(maxsize=None)
-def native(name):
+def native(name, cells=None):
     """The whole sheet at one pixel per art pixel, as RGBA (magenta made transparent).
 
-    Also returns the grid (pitch, x offset, y offset) so source boxes can be mapped."""
-    cells, colours = GRIDS[name]
+    Also returns the grid (pitch, x offset, y offset) so source boxes can be mapped.
+    cells overrides the sheet's grid: a coarser grid draws the art a little
+    smaller, each art pixel taking the main colour of a slightly larger patch
+    (used to bring the street people to the player's size)."""
+    native_cells, colours = GRIDS[name]
+    cells = cells or native_cells
     src = load(name)
     h, w = src.shape[:2]
     pitch = w / cells
@@ -174,9 +178,9 @@ def clean(img):
                 img[y, x, :3] = nb[int(np.argmin(d))]
 
 
-def sprite(name, box):
+def sprite(name, box, cells=None):
     """Cut a sprite from a sheet by its box in source-picture pixels, trimmed to its content."""
-    img, (pitch, ox, oy) = native(name)
+    img, (pitch, ox, oy) = native(name, cells)
     x0, y0, x1, y1 = box
     i0, i1 = int(np.floor((x0 - ox) / pitch)), int(np.ceil((x1 - ox) / pitch))
     j0, j1 = int(np.floor((y0 - oy) / pitch)), int(np.ceil((y1 - oy) / pitch))
@@ -842,16 +846,18 @@ def books():
 # frames in equal columns. Rows: (sheet, y0, y1, columns, name, frames used,
 # anchor). The anchor is what holds still between frames: "head" for people who
 # walk, "base" for people with a desk, bench or valve, "rail" for the ladder
-# (its right-hand rail, so the ladder stays put while he climbs).
+# (its right-hand rail, so the ladder stays put while he climbs). The last value
+# sizes the row against the player (38 pixels standing): the sheets draw some
+# people bigger than others, so each row is read on a grid that much coarser.
 NPC_ROWS = [
-    ("npcs_a.jpg", 30, 246, 6, "elder", 4, "base"),
-    ("npcs_a.jpg", 270, 498, 6, "valve", 6, "base"),
-    ("npcs_a.jpg", 521, 753, 4, "laptop", 4, "base"),
-    ("npcs_a.jpg", 772, 1009, 8, "vest", 8, "head"),
-    ("npcs_b.jpg", 35, 226, 6, "trolley", 6, "base"),
-    ("npcs_b.jpg", 246, 517, 4, "ladder", 4, "rail"),
-    ("npcs_b.jpg", 542, 738, 4, "bench", 4, "base"),
-    ("npcs_b.jpg", 768, 1014, 4, "bike", 4, "base"),
+    ("npcs_a.jpg", 30, 246, 6, "elder", 4, "base", 0.95),
+    ("npcs_a.jpg", 270, 498, 6, "valve", 6, "base", 0.93),
+    ("npcs_a.jpg", 521, 753, 4, "laptop", 4, "base", 0.86),
+    ("npcs_a.jpg", 772, 1009, 8, "vest", 8, "head", 0.86),
+    ("npcs_b.jpg", 35, 226, 6, "trolley", 6, "base", 1.0),
+    ("npcs_b.jpg", 246, 517, 4, "ladder", 4, "rail", 0.93),
+    ("npcs_b.jpg", 542, 738, 4, "bench", 4, "base", 0.86),
+    ("npcs_b.jpg", 768, 1014, 4, "bike", 4, "base", 0.9),
 ]
 
 
@@ -876,10 +882,10 @@ def row_boxes(sheet, y0, y1, cols):
     return [tuple(b) for b in boxes if b[2] > b[0]]
 
 
-def sprite_masked(sheet, box):
+def sprite_masked(sheet, box, cells=None):
     """A sprite cut by its box, keeping only shapes that are mostly inside the
     box: bits of a neighbouring frame poking in at the sides are dropped."""
-    spr = sprite(sheet, box)
+    spr = sprite(sheet, box, cells)
     labels, n = ndimage.label(spr[..., 3] > 0, np.ones((3, 3)))
     if n > 1:
         sizes = ndimage.sum(np.ones(labels.shape), labels, range(1, n + 1))
@@ -935,8 +941,9 @@ def ladder_one_outfit(frames):
 
 def npcs():
     sprites, meta = {}, {}
-    for sheet, y0, y1, cols, name, count, anchor in NPC_ROWS:
-        frames = [sprite_masked(sheet, box) for box in row_boxes(sheet, y0, y1, cols)[:count]]
+    for sheet, y0, y1, cols, name, count, anchor, size in NPC_ROWS:
+        cells = round(GRIDS[sheet][0] * size)
+        frames = [sprite_masked(sheet, box, cells) for box in row_boxes(sheet, y0, y1, cols)[:count]]
         if name == "ladder":
             frames = ladder_one_outfit(frames)
 
