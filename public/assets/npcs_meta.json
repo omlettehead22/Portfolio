@@ -3,11 +3,11 @@
   "frames": 4,
   "w": 24,
   "h": 38,
-  "anchor": 9
+  "anchor": 10
  },
  "valve": {
   "frames": 6,
-  "w": 30,
+  "w": 29,
   "h": 39,
   "anchor": 10
  },
@@ -19,9 +19,9 @@
  },
  "vest": {
   "frames": 8,
-  "w": 21,
+  "w": 23,
   "h": 37,
-  "anchor": 10
+  "anchor": 11
  },
  "trolley": {
   "frames": 6,

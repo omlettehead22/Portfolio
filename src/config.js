@@ -3,13 +3,13 @@
 // --- Player feel -------------------------------------------------------------
 // Speeds are pixels per second, accelerations pixels per second squared.
 export const TUNING = {
-  speed: 140,          // top walking speed
+  speed: 105,          // top walking speed (about a brisk stride for a 38-pixel person)
   stride: 32,          // how far one walk cycle (two steps) carries you: sets the walk animation's pace
                        // so the feet stay planted instead of skating
-  runSpeed: 230,       // top speed while running (hold Shift; on touch, keep holding a direction)
+  runSpeed: 175,       // top speed while running (hold Shift; on touch, keep holding a direction)
   runAfterMs: 650,     // on touch, how long a direction is held before breaking into a run
-  acceleration: 1050,  // how quickly the player gets up to speed (higher = snappier)
-  friction: 1100,      // how quickly the player stops after letting go (lower = more slide)
+  acceleration: 800,   // how quickly the player gets up to speed (higher = snappier)
+  friction: 850,      // how quickly the player stops after letting go (lower = more slide)
   turnBoost: 1.8,      // extra push when reversing direction, so turning does not feel sluggish
   airControl: 0.55,    // share of acceleration and friction available in mid-air (0 = none, 1 = same as ground)
 

@@ -572,7 +572,7 @@ export default class World extends Phaser.Scene {
       // legs keep pace with the ground speed
       // (capped when running: these are walking legs, and at full running pace
       // the cycle turns into a blur)
-      player.anims.timeScale = Phaser.Math.Clamp(Math.abs(body.velocity.x) / T.speed, 0.4, 1.4);
+      player.anims.timeScale = Phaser.Math.Clamp(Math.abs(body.velocity.x) / T.speed, 0.4, T.runSpeed / T.speed);
     } else player.play("idle", true);
     if (!moving || !onGround) player.anims.timeScale = 1;
   }

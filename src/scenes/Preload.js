@@ -38,7 +38,8 @@ export default class Preload extends Phaser.Scene {
     this.makeTextures();
 
     const frames = (list) => this.anims.generateFrameNumbers("character", { frames: list });
-    this.anims.create({ key: "idle", frames: frames([F.idle0, F.idle1]), frameRate: 2, repeat: -1 });
+    // breathing: a calm rise and fall (the second frame lowers the upper body a pixel)
+    this.anims.create({ key: "idle", frames: frames([F.idle0, F.idle1]), frameRate: 1.25, repeat: -1 });
     // stride, passing, stride, passing; paced so one cycle covers one stride
     // at walking speed (World scales it with the actual speed)
     this.anims.create({
@@ -49,7 +50,7 @@ export default class Preload extends Phaser.Scene {
     });
     this.anims.create({ key: "rise", frames: frames([F.jump_up]), frameRate: 1 });
     for (const npc of ["npc_scientist", "npc_technician", "npc_delivery"]) {
-      this.anims.create({ key: npc, frames: frames([F[npc], F[`${npc}_b`]]), frameRate: 2, repeat: -1 });
+      this.anims.create({ key: npc, frames: frames([F[npc], F[`${npc}_b`]]), frameRate: 1.25, repeat: -1 });
     }
     this.anims.create({ key: "fall", frames: frames([F.jump_down]), frameRate: 1 });
 

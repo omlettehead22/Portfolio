@@ -939,6 +939,136 @@ def ladder_one_outfit(frames):
     return out
 
 
+def align_frames(frames, ground=True, reach=3, region=1.0):
+    """Line every frame up with the first: try each small shift and keep the one
+    where the most pixels agree (both drawn, similar colour). Each frame was
+    sampled from the sheet on its own, so they can sit a pixel apart, which
+    makes a still desk or a standing body jitter. With ground, frames only move
+    sideways, so feet and furniture stay on the pavement."""
+    m = reach
+    h = max(f.shape[0] for f in frames)
+    w = max(f.shape[1] for f in frames)
+    pad = lambda f: np.pad(f, ((m + h - f.shape[0], m), (m, m + w - f.shape[1]), (0, 0)))
+    ref = pad(frames[0]).astype(int)
+    out = [ref.astype(np.uint8)]
+    # compare only the lowest share of the frame (region): for someone at a desk
+    # or on a bench, the furniture and legs, which should not move at all
+    rows = slice(int(ref.shape[0] * (1 - region)), None)
+    for f in frames[1:]:
+        f = pad(f)
+        best, best_shift = None, (0, 0)
+        for dy in [0] if ground else range(-m, m + 1):
+            for dx in range(-m, m + 1):
+                g = np.roll(np.roll(f, dy, axis=0), dx, axis=1).astype(int)
+                g, r = g[rows], ref[rows]
+                both = (g[..., 3] > 0) & (r[..., 3] > 0)
+                near = both & (np.abs(g[..., :3] - r[..., :3]).sum(axis=2) < 90)
+                score = near.sum() - ((g[..., 3] > 0) != (r[..., 3] > 0)).sum()
+                if best is None or score > best:
+                    best, best_shift = score, (dy, dx)
+        out.append(np.roll(np.roll(f, best_shift[0], axis=0), best_shift[1], axis=1))
+    return out
+
+
+def steady_colours(frames, near=60):
+    """Where a pixel is nearly the same colour in most frames, give it exactly
+    that colour in all of them: separate sampling leaves small shading
+    differences that flicker as the frames cycle (a still desk seeming to
+    shadow over). Pixels that really change (a moving hand) differ by much
+    more than near, and are left alone."""
+    stack = np.stack(frames).astype(int)  # n, h, w, 4
+    n = len(frames)
+    solid = stack[..., 3] > 0
+    out = stack.copy()
+    for y, x in zip(*np.where(solid.sum(axis=0) >= max(2, (n + 1) // 2))):
+        cols = stack[:, y, x, :3]
+        ok = solid[:, y, x]
+        # the colour most of the drawn frames are close to
+        d = np.abs(cols[:, None, :] - cols[None, :, :]).sum(axis=2)
+        close = (d < near) & ok[:, None] & ok[None, :]
+        i = int(close.sum(axis=1).argmax())
+        group = close[i]
+        if group.sum() * 2 >= n:
+            out[group, y, x, :3] = cols[i]
+    return [f.astype(np.uint8) for f in out]
+
+
+def keep_motion_only(frames, thick=2):
+    """Each frame keeps its own pixels only where it really differs from the
+    rest: where a frame differs from the most common value of that pixel (across
+    all frames, transparency included) in a patch at least two pixels thick.
+    One-pixel slivers and specks (an outline drawn a pixel over, a desk leg a
+    shade different) take the common value instead, so furniture and still body
+    parts hold steady while hands, heads, legs and pages move."""
+    stack = np.stack(frames)  # n, h, w, 4
+    n = len(frames)
+    key = (stack[..., 0].astype(np.int64) << 24) | (stack[..., 1].astype(np.int64) << 16) | (stack[..., 2].astype(np.int64) << 8) | stack[..., 3]
+    key[stack[..., 3] == 0] = 0  # all transparent pixels are the same
+    # the most common value of each pixel
+    best = key[0].copy()
+    best_count = np.zeros(key.shape[1:], dtype=int)
+    for i in range(n):
+        count = (key == key[i]).sum(axis=0)
+        better = count > best_count
+        best[better], best_count[better] = key[i][better], count[better]
+    common = np.zeros_like(stack[0])
+    for i in range(n):
+        hit = key[i] == best
+        common[hit] = stack[i][hit]
+    out = []
+    for i in range(n):
+        differs = key[i] != best
+        moving = ndimage.binary_opening(differs, np.ones((thick, thick)))
+        moving = ndimage.binary_dilation(moving, np.ones((3, 3))) & differs
+        f = common.copy()
+        f[moving] = stack[i][moving]
+        out.append(f)
+    return out
+
+
+def still_ladder(frames):
+    """The ladder must not move while he climbs it. In the ladder's columns (solid
+    almost all the way up in most frames), any grey ladder pixel or gap takes
+    the ladder's most common value; only his clothes, skin and hat differ."""
+    stack = np.stack(frames).astype(int)
+    solid = stack[..., 3] > 0
+    n, h, w = solid.shape
+    rails = np.where(solid.mean(axis=(0, 1)) > 0.85)[0]
+    cols = set()
+    for x in rails:
+        cols.update({x - 2, x - 1, x, x + 1, x + 2})  # the rail and its outline
+    out = stack.copy()
+    for x in sorted(c for c in cols if 0 <= c < w):
+        for y in range(h):
+            vals = [tuple(stack[i, y, x]) if solid[i, y, x] else (0, 0, 0, 0) for i in range(n)]
+            common = max(set(vals), key=vals.count)
+            for i in range(n):
+                r, g, b, a = stack[i, y, x]
+                grey = a == 0 or (max(r, g, b) - min(r, g, b) < 75 and not (b > r + 90))  # his overalls are far bluer
+                if grey:
+                    out[i, y, x] = common
+    return [f.astype(np.uint8) for f in out]
+
+
+def drop_specks(frame, smallest=4):
+    """Remove loose blobs of fewer than smallest pixels (left over where one
+    frame's outline was mixed with another's), touching nothing else."""
+    labels, n = ndimage.label(frame[..., 3] > 0, np.ones((3, 3)))
+    if n > 1:
+        sizes = ndimage.sum(np.ones(labels.shape), labels, range(1, n + 1))
+        for i, size in enumerate(sizes, start=1):
+            if size < smallest:
+                frame[labels == i] = 0
+    return frame
+
+
+def trim_together(frames):
+    """Crop all frames to the area any of them uses, keeping them in register."""
+    used = np.stack([f[..., 3] > 0 for f in frames]).any(axis=0)
+    ys, xs = np.where(used)
+    return [f[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1] for f in frames], xs.min()
+
+
 def npcs():
     sprites, meta = {}, {}
     for sheet, y0, y1, cols, name, count, anchor, size in NPC_ROWS:
@@ -962,12 +1092,34 @@ def npcs():
         left = max(round(a) for a in ax)
         right = max(f.shape[1] - round(a) for f, a in zip(frames, ax))
         h = max(f.shape[0] for f in frames)
-        for i, (f, a) in enumerate(zip(frames, ax)):
+        placed = []
+        for f, a in zip(frames, ax):
             out = np.zeros((h, left + right, 4), dtype=np.uint8)
             x = left - round(a)
             out[h - f.shape[0] :, x : x + f.shape[1]] = f
-            sprites[f"{name}{i}"] = out
-        meta[name] = {"frames": count, "w": left + right, "h": h, "anchor": left}
+            placed.append(out)
+        # then line the frames up exactly and steady their colours, so only
+        # what really moves changes from frame to frame
+        reach = 3
+        # (the ladder is drawn a pixel over in one frame: only his climbing, in
+        # big patches, counts as movement there)
+        # Furniture rows line up on their lowest 45% (desk, stool, bench, legs)
+        # and count only patches three pixels thick as movement, as the props
+        # are drawn a pixel differently from frame to frame.
+        furniture = name in ("laptop", "bench", "valve", "ladder", "bike")
+        thick = 3 if name in ("laptop", "ladder") else 2  # (a page turn, a pedal stroke or a bending body would lose detail)
+        region = 0.45 if furniture else 1.0
+        placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
+        placed = keep_motion_only(steady_colours(placed), thick)
+        if anchor == "rail":
+            placed = still_ladder(placed)
+        placed = [drop_specks(f) for f in placed]
+        placed, x0 = trim_together(placed)
+        left = left + reach - x0  # the anchor, in the trimmed frames
+        for i, f in enumerate(placed):
+            sprites[f"{name}{i}"] = f
+        h, w = placed[0].shape[:2]
+        meta[name] = {"frames": count, "w": int(w), "h": int(h), "anchor": int(left)}
         print(f"npc {name:8s} {count} frames  {left + right}x{h}")
     pack_atlas(sprites, "npcs", width=512)
     (OUT / "npcs_meta.json").write_text(json.dumps(meta, indent=1) + "\n")

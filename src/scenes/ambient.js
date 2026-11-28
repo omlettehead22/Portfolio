@@ -395,10 +395,14 @@ export default class Ambient {
 
     // street lamps breathe a little, and one now and then stutters
     for (const lamp of this.lamps) {
-      let level = this.calm ? 1 : 0.9 + 0.1 * Math.sin(time / 700 + lamp.phase);
+      let level = this.calm ? 1 : 0.96 + 0.04 * Math.sin(time / 900 + lamp.phase);
       if (lamp.dip > 0 && !this.frozen) {
         lamp.dip = Math.max(0, lamp.dip - delta / 450);
-        level *= [1, 0.35, 0.8, 0.25, 0.6][Math.floor(lamp.dip * 5) % 5];
+        // a soft stutter: eased between a few levels, never cutting to dark
+        const steps = [1, 0.7, 0.9, 0.6, 0.85, 1];
+        const at = (1 - lamp.dip) * (steps.length - 1);
+        const k = Math.floor(at);
+        level *= Phaser.Math.Linear(steps[k], steps[Math.min(k + 1, steps.length - 1)], at - k);
       }
       lamp.glow.setAlpha(this.light.glow * level);
       lamp.pool?.setAlpha(this.light.glow * level * 0.5);
@@ -413,7 +417,10 @@ export default class Ambient {
           f.steps = due;
         }
       }
-      const flicker = this.calm ? 1 : 0.8 + 0.2 * Math.random();
+      // a smooth flicker from a few overlapping waves at flame-like rates
+      // (a new random level every frame strobes rather than flickers)
+      const c = this.clock / 1000;
+      const flicker = this.calm ? 1 : 0.9 + 0.05 * Math.sin(c * 9.1) + 0.03 * Math.sin(c * 15.7 + 1.3) + 0.02 * Math.sin(c * 4.3 + 2.1);
       f.glow.setAlpha((0.25 + 0.5 * this.light.night) * (this.frozen ? 1 : flicker));
       f.smoke.setParticleTint(mix(0x8d979f, 0x3a4458, this.light.night));
     }
