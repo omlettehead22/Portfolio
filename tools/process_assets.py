@@ -61,6 +61,7 @@ GRIDS = {
     "books.png": (240, 40),
     "npcs_a.png": (200, 48),
     "npcs_b.png": (200, 48),
+    "ladder.png": (303, 48),
 }
 
 
@@ -306,17 +307,20 @@ def paving(stone_tile):
     mortar, shadow, stone, light = common[0], common[1], common[-2], common[-1]
     stone_b = (stone.astype(int) * 0.92).astype(np.uint8)  # a second stone shade for variety
 
-    width, height = 64, 18
+    # The walkway's top: a lit kerb edge and three rows of stone (8 pixels at
+    # 2x), deep enough for feet, bases and their shadows to sit on, then the
+    # kerb's shadowed lip and the setts of its face.
+    width, height = 64, 20
     tile = np.zeros((height, width, 4), dtype=np.uint8)
     tile[..., 3] = 255
     tile[..., :3] = mortar
     tile[0, :, :3] = light  # kerb
-    tile[1, :, :3] = stone
-    tile[2, :, :3] = shadow
-    tile[3, :, :3] = deep
+    tile[1:4, :, :3] = stone
+    tile[4, :, :3] = shadow
+    tile[5, :, :3] = deep
 
     rnd = np.random.default_rng(7)
-    row_top, row_h = 4, 5
+    row_top, row_h = 6, 5
     offset = 0
     while row_top < height:
         # stone widths 9-13 that add up to exactly the tile width
@@ -849,7 +853,7 @@ NPC_ROWS = [
     ("npcs_a.png", 521, 753, 4, "laptop", 4, "base"),
     ("npcs_a.png", 772, 1009, 8, "vest", 8, "head"),
     ("npcs_b.png", 35, 226, 6, "trolley", 6, "base"),
-    ("npcs_b.png", 246, 517, 4, "ladder", 4, "rail"),
+    ("ladder.png", 10, 585, 12, "ladder", 12, "rail"),
     ("npcs_b.png", 542, 738, 4, "bench", 4, "base"),
     ("npcs_b.png", 768, 1014, 4, "bike", 4, "base"),
 ]
@@ -904,8 +908,10 @@ def align_frames(frames, ground=True, reach=3, region=1.0):
     ref = pad(frames[0]).astype(int)
     out = [ref.astype(np.uint8)]
     # compare only the lowest share of the frame (region): for someone at a desk
-    # or on a bench, the furniture and legs, which should not move at all
-    rows = slice(int(ref.shape[0] * (1 - region)), None)
+    # or on a bench, the furniture and legs, which should not move at all. A
+    # negative region compares the top share instead (the top of the ladder and
+    # its junction box, above where the climber reaches)
+    rows = slice(int(ref.shape[0] * (1 - region)), None) if region > 0 else slice(0, int(ref.shape[0] * -region))
     for f in frames[1:]:
         f = pad(f)
         best, best_shift = None, (0, 0)
@@ -963,9 +969,10 @@ def npcs():
         # whole-pixel nudges: furniture rows line up on their lowest 45% (desk,
         # stool, bench, bike, ladder foot), others on the whole figure; people
         # keep their feet on the pavement
-        furniture = name in ("laptop", "bench", "valve", "ladder", "bike")
-        reach = 3
-        placed = align_frames(placed, ground=anchor != "head", reach=reach, region=0.45 if furniture else 1.0)
+        furniture = name in ("laptop", "bench", "valve", "bike")
+        reach = 8 if name == "ladder" else 3
+        region = -0.2 if name == "ladder" else 0.45 if furniture else 1.0
+        placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
         placed, x0 = trim_together(placed)
         left = left + reach - x0  # the anchor, in the trimmed frames
         for i, f in enumerate(placed):

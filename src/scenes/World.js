@@ -234,11 +234,11 @@ export default class World extends Phaser.Scene {
 
   addGround() {
     const h = VIEW.height - WORLD.groundY;
-    // The paving's walkable top is a light band 4 pixels deep. Drawn from
-    // groundY, everything stood on its very back row, against the backdrop,
-    // and looked pasted on. Raised by half the band, feet, bases, wheels and
-    // walls stand in the middle of the walkway, with paving behind them too.
-    const sink = 2;
+    // The paving's walkable top is a light band 8 pixels deep. Drawn from
+    // groundY, everything would stand on its very back row, against the
+    // backdrop, and look pasted on. Raised by half the band, feet, bases,
+    // wheels and walls stand in the middle of the walkway, their shadows on it.
+    const sink = 4;
     this.lit.push(
       this.add
         .tileSprite(0, WORLD.groundY - sink, WORLD.width, h + sink, "props", "tile_street")

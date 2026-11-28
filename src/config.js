@@ -248,10 +248,17 @@ export const NPCS = [
     },
   },
   { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
-  // the ladder leans on the workshop's left-hand pillar (x is its right rail).
-  // His sheet's last two frames show him in another outfit, so he climbs on
-  // the first two, as drawn
-  { x: 2660, sheet: "ladder", play: [0, 1], fps: 1.2, rest: 1600 },
+  // The ladder leans on the workshop's left wall (x is its rail), the junction
+  // box at its top on the wall. He walks up, climbs, works on the box (sparks),
+  // takes hold and climbs back down. Frame 1 is skipped: the sheet leaves the
+  // box out of it, and it would blink.
+  {
+    x: 2657,
+    sheet: "ladder",
+    play: [0, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9, 10, 11, 5, 4, 3, 2, 0],
+    fps: 2.5,
+    rest: 2500,
+  },
   // reading on a bench outside the library
   { x: 2920, sheet: "bench", play: [0, 1, 2, 3], fps: 4, rest: 3500 },
   { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },
