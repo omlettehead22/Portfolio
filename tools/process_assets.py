@@ -993,6 +993,120 @@ def align_frames(frames, ground=True, reach=3, region=1.0):
     return out
 
 
+
+# --- the ladder worker, in two layers -------------------------------------------
+# His sheet draws the ladder, conduit and junction box again in every frame, a
+# little differently each time, and its rungs fall unevenly on the pixel grid.
+# Played in sequence, the scenery wobbled. So the scenery is drawn once, from one
+# frame: the ladder rebuilt by repeating one of its own drawn rung sections at a
+# fixed spacing, the conduit and box as that frame draws them. Each frame's
+# worker (whole, outline included, exactly as drawn) is laid over it. Nothing is
+# recoloured or resized.
+
+def worker_core(f):
+    """Pixels that can only be the worker: hat, skin, overalls, belt, boots, tool glints, sparks."""
+    r, g, b, a = (f[..., i].astype(int) for i in range(4))
+    solid = a > 0
+    orange = (r > 170) & (g > 70) & (b < 110) & (r > g + 40)          # hat, sparks
+    skin = (r > 170) & (g > 110) & (b > 70) & (r > g) & (g > b) & (r - b > 50)
+    blue = (b > r + 70) & (b > g + 15)                                   # overalls (the ladder is greyer)
+    brown = (r > g) & (g >= b) & (r < 150) & (r > 50) & (r - b > 25)     # belt, boots, pouch
+    return solid & (orange | skin | blue | brown)
+
+def worker_mask(f):
+    core = worker_core(f)
+    core = ndimage.binary_closing(core, np.ones((3, 3)))
+    # keep only sizeable blobs (stray specks of a matching colour on the ladder are not him)
+    lab, n = ndimage.label(core, np.ones((3, 3)))
+    if n:
+        sizes = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+        main = lab == (int(np.argmax(sizes)) + 1)          # the worker himself
+        near = ndimage.binary_dilation(main, np.ones((9, 9)))  # his tool, sparks
+        keep = main.copy()
+        for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+            comp = lab == i
+            hgt, wid = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            rail_like = wid <= 2 and hgt >= 4                   # a strip of ladder rail
+            if not rail_like and (comp & near).any():
+                keep |= comp
+        core = keep
+    # his outline and the dark parts of him: dark pixels touching the core
+    r, g, b = (f[..., i].astype(int) for i in range(3))
+    dark = (f[..., 3] > 0) & (r + g + b < 200)
+    ring = ndimage.binary_dilation(core, np.ones((3, 3))) & dark
+    # small enclosed pieces inside him (shading, tool) belong to him
+    body = ndimage.binary_fill_holes(core | ring) & ndimage.binary_dilation(core, np.ones((5, 5)))
+    return body
+
+def even_ladder(f, hidden):
+    """The scenery layer from one frame: the ladder rebuilt by repeating one of
+    its own drawn rung sections at a fixed spacing (straight rails, even rungs),
+    and the conduit and box as drawn in that frame, continued straight down
+    where the worker hides them."""
+    h, w = f.shape[:2]
+    solid = (f[..., 3] > 0) & ~hidden
+    open_rows = ~hidden.any(axis=1)
+    tall = np.where(solid[open_rows].mean(axis=0) > 0.85)[0]
+    runs = np.split(tall, np.where(np.diff(tall) > 1)[0] + 1)
+    rail_l, rail_r = runs[0], runs[1]
+    lad = slice(rail_l[0], rail_r[-1] + 1)          # the ladder's columns
+    inner = slice(rail_l[-1] + 1, rail_r[0])         # between its rails
+    rung = np.array([open_rows[y] and solid[y, inner].mean() > 0.8 for y in range(h)])
+    starts = [y for y in range(h) if rung[y] and (y == 0 or not rung[y - 1])]
+    thick = {s: int(np.argmin(rung[s:]) ) for s in starts}
+    gaps = np.diff(starts)
+    period = int(np.round(np.median(gaps)))
+    t_mode = int(np.median(list(thick.values())))
+    # the first fully visible section whose rung has the usual thickness and spacing
+    unit_at = next(s for s, n in zip(starts, gaps) if thick[s] == t_mode and n == period)
+    unit = f[unit_at : unit_at + period, lad].copy()
+    out = f.copy()
+    out[hidden] = 0
+    first = starts[0]
+    # the ladder from its first rung down: the one section, repeated
+    for y in range(first, h):
+        out[y, lad] = unit[(y - first) % period]
+    # the conduit and box columns (right of the ladder): as drawn; where the
+    # worker hid them, the nearest visible row above continues straight down
+    right = slice(rail_r[-1] + 1, w)
+    for y in range(h):
+        miss = hidden[y, right]
+        if miss.any():
+            yy = y - 1
+            while yy >= 0 and hidden[yy, right][miss].any():
+                yy -= 1
+            seg = out[y, right]
+            seg[miss] = out[max(yy, 0), right][miss]
+            out[y, right] = seg
+    return out, period, unit_at, t_mode
+
+
+def worker_full(f, backdrop):
+    """The whole worker: his colours, plus every dark, hair or shadow pixel
+    within two pixels of them that is not simply the ladder behind him."""
+    core = worker_mask(f)
+    r, g, b, a = (f[..., i].astype(int) for i in range(4))
+    solid = a > 0
+    near = ndimage.binary_dilation(core, np.ones((5, 5)))
+    darkish = solid & ((r + g + b < 260) | ((r > g) & (g >= b) & (r - b > 15)))
+    same = solid & (backdrop[..., 3] > 0) & (np.abs(f[..., :3].astype(int) - backdrop[..., :3].astype(int)).sum(axis=2) < 30)
+    m = core | (near & darkish & ~same)
+    # fill pinholes inside him
+    return ndimage.binary_fill_holes(m) & ndimage.binary_dilation(core, np.ones((5, 5)))
+
+
+def layer_climber(frames, base=0):
+    hidden = worker_mask(frames[base])
+    backdrop, _, _, _ = even_ladder(frames[base], hidden)
+    out = []
+    for f in frames:
+        m = worker_full(f, backdrop)
+        o = backdrop.copy()
+        o[m] = f[m]
+        out.append(o)
+    return out
+
+
 def trim_together(frames):
     """Crop all frames to the area any of them uses, keeping them in register."""
     used = np.stack([f[..., 3] > 0 for f in frames]).any(axis=0)
@@ -1046,6 +1160,8 @@ def npcs():
             placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
         else:
             placed = [np.pad(f, ((0, 0), (reach, reach), (0, 0))) for f in placed]
+        if anchor == "rail":
+            placed = layer_climber(placed)
         placed, x0 = trim_together(placed)
         left = left + reach - x0  # the anchor, in the trimmed frames
         for i, f in enumerate(placed):
