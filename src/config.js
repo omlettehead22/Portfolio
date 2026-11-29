@@ -183,7 +183,8 @@ export const SCENERY = [
 // "npcs"). Each is drawn at 1x, standing on the pavement at x.
 //   sheet:    which animation in npcs.png (see npcs_meta.json); or frame: a still
 //             pose from character.png (the older sheet)
-//   play:     frame order of the loop, at fps; rest: a pause in ms between loops
+//   play:     frame order of the loop, at fps (an entry [frame, ms] holds that
+//             frame for its own time); rest: a pause in ms between loops
 //   talkFrame: the frame shown while they speak to you (looking up from work),
 //             or, with wave, while you pass close by
 //   turns:    turns to face you as you pass (only people without a desk, bench...)
@@ -248,14 +249,18 @@ export const NPCS = [
     },
   },
   { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
-  // The ladder leans on the workshop's left wall (x is its conduit, beside the
-  // rail), the junction box at its top on the wall. He climbs, settles, works
-  // on the box (sparks), takes hold of the ladder and climbs back down.
+  // The ladder leans on the workshop's left wall (x is the ladder's middle),
+  // the junction box at its top on the wall. He climbs (quick steps), settles,
+  // works on the box (sparks), takes hold of the ladder and climbs back down.
+  // Entries are [frame, ms].
   {
-    x: 2668,
+    x: 2651,
     sheet: "ladder",
-    play: [0, 1, 2, 3, 4, 5, 5, 6, 7, 6, 7, 8, 8, 9, 2, 1, 0],
-    fps: 2.5,
+    play: [
+      [0, 700], [1, 220], [2, 220], [3, 260], [4, 400],
+      [5, 600], [6, 160], [7, 160], [5, 300], [6, 160], [7, 160], [8, 700],
+      [9, 400], [2, 220], [1, 220], [0, 220],
+    ],
     rest: 2500,
   },
   // reading on a bench outside the library

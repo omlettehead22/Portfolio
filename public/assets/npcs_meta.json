@@ -31,9 +31,9 @@
  },
  "ladder": {
   "frames": 10,
-  "w": 35,
-  "h": 115,
-  "anchor": 31
+  "w": 34,
+  "h": 113,
+  "anchor": 14
  },
  "bench": {
   "frames": 4,

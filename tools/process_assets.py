@@ -91,11 +91,70 @@ def grid_phase(edges, pitch):
     return phase
 
 
+# Sheets whose art pixels are not evenly spaced (drawn, then scaled by an
+# uneven amount): a fixed grid lands some samples on the boundary between two
+# drawn pixels, doubling outlines and thickening rungs. These are read on a grid
+# snapped to the art's own pixel edges instead (still one sample per pixel).
+SNAPPED = {"ladder.jpg"}
+
+
+def snapped_edges(profile, pitch):
+    """Pixel boundaries along one axis: from each boundary, the next is the
+    strongest colour change near one pitch further on (or exactly one pitch on,
+    if there is none)."""
+    n = len(profile)
+    floor = np.percentile(profile, 40)
+    peak = np.zeros(n, dtype=bool)
+    peak[1:-1] = (profile[1:-1] >= profile[:-2]) & (profile[1:-1] >= profile[2:]) & (profile[1:-1] > floor)
+    edges, pos = [0.0], 0.0
+    while pos + pitch * 0.5 < n:
+        lo, hi = int(np.ceil(pos + pitch * 0.6)), int(np.floor(pos + pitch * 1.45))
+        cands = [p for p in range(lo, min(hi, n - 1) + 1) if peak[p]]
+        if cands:
+            best = max(cands, key=lambda p: profile[p] - 0.15 * profile.max() * abs(p - (pos + pitch)) / pitch)
+            nxt = best + 0.5  # the change at p lies between source pixels p and p+1
+        else:
+            nxt = pos + pitch
+        edges.append(min(nxt, float(n)))
+        pos = nxt
+    return np.array(edges)
+
+
+def native_snapped(name):
+    cells, colours = GRIDS[name]
+    src = load(name)
+    h, w = src.shape[:2]
+    pitch = w / cells
+    lum = src.astype(float).sum(axis=2)
+    bx = snapped_edges(np.abs(np.diff(lum, axis=1)).sum(axis=0), pitch)
+    by = snapped_edges(np.abs(np.diff(lum, axis=0)).sum(axis=1), pitch)
+    nx, ny = len(bx) - 1, len(by) - 1
+    rgb = np.zeros((ny, nx, 3), dtype=np.uint8)
+    keyed = np.zeros((ny, nx), dtype=bool)
+    # each drawn pixel's colour: the median of its middle, away from the edges
+    for j in range(ny):
+        y0, y1 = by[j], by[j + 1]
+        ya, yb = int(np.floor(y0 + (y1 - y0) * 0.3)), int(np.ceil(y1 - (y1 - y0) * 0.3))
+        for i in range(nx):
+            x0, x1 = bx[i], bx[i + 1]
+            xa, xb = int(np.floor(x0 + (x1 - x0) * 0.3)), int(np.ceil(x1 - (x1 - x0) * 0.3))
+            patch = src[ya : max(yb, ya + 1), xa : max(xb, xa + 1)].reshape(-1, 3)
+            rgb[j, i] = np.median(patch, axis=0)
+            keyed[j, i] = magenta_mask(patch).mean() > 0.5
+    rgb = reduce_palette(rgb, ~keyed, colours)
+    out = np.dstack([rgb, np.where(keyed, 0, 255).astype(np.uint8)])
+    out[keyed, :3] = 0
+    clean(out)
+    return out, ("snapped", bx, by)
+
+
 @lru_cache(maxsize=None)
 def native(name):
     """The whole sheet at one pixel per art pixel, as RGBA (magenta made transparent).
 
     Also returns the grid (pitch, x offset, y offset) so source boxes can be mapped."""
+    if name in SNAPPED:
+        return native_snapped(name)
     cells, colours = GRIDS[name]
     src = load(name)
     h, w = src.shape[:2]
@@ -177,10 +236,16 @@ def clean(img):
 
 def sprite(name, box):
     """Cut a sprite from a sheet by its box in source-picture pixels, trimmed to its content."""
-    img, (pitch, ox, oy) = native(name)
+    img, grid = native(name)
     x0, y0, x1, y1 = box
-    i0, i1 = int(np.floor((x0 - ox) / pitch)), int(np.ceil((x1 - ox) / pitch))
-    j0, j1 = int(np.floor((y0 - oy) / pitch)), int(np.ceil((y1 - oy) / pitch))
+    if grid[0] == "snapped":
+        _, bx, by = grid
+        i0, i1 = int(np.searchsorted(bx, x0, "right")) - 1, int(np.searchsorted(bx, x1, "left"))
+        j0, j1 = int(np.searchsorted(by, y0, "right")) - 1, int(np.searchsorted(by, y1, "left"))
+    else:
+        pitch, ox, oy = grid
+        i0, i1 = int(np.floor((x0 - ox) / pitch)), int(np.ceil((x1 - ox) / pitch))
+        j0, j1 = int(np.floor((y0 - oy) / pitch)), int(np.ceil((y1 - oy) / pitch))
     part = img[max(j0, 0) : j1, max(i0, 0) : i1]
     ys, xs = np.where(part[..., 3] > 0)
     return part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1].copy()
@@ -949,9 +1014,14 @@ def npcs():
         def anchor_x(spr):
             solid = spr[..., 3] > 0
             if anchor == "rail":
-                # the rightmost column that runs most of the frame's height
-                tall = np.where(solid.sum(axis=0) > 0.6 * spr.shape[0])[0]
-                return float(tall.max())
+                # the middle of the ladder: halfway between its two rails, the
+                # first two columns that run unbroken down the frame's upper
+                # part (the conduit beside it is drawn less consistently)
+                band = solid[int(spr.shape[0] * 0.06) : int(spr.shape[0] * 0.3)]
+                tall = np.where(band.mean(axis=0) > 0.85)[0]
+                runs = np.split(tall, np.where(np.diff(tall) > 1)[0] + 1)
+                rails = [r.mean() for r in runs[:2]]
+                return float(sum(rails) / len(rails))
             rows = solid[: max(1, spr.shape[0] // 3)] if anchor == "head" else solid[-max(1, spr.shape[0] // 4) :]
             xs = np.where(rows.any(axis=0))[0]
             return (xs.min() + xs.max()) / 2
@@ -970,9 +1040,12 @@ def npcs():
         # stool, bench, bike, ladder foot), others on the whole figure; people
         # keep their feet on the pavement
         furniture = name in ("laptop", "bench", "valve", "bike")
-        reach = 8 if name == "ladder" else 3
-        region = -0.2 if name == "ladder" else 0.45 if furniture else 1.0
-        placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
+        reach = 3
+        region = 0.45 if furniture else 1.0
+        if anchor != "rail":  # the ladder is already lined up exactly on its rails
+            placed = align_frames(placed, ground=anchor != "head", reach=reach, region=region)
+        else:
+            placed = [np.pad(f, ((0, 0), (reach, reach), (0, 0))) for f in placed]
         placed, x0 = trim_together(placed)
         left = left + reach - x0  # the anchor, in the trimmed frames
         for i, f in enumerate(placed):

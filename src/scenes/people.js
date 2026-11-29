@@ -39,16 +39,20 @@ export default class People {
       const m = this.meta[cfg.sheet];
       if (!m) return null;
       const frame = (n) => `${cfg.sheet}${n}`;
-      const order = cfg.play ?? [0];
-      sprite = scene.add.sprite(x, WORLD.groundY, "npcs", frame(order[0]));
+      // an entry is a frame number, or [frame, ms] to hold that frame for its
+      // own time (a quick climb, a slow spell of work)
+      const order = (cfg.play ?? [0]).map((e) => (Array.isArray(e) ? e : [e]));
+      sprite = scene.add.sprite(x, WORLD.groundY, "npcs", frame(order[0][0]));
       // stand on the anchor (the head or the base), not the frame's middle
       sprite.setOrigin(m.anchor / m.w, 1);
       if (order.length > 1) {
         anim = `npc-${i}`;
         scene.anims.create({
           key: anim,
-          frames: order.map((n) => ({ key: "npcs", frame: frame(n) })),
-          frameRate: cfg.fps ?? 4,
+          frames: order.map(([n, ms]) => ({ key: "npcs", frame: frame(n), ...(ms ? { duration: ms } : {}) })),
+          // with per-frame times the base step is 1 ms (Phaser adds a frame's
+          // own time to it), so the times hold exactly
+          frameRate: order.some(([, ms]) => ms) ? 1000 : (cfg.fps ?? 4),
           repeat: -1,
           repeatDelay: cfg.rest ?? 0,
         });
