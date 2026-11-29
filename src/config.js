@@ -178,8 +178,8 @@ export const SCENERY = [
   // (between the lamp and the bush: the coder at his desk, in NPCS)
   { x: 285, sprite: "bush" },
   { x: 345, sprite: "pine", scale: 2, back: true },
-  // a signpost pointing down the street, and a bench to sit on
-  { x: 362, sprite: "signpost" },
+  // a pavement sign pointing down the street, and a bench to sit on
+  { x: 362, atlas: "hoardings", sprite: "sign_arrow" },
   { x: 408, sprite: "bench", platform: true },
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
   { x: 557, sprite: "flowers" },
@@ -214,7 +214,7 @@ export const SCENERY = [
   { x: 1975, sprite: "lamp", scale: 2, glow: true },
   // the control room (2080) is being fitted out: scaffolding up its front
   // (ledgers 12, 57 and 109 pixels up: a climb), and a sign by the door
-  { x: 2034, atlas: "hoardings", sprite: "scaffold", platform: [[3, 114, 89], [3, 69, 89], [13, 17, 78]] },
+  { x: 2034, atlas: "hoardings", sprite: "scaffold", platform: [[3, 114, 89], [3, 69, 89], [13, 17, 78]], inside: true },
   { x: 2150, atlas: "hoardings", sprite: "sign" },
   // 2080 to 2400: a quiet corner, a pine with a rock at its foot
   { x: 2215, sprite: "pine", scale: 2, back: true },

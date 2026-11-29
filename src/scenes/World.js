@@ -318,6 +318,9 @@ export default class World extends Phaser.Scene {
           this.physics.add.existing(zone, true);
           const c = zone.body.checkCollision;
           c.down = c.left = c.right = false;
+          // standing inside a structure (the scaffolding's ledgers), the player
+          // is drawn behind its front: its posts and braces, the hard hat
+          zone.insideDepth = item.inside ? img.depth - 0.01 : null;
           this.platforms.push(zone);
         }
       }
@@ -426,14 +429,15 @@ export default class World extends Phaser.Scene {
     this.playerShadow = this.add.image(x, WORLD.groundY + 1, this.shadowTexture(16)).setDepth(DEPTH.shadow);
     this.lit.push(player);
 
-    this.physics.add.collider(player, this.ground);
-    // land on a platform only when coming down onto its top
+    // what the player last landed on: the ground (null) or a platform
+    this.standingOn = null;
+    this.physics.add.collider(player, this.ground, () => this.landOn(null));
     // land on a platform only when coming down onto its top, and not while dropping through
     this.dropUntil = -1;
     this.physics.add.collider(
       player,
       this.platforms,
-      null,
+      (p, plat) => this.landOn(plat),
       (p, plat) => this.time.now >= this.dropUntil && p.body.prev.y + p.body.height <= plat.body.top + 4
     );
 
@@ -533,6 +537,14 @@ export default class World extends Phaser.Scene {
     const marker = this.buildings.find((b) => b.project === project)?.marker;
     if (project.kind !== "about" && project.kind !== "publications") marker?.setFrame("star");
     this.game.events.emit("open-project", project);
+  }
+
+  // Standing on the ground or a platform. Inside the scaffolding the player
+  // goes behind its front, and stays there until landing somewhere else.
+  landOn(platform) {
+    if (this.standingOn === platform) return;
+    this.standingOn = platform;
+    this.player.setDepth(platform?.insideDepth ?? DEPTH.player);
   }
 
   savePosition() {
