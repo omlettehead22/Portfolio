@@ -1,4 +1,5 @@
 import { ui, isFrozen, store, startOver } from "./state.js";
+import { savePostcard } from "./ui/postcard.js";
 import { STORAGE, WORLD } from "./config.js";
 import { setSound, soundOn, play } from "./audio.js";
 import { setupModal } from "./ui/modal.js";
@@ -73,6 +74,21 @@ help.addEventListener("close", () => {
 });
 $("help-open-pause").addEventListener("click", openHelp);
 
+// Postcard mode: the view as it is, framed and saved. From the pause menu the
+// menu closes first, so the picture is of the street and not the menu's veil
+// (the menu is HTML and never in the picture anyway).
+function postcard() {
+  if (!game) return;
+  savePostcard(game, {
+    onShot: () => game.events.emit("postcard"),
+    onSaved: () => showBanner("Postcard saved to your downloads", 2200),
+  });
+}
+$("postcard-btn").addEventListener("click", () => {
+  setPaused(false);
+  requestAnimationFrame(() => requestAnimationFrame(postcard));
+});
+
 // Start over: asks once more on the button itself, then clears progress and reloads.
 const startOverBtn = $("start-over");
 startOverBtn.addEventListener("click", () => {
@@ -137,7 +153,8 @@ const touch = setupTouch({ onAction: () => game?.events.emit("action") });
 // --- keyboard shortcuts that belong to the page rather than the game ----------
 window.addEventListener("keydown", (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "?" && !ui.modal) openHelp();
+  if ((e.key === "c" || e.key === "C") && !ui.modal && !ui.intro && !e.repeat && !e.ctrlKey && !e.metaKey) postcard();
+  else if (e.key === "?" && !ui.modal) openHelp();
   else if (e.key === "p" || e.key === "P") setPaused(!ui.paused);
   else if (e.key === "Escape" && ui.paused) setPaused(false);
 });

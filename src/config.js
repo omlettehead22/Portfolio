@@ -78,6 +78,7 @@ export const AMBIENT = {
   wind: 4,                // cloud and smoke drift, pixels per second
   windowFlickerMs: 350,   // how often one window changes
   beaconPeriodMs: 2000,   // turbine aviation lights: one blink per period
+  windPace: [0.35, 1.8],   // rotor speed (x the usual) from no wind to half of Britain's power from wind
   birdsEverySec: [18, 40],         // a flock crosses the daytime sky this often (random in range)
   shootingStarEverySec: [7, 20],   // at night
   planeEverySec: [35, 70],         // a blinking plane light at night
@@ -172,14 +173,25 @@ export const WEATHER = {
   winterMonths: [12, 1, 2],
 };
 
+// The live energy board (src/scenes/board.js, data from src/grid.js), by the
+// solar hut that holds the Agile Flex Optimiser.
+export const ENERGY_BOARD = { x: 862 };
+
+// Flat roofs you can stand on (src/scenes/World.js, addRooftops): a building
+// from projects.json, and the stretch of its roofline in the building art's own
+// pixels (from, width). The control room's roof is reached from the top of the
+// scaffolding in front of it; the telescope will stand up there.
+export const ROOFTOPS = [{ project: "control-room", from: 38, width: 54 }];
+
 export const SCENERY = [
   // the welcome hall where you start is the About building: see "about" in public/projects.json
   { x: 205, sprite: "lamp", scale: 2, glow: true },
   // (between the lamp and the bush: the coder at his desk, in NPCS)
   { x: 285, sprite: "bush" },
   { x: 345, sprite: "pine", scale: 2, back: true },
-  // a pavement sign pointing down the street, and a bench to sit on
-  { x: 362, atlas: "hoardings", sprite: "sign_arrow" },
+  // a signpost pointing down the street, and a bench to sit on
+  { x: 44, sprite: "signpost" }, // the welcome hall's own sign (taken out of its 2x art)
+  { x: 362, sprite: "signpost" },
   { x: 408, sprite: "bench", platform: true },
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
   { x: 557, sprite: "flowers" },
@@ -189,7 +201,7 @@ export const SCENERY = [
   // (the PCM lab at 1120 is still being fitted out: a sign and a cone)
   { x: 1086, atlas: "hoardings", sprite: "sign" },
   { x: 1192, atlas: "hoardings", sprite: "cone" },
-  { x: 906, sprite: "charger", platform: true }, // a step up onto the van
+  { x: 906, sprite: "charger", platform: true, id: "charger" }, // a step up onto the van; glows green when Agile power is cheap
   { x: 980, sprite: "van", scale: 2, platform: true },
   // 1120 to 1440: a small turbine on the lawn
   { x: 1216, sprite: "flowers" },

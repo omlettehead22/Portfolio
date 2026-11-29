@@ -30,6 +30,8 @@ export default class Ambient {
     this.fixtures = []; // building lights: { glow }
     this.flares = []; // { glow, smoke }
     this.rotors = []; // { night, day, size, phase, lit }
+    this.turned = 0; // seconds of turning at each rotor's own speed
+    this.windPace = 1; // how fast the rotors turn: set by setWind from the live wind share
     this.streetBeacons = [];
     this.rig = scene.cache.json.get("turbine_rig");
   }
@@ -244,6 +246,12 @@ export default class Ambient {
     return tower;
   }
 
+  // The live share of Britain's electricity coming from wind (0..100, or null
+  // when unknown): a still day turns the rotors slowly, a windy one briskly.
+  setWind(percent) {
+    this.windPace = percent === null ? 1 : Phaser.Math.Linear(A.windPace[0], A.windPace[1], Phaser.Math.Clamp(percent / 50, 0, 1));
+  }
+
   turnRotors() {
     const frames = this.rig.frames;
     const cam = this.scene.cameras.main;
@@ -255,7 +263,7 @@ export default class Ambient {
       r.night.setVisible(onScreen);
       r.day?.setVisible(onScreen);
       if (!onScreen) continue;
-      const i = this.calm ? 0 : Math.floor(r.phase + (this.clock / 1000) * r.fps) % frames;
+      const i = this.calm ? 0 : Math.floor(r.phase + this.turned * r.fps) % frames;
       if (i === r.frame) continue;
       r.frame = i;
       r.night.setFrame(`rotor_${r.size}_${i}`);
@@ -381,7 +389,11 @@ export default class Ambient {
 
   update(time, delta) {
     const cam = this.scene.cameras.main;
-    if (!this.frozen) this.clock += delta;
+    if (!this.frozen) {
+      this.clock += delta;
+      // the rotors turn at the live wind's pace (setWind), so they keep their own angle
+      this.turned += (delta / 1000) * this.windPace;
+    }
     this.moveClouds(this.clock);
     for (const w of this.windows) w.sprite.tilePositionX = Math.round(cam.scrollX * w.sprite.parallax);
     this.beacons.tilePositionX = Math.round(cam.scrollX * PARALLAX.hills);

@@ -309,6 +309,12 @@ def buildings():
     plant = sprites["hydrogen_plant"]
     stack = plant[:FLARE_TOP_ROWS, plant.shape[1] // 2 :]  # the stack is right of centre
     stack[...] = 0
+    # The welcome hall's little wooden sign, painted at the buildings' 2x, looked
+    # coarse beside the 1x props: it is taken out here and the props' signpost
+    # stands in its place (SCENERY in src/config.js), as the artist asked.
+    home = sprites["home_base"]
+    home[59:75, :17] = 0
+    home[75:, :14] = 0
     pack_atlas(sprites, "buildings")
 
 
@@ -461,32 +467,8 @@ HOARDINGS = {
 }
 
 
-# A copy of the A-frame sign for the welcome hall: the lettering painted out
-# with the board's own navy and a plain arrow down the street in the
-# lettering's cream (agreed with the artist in place of the old signpost).
-ARROW = [".....#...", "......#..", ".......#.", "#########", ".......#.", "......#..", ".....#..."]
-
-
-def arrow_sign(sign):
-    a = np.array(sign)
-    board, cream = (29, 52, 86), (236, 234, 216)
-    navy = np.all(a[..., :3] == board, axis=-1) & (a[..., 3] > 0)
-    # the board's inside: the widest navy span of the rows around the lettering
-    spans = [np.where(navy[y, 12:38])[0] for y in (14, 15, 16, 17)]
-    x0, x1 = 12 + min(sp.min() for sp in spans), 12 + max(sp.max() for sp in spans)
-    a[9:23, x0 : x1 + 1, :3] = board
-    top, left = 16 - len(ARROW) // 2, (x0 + x1) // 2 - len(ARROW[0]) // 2
-    for dy, row in enumerate(ARROW):
-        for dx, ch in enumerate(row):
-            if ch == "#":
-                a[top + dy, left + dx, :3] = cream
-    return a
-
-
 def hoardings():
-    sprites = {name: sprite("hoardings.png", box) for name, box in HOARDINGS.items()}
-    sprites["sign_arrow"] = arrow_sign(sprites["sign"])
-    pack_atlas(sprites, "hoardings")
+    pack_atlas({name: sprite("hoardings.png", box) for name, box in HOARDINGS.items()}, "hoardings")
 
 
 # --- wind turbines -----------------------------------------------------------------

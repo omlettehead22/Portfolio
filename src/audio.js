@@ -52,6 +52,11 @@ const SOUNDS = {
     { from: 659, to: 659, at: 0.36, len: 0.5, type: "triangle", vol: 0.04 },
     { from: 784, to: 784, at: 0.36, len: 0.5, type: "triangle", vol: 0.04 },
   ],
+  // a camera shutter, for a postcard
+  shutter: [
+    { noise: true, freq: 2600, q: 1.5, at: 0, len: 0.03, vol: 0.08 },
+    { noise: true, freq: 1800, q: 1.5, at: 0.07, len: 0.04, vol: 0.07 },
+  ],
   // a firework bursting far off
   pop: [
     { noise: true, freq: 500, q: 0.7, at: 0, len: 0.25, vol: 0.06 },

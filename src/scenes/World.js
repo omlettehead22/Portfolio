@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -13,6 +13,8 @@ import StreetLife from "./street.js";
 import Fireworks from "./fireworks.js";
 import Weather from "./weather.js";
 import Kit from "./kit.js";
+import EnergyBoard from "./board.js";
+import { watchGrid } from "../grid.js";
 
 const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, veil: 3.9, back: 4, ground: 5, verge: 5.05, frost: 5.06, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6, fall: 10.7 };
 
@@ -51,12 +53,21 @@ export default class World extends Phaser.Scene {
     this.weather.create();
     if (this.weather.frost) this.lit.push(this.weather.frost);
     this.addBuildings();
+    this.addRooftops();
     this.addPeople();
     this.addPlayer();
     this.kit = new Kit(this, { calm: this.calm, depth: DEPTH, lit: this.lit, sparkle: this.sparkle });
     this.kit.create(this.platforms);
+    this.addEnergyBoard();
     this.game.events.on("change-time", this.changeTime, this);
     this.game.events.once("start", this.walkOutOfHall, this);
+    // a postcard: the shutter, and a white flash (not with reduce motion)
+    const flash = () => {
+      play("shutter");
+      if (!this.calm) this.cameras.main.flash(180, 255, 255, 255);
+    };
+    this.game.events.on("postcard", flash);
+    this.events.once("shutdown", () => this.game.events.off("postcard", flash));
     this.events.once("shutdown", () => this.game.events.off("change-time", this.changeTime, this));
     this.addInput();
 
@@ -302,6 +313,7 @@ export default class World extends Phaser.Scene {
         .setScale(scale)
         .setDepth(item.front ? depth + 0.2 : depth);
       this.lit.push(img);
+      if (item.id === "charger") this.chargerSprite = img;
 
       if (item.platform) {
         // Solid only from above: you can land on it, but walk and jump through it.
@@ -312,16 +324,9 @@ export default class World extends Phaser.Scene {
           ? item.platform.map(([sx, sy, sw]) => [left + sx * scale, top + sy * scale, sw * scale])
           : [this.topEdge(atlas, item.sprite)].map(([sx, sy, sw]) => [left + sx * scale, top + sy * scale, sw * scale]);
         for (const [zx, zy, zw] of surfaces) {
-          // Deep enough that even a slow frame (see fps.min in game.js) cannot
-          // carry a falling player straight through it.
-          const zone = this.add.zone(zx + zw / 2, zy + 12, zw, 24);
-          this.physics.add.existing(zone, true);
-          const c = zone.body.checkCollision;
-          c.down = c.left = c.right = false;
           // standing inside a structure (the scaffolding's ledgers), the player
           // is drawn behind its front: its posts and braces, the hard hat
-          zone.insideDepth = item.inside ? img.depth - 0.01 : null;
-          this.platforms.push(zone);
+          this.addSurface(zx, zy, zw, item.inside ? img.depth - 0.01 : null);
         }
       }
       if (item.glow) {
@@ -755,6 +760,68 @@ export default class World extends Phaser.Scene {
     }
   }
 
+  // A surface the player can land on: solid only from above, so you can walk
+  // and jump up through it. Deep enough that even a slow frame (see fps.min in
+  // game.js) cannot carry a falling player straight through.
+  addSurface(x, y, width, insideDepth = null) {
+    const zone = this.add.zone(x + width / 2, y + 12, width, 24);
+    this.physics.add.existing(zone, true);
+    const c = zone.body.checkCollision;
+    c.down = c.left = c.right = false;
+    zone.insideDepth = insideDepth;
+    this.platforms.push(zone);
+    return zone;
+  }
+
+  // Flat roofs (ROOFTOPS): the top edge of the building art over the given columns.
+  addRooftops() {
+    for (const roof of ROOFTOPS) {
+      const b = this.buildings.find((x) => x.project.id === roof.project);
+      if (!b) continue;
+      const s = b.sprite;
+      const top = this.topEdgeAt(s.texture.key, s.frame.name, roof.from, roof.width);
+      const left = s.x - s.displayWidth / 2;
+      this.addSurface(left + roof.from * BUILDING_SCALE, s.y - s.displayHeight + top * BUILDING_SCALE, roof.width * BUILDING_SCALE);
+    }
+  }
+
+  // The highest opaque row across a range of columns of a frame.
+  topEdgeAt(key, frame, from, width) {
+    const f = this.textures.getFrame(key, frame);
+    let top = f.height;
+    for (let x = from; x < from + width; x++) {
+      for (let y = 0; y < f.height; y++) {
+        if (this.textures.getPixelAlpha(x, y, key, frame) > 0) {
+          top = Math.min(top, y);
+          break;
+        }
+      }
+    }
+    return top;
+  }
+
+  // The live energy board, the turbines' pace and the van charger's glow all
+  // follow the real grid (src/grid.js).
+  addEnergyBoard() {
+    this.board = new EnergyBoard(this, { x: ENERGY_BOARD.x, depth: DEPTH.prop, lit: this.lit });
+    const charger = this.chargerSprite;
+    this.chargerGlow = charger
+      ? this.add
+          .image(charger.x, charger.y - charger.displayHeight * 0.62, "glow_small")
+          .setScale(1.5)
+          .setTint(0x7fe0a0)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0)
+          .setDepth(DEPTH.glow)
+      : null;
+    watchGrid((data) => {
+      if (!this.sys.isActive()) return;
+      this.board.set(data);
+      this.ambient.setWind(data.wind ? data.wind.percent : null);
+      this.chargerGlow?.setAlpha(data.agile?.cheap ? 0.75 : 0);
+    });
+  }
+
   // A first visit: the scientist appears in the welcome hall's doorway and
   // walks out to the starting spot. (With reduce motion, they are simply there.)
   walkOutOfHall({ fresh }) {
@@ -840,6 +907,10 @@ export default class World extends Phaser.Scene {
         hud.talk = { say: npc.say, x: npc.sprite.x - cam.scrollX, y: WORLD.groundY - Math.max(42, top) };
         break;
       }
+    }
+    // the energy board reads out its figures, and where they come from
+    if (!hud.talk && this.board && Math.abs(this.board.x - px) <= TALK_RANGE) {
+      hud.talk = { say: this.board.say(), x: this.board.x - cam.scrollX, y: WORLD.groundY - this.board.img.height - 4 };
     }
 
     // how to walk, over the player, until they have walked a little way
