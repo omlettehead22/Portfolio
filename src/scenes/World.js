@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -15,6 +15,8 @@ import Weather from "./weather.js";
 import Kit from "./kit.js";
 import EnergyBoard from "./board.js";
 import { watchGrid } from "../grid.js";
+import { moonPhase } from "../moon.js";
+import Cat from "./cat.js";
 
 const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, veil: 3.9, back: 4, ground: 5, verge: 5.05, frost: 5.06, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6, fall: 10.7 };
 
@@ -59,6 +61,8 @@ export default class World extends Phaser.Scene {
     this.kit = new Kit(this, { calm: this.calm, depth: DEPTH, lit: this.lit, sparkle: this.sparkle });
     this.kit.create(this.platforms);
     this.addEnergyBoard();
+    this.cat = new Cat(this, { calm: this.calm, depth: DEPTH.npc - 0.1, lit: this.lit });
+    this.addTelescope();
     this.game.events.on("change-time", this.changeTime, this);
     this.game.events.once("start", this.walkOutOfHall, this);
     // a postcard: the shutter, and a white flash (not with reduce motion)
@@ -471,7 +475,7 @@ export default class World extends Phaser.Scene {
 
     // a footstep each time a foot comes down (the two stride frames of the walk)
     player.on(Phaser.Animations.Events.ANIMATION_UPDATE, (anim, frame) => {
-      if (anim.key === "walk" && (frame.index === 1 || frame.index === 3)) play("step");
+      if ((anim.key === "walk" || anim.key === "run") && (frame.index === 1 || frame.index === 3)) play("step");
     });
 
     this.groundedAt = 0;       // last moment the player stood on something
@@ -620,6 +624,7 @@ export default class World extends Phaser.Scene {
     this.street?.update(dt);
     this.fireworks?.update(dt);
     this.weather?.update(dt);
+    if (this.cat && this.player) this.cat.update(dt, this.player);
     if (this.celebrateIn > 0 && (this.celebrateIn -= dt) <= 0) this.celebrate();
     this.updateHud(cam);
   }
@@ -709,7 +714,13 @@ export default class World extends Phaser.Scene {
     const moving = Math.abs(body.velocity.x) > 8;
     if (!onGround) player.play(body.velocity.y < 0 ? "rise" : "fall", true);
     else if (moving) {
-      player.play("walk", true);
+      // running leans into the stride; a walk stands up straight
+      const gait = this.running && Math.abs(body.velocity.x) > T.speed + 10 ? "run" : "walk";
+      if (player.anims.currentAnim?.key !== gait) {
+        // carry on from the same point of the stride when switching
+        const at = player.anims.isPlaying ? player.anims.currentFrame?.index ?? 1 : 1;
+        player.play({ key: gait, startFrame: Math.max(0, at - 1) }, true);
+      }
       // legs keep pace with the ground speed
       // (capped when running: these are walking legs, and at full running pace
       // the cycle turns into a blur)
@@ -781,7 +792,9 @@ export default class World extends Phaser.Scene {
       const s = b.sprite;
       const top = this.topEdgeAt(s.texture.key, s.frame.name, roof.from, roof.width);
       const left = s.x - s.displayWidth / 2;
-      this.addSurface(left + roof.from * BUILDING_SCALE, s.y - s.displayHeight + top * BUILDING_SCALE, roof.width * BUILDING_SCALE);
+      const y = s.y - s.displayHeight + top * BUILDING_SCALE;
+      this.addSurface(left + roof.from * BUILDING_SCALE, y, roof.width * BUILDING_SCALE);
+      (this.roofs ??= {})[roof.project] = y;
     }
   }
 
@@ -798,6 +811,23 @@ export default class World extends Phaser.Scene {
       }
     }
     return top;
+  }
+
+  // The telescope on the control room roof: stand by it for tonight's moon.
+  addTelescope() {
+    const roof = this.roofs?.[TELESCOPE.roof];
+    if (roof === undefined) return;
+    this.telescope = this.add.image(TELESCOPE.x, roof, "critters", "telescope").setOrigin(0.5, 1).setDepth(DEPTH.prop);
+    this.lit.push(this.telescope);
+  }
+
+  // What the telescope shows: tonight's moon, worked out from the date.
+  moonLine() {
+    const m = moonPhase();
+    const lit = Math.round(m.lit * 100);
+    const what = m.name === "new moon" ? "a new moon: nothing to see but stars" : `a ${m.name}, ${lit}% lit`;
+    const dark = (this.ambient.light?.night ?? 1) > 0.5;
+    return dark ? `Through the telescope tonight: ${what}.` : `Come back after dark. Tonight's moon: ${what}.`;
   }
 
   // The live energy board, the turbines' pace and the van charger's glow all
@@ -907,6 +937,11 @@ export default class World extends Phaser.Scene {
         hud.talk = { say: npc.say, x: npc.sprite.x - cam.scrollX, y: WORLD.groundY - Math.max(42, top) };
         break;
       }
+    }
+    // the telescope, for someone up on the roof beside it
+    const t = this.telescope;
+    if (!hud.talk && t && Math.abs(t.x - px) <= 26 && Math.abs(this.player.body.bottom - t.y) < 3) {
+      hud.talk = { say: this.moonLine(), x: t.x - cam.scrollX, y: t.y - t.height - 4 };
     }
     // the energy board reads out its figures, and where they come from
     if (!hud.talk && this.board && Math.abs(this.board.x - px) <= TALK_RANGE) {

@@ -63,6 +63,7 @@ GRIDS = {
     "npcs_b.png": (200, 48),
     "ladder.jpg": (351, 48),
     "hoardings.png": (250, 32),
+    "critters.png": (250, 32),
 }
 
 
@@ -469,6 +470,55 @@ HOARDINGS = {
 
 def hoardings():
     pack_atlas({name: sprite("hoardings.png", box) for name, box in HOARDINGS.items()}, "hoardings")
+
+
+# --- the street cat and the rooftop telescope --------------------------------------
+# critters.png is drawn larger than the street's scale (the cat as tall as the
+# scientist), so after sampling at its own pixel size each sprite is reduced by
+# a whole factor: every k x k block of art pixels becomes one pixel, opaque if
+# most of the block is, in the block's commonest colour, except that a block
+# with a good share of dark outline stays outline, so silhouettes hold. Blocks
+# are counted from the bottom right (the cat faces right), so the walk frames
+# share one grid and the cat's head and feet don't jitter. Agreed with the
+# artist: still pixel-perfect, just coarser.
+# (name, factor), in the order the shapes stand on the sheet, left to right, top row first.
+CRITTERS = [("cat_sit", 3), ("cat_walk0", 3), ("cat_walk1", 3), ("cat_walk2", 3), ("cat_walk3", 3), ("telescope", 2)]
+
+
+def reduce_blocks(a, k, dark=60):
+    h, w = a.shape[:2]
+    H, W = -(-h // k) * k, -(-w // k) * k
+    pad = np.zeros((H, W, 4), np.uint8)
+    pad[H - h :, W - w :] = a
+    out = np.zeros((H // k, W // k, 4), np.uint8)
+    for by in range(H // k):
+        for bx in range(W // k):
+            blk = pad[by * k : (by + 1) * k, bx * k : (bx + 1) * k].reshape(-1, 4)
+            opaque = blk[blk[:, 3] > 0]
+            if len(opaque) * 2 < k * k:
+                continue
+            lum = opaque[:, :3].astype(int).sum(1) / 3
+            outline = opaque[lum < dark]
+            pick = outline if len(outline) * 3 >= len(opaque) else opaque
+            colours, counts = np.unique(pick[:, :3], axis=0, return_counts=True)
+            out[by, bx, :3] = colours[counts.argmax()]
+            out[by, bx, 3] = 255
+    return out
+
+
+def critters():
+    img, _ = native("critters.png")
+    labels, _ = ndimage.label(img[..., 3] > 0)
+    shapes = [s for s in ndimage.find_objects(labels) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 60]
+    # top row (the cats) left to right, then the telescope below
+    shapes.sort(key=lambda s: (s[0].start > img.shape[0] // 3, s[1].start))
+    assert len(shapes) == len(CRITTERS), f"expected {len(CRITTERS)} shapes, found {len(shapes)}"
+    sprites = {}
+    for (name, k), s in zip(CRITTERS, shapes):
+        part = img[s].copy()
+        part[labels[s] == 0] = 0  # only this shape
+        sprites[name] = reduce_blocks(part, k)
+    pack_atlas(sprites, "critters")
 
 
 # --- wind turbines -----------------------------------------------------------------
@@ -1199,7 +1249,7 @@ if __name__ == "__main__":
     import sys
 
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings)}
+    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters)}
     # a step's name runs just that step: python3 tools/process_assets.py books
     for step in sys.argv[1:] or steps:
         steps[step]()

@@ -48,6 +48,14 @@ export default class Preload extends Phaser.Scene {
       frameRate: (4 * T.speed) / T.stride,
       repeat: -1,
     });
+    // running: the same stride, leaning into it (see makeLean)
+    this.makeLean([F.walk0, F.walk_pass, F.walk2]);
+    this.anims.create({
+      key: "run",
+      frames: this.anims.generateFrameNumbers("character_lean", { frames: [0, 1, 2, 1] }),
+      frameRate: (4 * T.speed) / T.stride,
+      repeat: -1,
+    });
     this.anims.create({ key: "rise", frames: frames([F.jump_up]), frameRate: 1 });
     for (const npc of ["npc_scientist", "npc_technician", "npc_delivery"]) {
       this.anims.create({ key: npc, frames: frames([F[npc], F[`${npc}_b`]]), frameRate: 1.25, repeat: -1 });
@@ -58,6 +66,46 @@ export default class Preload extends Phaser.Scene {
   }
 
   // Small textures drawn in code rather than loaded.
+  // A lean for running, without rotating the art (which would blur it): each
+  // row of the frame is moved forward by a whole number of pixels, nothing at
+  // the feet, LEAN pixels at the top of the head, in even steps between.
+  makeLean(list) {
+    const LEAN = 3;
+    const src = this.textures.get("character").getSourceImage();
+    const size = 48;
+    const perRow = Math.floor(src.width / size);
+    const canvas = document.createElement("canvas");
+    canvas.width = size * list.length;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    list.forEach((index, i) => {
+      const sx = (index % perRow) * size;
+      const sy = Math.floor(index / perRow) * size;
+      const frame = document.createElement("canvas");
+      frame.width = frame.height = size;
+      const fctx = frame.getContext("2d");
+      fctx.drawImage(src, sx, sy, size, size, 0, 0, size, size);
+      const data = fctx.getImageData(0, 0, size, size).data;
+      // the frame's top and bottom opaque rows
+      let top = size;
+      let feet = 0;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (data[(y * size + x) * 4 + 3] > 0) {
+            top = Math.min(top, y);
+            feet = Math.max(feet, y);
+            break;
+          }
+        }
+      }
+      for (let y = 0; y < size; y++) {
+        const shift = y >= feet ? 0 : Math.floor(((feet - y) * (LEAN + 1)) / (feet - top + 1));
+        ctx.drawImage(frame, 0, y, size, 1, i * size + Math.min(shift, LEAN), y, size, 1);
+      }
+    });
+    this.textures.addSpriteSheet("character_lean", canvas, { frameWidth: size, frameHeight: size });
+  }
+
   makeTextures() {
     const g = this.make.graphics({ add: false });
 
