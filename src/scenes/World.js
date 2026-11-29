@@ -749,7 +749,7 @@ export default class World extends Phaser.Scene {
         next = b;
       }
     }
-    if (near && near !== this.near) this.reachDoor(near);
+    if (near && near !== this.near && !this.frozen) this.reachDoor(near);
     this.near = near;
     hud.near = near ? near.project : null;
     if (near) {

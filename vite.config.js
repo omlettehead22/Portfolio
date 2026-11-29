@@ -13,6 +13,14 @@ const list = (items, render) => items.map((i) => `<li>${render(i)}</li>`).join("
 
 // A TODO placeholder is not shown as a link (or a role line) until it is filled in.
 const isTodo = (s) => !s || /^\s*TODO/i.test(s);
+// Other TODO text (a summary, a highlight, a skill) shows on the dev server as
+// a reminder and is left out of the built site.
+let devServer = false;
+const shown = (s) => Boolean(s) && (devServer || !isTodo(s));
+const listed = (items, render, cls = "") => {
+  const kept = (items ?? []).filter(shown);
+  return kept.length ? `<ul${cls}>${list(kept, render)}</ul>` : "";
+};
 const linkItems = (links) =>
   list(
     links.filter((l) => !isTodo(l.url)),
@@ -33,11 +41,11 @@ function section(p, frames, base, labels = {}) {
         <div class="body">
           <h2>${esc(p.title)}</h2>
           ${isTodo(p.role) ? "" : `<p class="role">${esc(p.role)}</p>`}
-          <p>${esc(p.summary)}</p>
-          <h3>${esc(labels.results ?? "Key results")}</h3>
-          <ul>${list(p.results, esc)}</ul>
-          <h3>${esc(labels.tools ?? "Tools used")}</h3>
-          <ul class="chips">${list(p.tools, esc)}</ul>
+          ${shown(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
+          ${(p.results ?? []).some(shown) ? `<h3>${esc(labels.results ?? "Key results")}</h3>` : ""}
+          ${listed(p.results, esc)}
+          ${(p.tools ?? []).some(shown) ? `<h3>${esc(labels.tools ?? "Tools used")}</h3>` : ""}
+          ${listed(p.tools, esc, ' class="chips"')}
           <h3>${esc(labels.links ?? "Links")}</h3>
           <ul class="links">${linkItems(p.links)}</ul>
         </div>
@@ -109,6 +117,7 @@ function projectsHtml() {
     name: "projects-html",
     configResolved(config) {
       base = config.base;
+      devServer = config.command === "serve";
     },
     transformIndexHtml: {
       order: "pre",
