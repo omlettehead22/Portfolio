@@ -61,7 +61,7 @@ GRIDS = {
     "books.png": (240, 40),
     "npcs_a.png": (200, 48),
     "npcs_b.png": (200, 48),
-    "ladder.png": (303, 48),
+    "ladder.jpg": (351, 48),
 }
 
 
@@ -853,7 +853,7 @@ NPC_ROWS = [
     ("npcs_a.png", 521, 753, 4, "laptop", 4, "base"),
     ("npcs_a.png", 772, 1009, 8, "vest", 8, "head"),
     ("npcs_b.png", 35, 226, 6, "trolley", 6, "base"),
-    ("ladder.png", 10, 585, 12, "ladder", 12, "rail"),
+    ("ladder.jpg", 0, 338, 10, "ladder", 10, "rail"),
     ("npcs_b.png", 542, 738, 4, "bench", 4, "base"),
     ("npcs_b.png", 768, 1014, 4, "bike", 4, "base"),
 ]

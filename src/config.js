@@ -147,13 +147,13 @@ export const SCENERY = [
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
   { x: 610, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] }, // two crates, one on top
   { x: 695, sprite: "lamp", scale: 2, glow: true },
-  // Agile Flex to 1120: a parked van
+  // Agile Flex to 1120: a van on charge
+  { x: 906, sprite: "charger", platform: true }, // a step up onto the van
   { x: 980, sprite: "van", scale: 2, platform: true },
   // 1120 to 1440: a small turbine on the lawn
   { x: 1240, turbine: "small", scale: 2, back: true },
-  { x: 1255, sprite: "charger", platform: true }, // a public charger on the lawn, by the turbine
-  { x: 1294, sprite: "lamp", scale: 2, glow: true },
-  { x: 1331, sprite: "bush" },
+  { x: 1290, sprite: "lamp", scale: 2, glow: true },
+  { x: 1325, sprite: "bush" },
   // 1440 to 1760: substation by the hydrogen plant
   { x: 1630, sprite: "transformer", scale: 2 },
   // 1760 to 2080: the hydrogen plant's storage bank, three tanks on a plinth behind a fence
@@ -243,19 +243,18 @@ export const NPCS = [
     rest: 1400,
     talkFrame: 5,
     say: {
-      keys: "Hop up on the crates, the cart or the charger. ↓ drops you back down.",
-      touch: "Hop up on the crates, the cart or the charger. ▼ drops you back down.",
+      keys: "Hop up on the crates, the van or the cart. ↓ drops you back down.",
+      touch: "Hop up on the crates, the van or the cart. ▼ drops you back down.",
     },
   },
   { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
-  // The ladder leans on the workshop's left wall (x is its rail), the junction
-  // box at its top on the wall. He walks up, climbs, works on the box (sparks),
-  // takes hold and climbs back down. Frame 1 is skipped: the sheet leaves the
-  // box out of it, and it would blink.
+  // The ladder leans on the workshop's left wall (x is its conduit, beside the
+  // rail), the junction box at its top on the wall. He climbs, settles, works
+  // on the box (sparks), takes hold of the ladder and climbs back down.
   {
-    x: 2657,
+    x: 2668,
     sheet: "ladder",
-    play: [0, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9, 10, 11, 5, 4, 3, 2, 0],
+    play: [0, 1, 2, 3, 4, 5, 5, 6, 7, 6, 7, 8, 8, 9, 2, 1, 0],
     fps: 2.5,
     rest: 2500,
   },

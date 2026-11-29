@@ -30,10 +30,10 @@
   "anchor": 16
  },
  "ladder": {
-  "frames": 12,
-  "w": 30,
-  "h": 95,
-  "anchor": 23
+  "frames": 10,
+  "w": 35,
+  "h": 115,
+  "anchor": 31
  },
  "bench": {
   "frames": 4,
