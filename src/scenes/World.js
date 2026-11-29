@@ -6,10 +6,11 @@ const MARKER_BOTTOM = WORLD.groundY - 46;
 const BOOK_MARKER_SCALE = 1;
 import { controls, isFrozen, store } from "../state.js";
 import { currentHour, isCycling, lightAt, mix } from "../daynight.js";
-import { play } from "../audio.js";
+import { play, setAmbience } from "../audio.js";
 import Ambient from "./ambient.js";
 import People from "./people.js";
 import StreetLife from "./street.js";
+import Fireworks from "./fireworks.js";
 
 const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, back: 4, ground: 5, verge: 5.05, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6 };
 
@@ -43,6 +44,7 @@ export default class World extends Phaser.Scene {
     this.addScenery();
     this.street = new StreetLife(this, { calm: this.calm, ambient: this.ambient, depth: DEPTH, lit: this.lit });
     this.street.create();
+    this.fireworks = new Fireworks(this, { depth: DEPTH.city + 0.5 });
     this.addBuildings();
     this.addPeople();
     this.addPlayer();
@@ -229,6 +231,7 @@ export default class World extends Phaser.Scene {
 
     for (const obj of this.lit) obj.setTint(L.light);
     this.ambient.setLight(L);
+    setAmbience({ night: L.night });
     this.dust?.setParticleTint(L.light);
     this.game.events.emit("light", L);
   }
@@ -433,6 +436,23 @@ export default class World extends Phaser.Scene {
         emitting: false,
       })
       .setDepth(DEPTH.npc);
+    // gold sparks for a marker turning from bulb to star
+    this.sparkle = this.add
+      .particles(0, 0, "dust", {
+        speed: { min: 20, max: 55 },
+        angle: { min: 0, max: 360 },
+        lifespan: { min: 350, max: 650 },
+        alpha: { start: 1, end: 0 },
+        tint: 0xffd36b,
+        blendMode: Phaser.BlendModes.ADD,
+        emitting: false,
+      })
+      .setDepth(DEPTH.glow + 0.1);
+
+    // a footstep each time a foot comes down (the two stride frames of the walk)
+    player.on(Phaser.Animations.Events.ANIMATION_UPDATE, (anim, frame) => {
+      if (anim.key === "walk" && (frame.index === 1 || frame.index === 3)) play("step");
+    });
 
     this.groundedAt = 0;       // last moment the player stood on something
     this.jumpPressedAt = -1e9; // last moment jump was pressed
@@ -470,7 +490,13 @@ export default class World extends Phaser.Scene {
       if (!e.repeat) this.interact();
     });
     this.game.events.on("action", this.interact, this);
-    this.events.once("shutdown", () => this.game.events.off("action", this.interact, this));
+    this.game.events.on("visited", this.onVisited, this);
+    this.game.events.on("all-visited", this.onAllVisited, this);
+    this.events.once("shutdown", () => {
+      this.game.events.off("action", this.interact, this);
+      this.game.events.off("visited", this.onVisited, this);
+      this.game.events.off("all-visited", this.onAllVisited, this);
+    });
   }
 
   // --- actions ---------------------------------------------------------------
@@ -508,6 +534,8 @@ export default class World extends Phaser.Scene {
       this.tweens.pauseAll();
       this.dust.pause();
       this.ambient.setFrozen(true);
+      this.sparkle.pause();
+      setAmbience({ active: false });
       // let Space and the arrow keys reach the page (scrolling, buttons) while a menu is open
       this.input.keyboard.disableGlobalCapture();
     } else {
@@ -519,6 +547,9 @@ export default class World extends Phaser.Scene {
       this.tweens.resumeAll();
       this.dust.resume();
       this.ambient.setFrozen(false);
+      this.sparkle.resume();
+      setAmbience({ active: true });
+      this.afterMenu();
     }
   }
 
@@ -549,7 +580,10 @@ export default class World extends Phaser.Scene {
     for (const l of this.city) l.tilePositionX = Math.round(cam.scrollX * PARALLAX.city);
     this.movePlayerShadow();
     this.ambient.update(time, delta);
-    this.street?.update(this.ambient.frozen ? 0 : delta);
+    const dt = this.ambient.frozen ? 0 : delta;
+    this.street?.update(dt);
+    this.fireworks?.update(dt);
+    if (this.celebrateIn > 0 && (this.celebrateIn -= dt) <= 0) this.celebrate();
     this.updateHud(cam);
   }
 
@@ -624,6 +658,7 @@ export default class World extends Phaser.Scene {
     body.setGravityY(body.velocity.y > 0 ? T.gravity * (T.fallGravity - 1) : 0);
 
     // --- landing --------------------------------------------------------------
+    if (onGround && !this.wasOnGround && this.fallSpeed > 120) play("land");
     if (onGround && !this.wasOnGround && this.fallSpeed > 180) this.puff(6);
     if (!onGround) this.fallSpeed = body.velocity.y;
     this.wasOnGround = onGround;
@@ -639,6 +674,54 @@ export default class World extends Phaser.Scene {
       player.anims.timeScale = Phaser.Math.Clamp(Math.abs(body.velocity.x) / T.speed, 0.4, T.runSpeed / T.speed);
     } else player.play("idle", true);
     if (!moving || !onGround) player.anims.timeScale = 1;
+  }
+
+  // --- answering the player ---------------------------------------------------
+
+  // A door comes within reach: a soft blip, and its marker lights up for a moment.
+  reachDoor(b) {
+    play("near");
+    if (this.calm || !b.marker) return;
+    const flash = this.add
+      .image(b.door, MARKER_BOTTOM - b.marker.displayHeight / 2, "glow_small")
+      .setScale(3)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(DEPTH.glow - 0.05)
+      .setAlpha(0.8);
+    this.tweens.add({ targets: flash, alpha: 0, duration: 380, ease: "Cubic.easeOut", onComplete: () => flash.destroy() });
+  }
+
+  // A project was opened for the first time (while its window is open: the
+  // star appears once the visitor is back on the street).
+  onVisited(id) {
+    this.pendingStars = [...(this.pendingStars ?? []), id];
+  }
+
+  // Every project has now been visited: celebrate once back on the street.
+  onAllVisited() {
+    this.pendingCelebrate = true;
+  }
+
+  // Called when a menu or window closes and the street runs again.
+  afterMenu() {
+    for (const id of this.pendingStars ?? []) {
+      const b = this.buildings.find((x) => x.project.id === id);
+      if (!b?.marker || b.marker.texture.key !== "props" || b.marker.frame.name !== "bulb") continue;
+      b.marker.setFrame("star");
+      play("visit");
+      if (!this.calm) this.sparkle.explode(14, b.door, MARKER_BOTTOM - b.marker.displayHeight / 2);
+    }
+    this.pendingStars = [];
+    if (this.pendingCelebrate) {
+      this.pendingCelebrate = false;
+      this.celebrateIn = 700; // let the star land first
+    }
+  }
+
+  celebrate() {
+    play("fanfare");
+    this.game.events.emit("celebrate");
+    if (!this.calm) this.fireworks.start();
   }
 
   puff(count) {
@@ -666,6 +749,7 @@ export default class World extends Phaser.Scene {
         next = b;
       }
     }
+    if (near && near !== this.near) this.reachDoor(near);
     this.near = near;
     hud.near = near ? near.project : null;
     if (near) {

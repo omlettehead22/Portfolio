@@ -65,10 +65,16 @@ const modalCallbacks = {
     ui.modal = true;
     touch.release();
     play("open");
-    if (!project.draft && project.kind !== "about") {
+    if (!project.draft && project.kind !== "about" && !visited.has(project.id)) {
       visited.add(project.id);
       store.set(STORAGE.visited, [...visited]);
       drawVisited();
+      game?.events.emit("visited", project.id);
+      const ready = projects.filter((p) => !p.draft);
+      if (ready.length && ready.every((p) => visited.has(p.id)) && !store.get(STORAGE.celebrated, false)) {
+        store.set(STORAGE.celebrated, true);
+        game?.events.emit("all-visited");
+      }
     }
   },
   onClose() {
@@ -130,6 +136,16 @@ function drawVisited() {
   mmCount.textContent = ready.length ? `${seen}/${ready.length} visited` : "";
 }
 
+// --- the all-visited banner -----------------------------------------------------
+function showBanner() {
+  const banner = $("banner");
+  const count = projects.filter((p) => !p.draft).length;
+  banner.textContent = `All ${count} projects visited. Thanks for walking the street!`;
+  banner.hidden = false;
+  clearTimeout(showBanner.timer);
+  showBanner.timer = setTimeout(() => (banner.hidden = true), 5500);
+}
+
 // --- intro -------------------------------------------------------------------
 startBtn.addEventListener("click", () => {
   ui.intro = false;
@@ -181,6 +197,7 @@ async function boot() {
   });
 
   game.events.on("open-project", openEntry);
+  game.events.on("celebrate", showBanner);
 
   // prompt, speech, hint, minimap marker and the phone card
   setupHud(game, { onOpen: () => game.events.emit("action") });

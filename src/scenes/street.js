@@ -129,7 +129,7 @@ export default class StreetLife {
       for (let i = 0; i < S.mothsPerLamp; i++) {
         this.moths.push({
           lamp,
-          img: scene.add.image(lamp.glow.x, lamp.glow.y, moth).setDepth(D.moth).setAlpha(0),
+          img: scene.add.image(lamp.glow.x, lamp.glow.y, moth).setScale(PX).setDepth(D.moth).setAlpha(0),
           a: Math.random() * Math.PI * 2,
           b: Math.random() * Math.PI * 2,
           wx: 1.6 + Math.random() * 1.4,

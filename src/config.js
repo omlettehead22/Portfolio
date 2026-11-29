@@ -346,4 +346,5 @@ export const ASSETS = {
 export const STORAGE = {
   position: "portfolio.playerX",
   visited: "portfolio.visited",
+  celebrated: "portfolio.celebrated", // the all-visited moment has played
 };
