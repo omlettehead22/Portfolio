@@ -39,6 +39,9 @@
         <div id="paused" class="veil" hidden>
           <p>Paused</p>
           <button class="btn primary" id="resume" type="button">Resume</button>
+          <button class="btn" id="time-btn" type="button" hidden>Change the time of day</button>
+          <button class="btn" id="help-open-pause" type="button">Controls</button>
+          <p id="kit-count" class="kit-count"></p>
         </div>
       </div>
 
@@ -85,6 +88,7 @@
             <div><dt><kbd>E</kbd></dt><dd>Open the project you are standing at</dd></div>
             <div><dt><kbd>Esc</kbd></dt><dd>Close a project</dd></div>
             <div><dt><kbd>P</kbd></dt><dd>Pause</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>Show these controls</dd></div>
           </dl>
           <p class="hint keys-only">On a phone or tablet, on-screen buttons appear, and you can tap a building.</p>
 
@@ -102,6 +106,16 @@
         </div>
       </section>
     </main>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <article class="card">
+        <button class="close" id="help-close" type="button" aria-label="Close">✕</button>
+        <h2 id="help-title">Controls</h2>
+        <div id="help-lists"></div>
+        <p class="hint" id="help-kit">Someone has left bits of their lab kit lying about the street. Find them all for a small reward.</p>
+        <p class="hint" id="help-time" hidden>Lab kit complete: <span class="keys-only">press <kbd>T</kbd></span><span class="touch-only">use the pause menu</span> to change the time of day.</p>
+      </article>
+    </dialog>
 
     <dialog id="project-modal" aria-labelledby="pm-title">
       <article class="card">

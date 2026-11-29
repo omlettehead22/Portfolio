@@ -1078,3 +1078,11 @@ body:not(.touch) .touch-only {
     font-size: 0.62rem;
   }
 }
+.kit-count {
+  margin: 0;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+.kit-count:empty {
+  display: none;
+}

@@ -47,3 +47,11 @@ Visitor variants: "The same engineer character in three outfits: lab coat, hi-vi
 Walk and jump frames: "A 4-frame walk cycle and a 2-frame jump for the character, laid out in a single row."
 
 Friendly NPCs: "Three campus workers: a scientist, a technician with a hard hat, a delivery person. Each 32x32 and facing right."
+
+Coming-soon hoardings (requested November 2026, not yet supplied)
+For the six buildings still waiting for a project (PCM lab, cold station, hydrogen plant, control room, simulation centre, workshop), so they read as "being fitted out" rather than empty. One sheet on a transparent background, in the same art style, outline colour and pixel size as the props sheet (one art pixel = one pixel of the props sheet), side view, facing the viewer like the other props, no shadows on the ground:
+1. "A-frame sidewalk sign, about 28x36, with COMING SOON in a blocky pixel font, white letters on navy."
+2. "Striped construction barrier on two legs, about 48x24, orange and white stripes."
+3. "Traffic cone, about 12x16, orange with a white band."
+4. "A short run of scaffolding with a plank and a hard hat resting on it, about 64x80, that can stand against a building's front without covering its door."
+Leave a few empty pixels between sprites so they can be cut apart cleanly.

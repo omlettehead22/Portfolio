@@ -157,6 +157,21 @@ export const STREET = {
   leafSpeed: [28, 46],
 };
 
+// Weather (src/scenes/weather.js): now and then a spell of drizzle, or of
+// snow in the winter months (when the verge also has frost). Times in ms.
+export const WEATHER = {
+  chance: 0.4,            // how likely the first spell comes soon after arriving
+  waitMs: [60000, 150000], // clear spell between showers
+  spellMs: [40000, 90000], // how long a shower lasts
+  fadeMs: 6000,           // how long it takes to set in or clear
+  veil: 0.16,             // how much the sky greys over
+  rainPerSecond: 70,
+  snowPerSecond: 14,
+  splashesPerSecond: 10,
+  ripplesPerSecond: 2.5,  // per puddle
+  winterMonths: [12, 1, 2],
+};
+
 export const SCENERY = [
   // the welcome hall where you start is the About building: see "about" in public/projects.json
   { x: 205, sprite: "lamp", scale: 2, glow: true },
@@ -243,6 +258,7 @@ export const NPCS = [
     walk: { from: 1050, to: 1200, speed: 15 },
     play: [0, 1, 2, 3, 4, 5],
     fps: 4.5,
+    say: "Back at the solar hut: the Agile Flex Optimiser. It plans EV and home-battery charging around real Octopus Agile prices.",
   },
   {
     // his sheet has no real walk (the feet hardly move between frames), so he
@@ -255,6 +271,7 @@ export const NPCS = [
     talkFrame: 6,
     wave: true,
     turns: true,
+    say: "This one's still being fitted out. Its project is coming soon.",
   },
   {
     x: 1505,
@@ -277,7 +294,13 @@ export const NPCS = [
       touch: "Hop up on the crates, the van or the cart. ▼ drops you back down.",
     },
   },
-  { x: 245, sheet: "laptop", play: [0, 2, 0, 2, 1, 0, 2, 3], fps: 2.5 },
+  {
+    x: 245,
+    sheet: "laptop",
+    play: [0, 2, 0, 2, 1, 0, 2, 3],
+    fps: 2.5,
+    say: "Next door is PackTherm. It helps pick how to cool a battery pack: air, a cold plate, a side ribbon or phase-change material.",
+  },
   // The ladder leans on the workshop's left wall (x is the ladder's middle),
   // the junction box at its top on the wall. He climbs (quick steps), settles,
   // works on the box (sparks), takes hold of the ladder and climbs back down.
@@ -293,7 +316,14 @@ export const NPCS = [
     rest: 2500,
   },
   // reading on a bench outside the library
-  { x: 2920, sheet: "bench", play: [0, 1, 2, 3], fps: 4, rest: 3500 },
+  {
+    x: 2920,
+    sheet: "bench",
+    play: [0, 1, 2, 3],
+    fps: 4,
+    rest: 3500,
+    say: "The library holds the published papers. Stand at its door and open the book.",
+  },
   { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },
 ];
 export const TALK_RANGE = 64; // how close you must be for an NPC to speak
@@ -347,4 +377,16 @@ export const STORAGE = {
   position: "portfolio.playerX",
   visited: "portfolio.visited",
   celebrated: "portfolio.celebrated", // the all-visited moment has played
+  kit: "portfolio.kit", // pieces of the lab kit found
 };
+
+// The lost lab kit (src/scenes/kit.js): props from the props sheet, at 1x like
+// the markers. on: sits on whatever platform stands at x (else the ground);
+// lift: how far above that surface its bottom floats.
+export const KIT = [
+  { id: "key", name: "a key", frame: "key", x: 621, on: true, lift: 4 }, // on the crates
+  { id: "beaker", name: "a beaker", frame: "beaker", x: 1004, on: true, lift: 2 }, // on the van roof
+  { id: "gauge", name: "a pressure gauge", frame: "gauge", x: 1630, lift: 54 }, // over the transformer: jump for it
+  { id: "battery", name: "a battery", frame: "battery", x: 2862, on: true, lift: 2 }, // on the cart roof
+  { id: "coil", name: "a cooling coil", frame: "coil", x: 3226, lift: 0 }, // behind the rock at the street's end
+];

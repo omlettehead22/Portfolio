@@ -9,7 +9,15 @@ const cycling = param === "cycle";
 const startedAt = performance.now();
 
 // The hour of day as a decimal, e.g. 18.5 for half past six in the evening.
+// The finished lab kit lets the visitor pick the time of day (T): this wins
+// over the clock and ?time= until set back to null.
+let chosenHour = null;
+export function setChosenHour(hour) {
+  chosenHour = hour;
+}
+
 export function currentHour() {
+  if (chosenHour !== null) return chosenHour;
   if (fixedHour !== null) return fixedHour;
   if (cycling) return (((performance.now() - startedAt) / 1000 / CYCLE_SECONDS) * 24 + 5) % 24;
   const now = new Date();

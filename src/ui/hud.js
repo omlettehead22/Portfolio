@@ -75,7 +75,7 @@ export function setupHud(game, { onOpen }) {
     const talk = !frozen && hud.talk;
     speech.show(Boolean(talk));
     if (talk) {
-      speech.text(touch ? talk.say.touch : talk.say.keys);
+      speech.text(typeof talk.say === "string" ? talk.say : touch ? talk.say.touch : talk.say.keys);
       speech.move(talk.x, talk.y, zoom, width);
     }
 
@@ -106,6 +106,8 @@ export function setupHud(game, { onOpen }) {
     const key = card.join("|");
     if (key !== lastCard) {
       lastCard = key;
+      // a TODO summary shows on the dev server only, as in the project window
+      if (!import.meta.env.DEV && /^\s*TODO/i.test(card[2] ?? "")) card[2] = "";
       [nb.kicker.textContent, nb.title.textContent, nb.summary.textContent] = card;
       nb.open.hidden = !card[3];
       cardTarget = card[3] ? at : null;

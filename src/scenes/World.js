@@ -5,14 +5,16 @@ import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SC
 const MARKER_BOTTOM = WORLD.groundY - 46;
 const BOOK_MARKER_SCALE = 1;
 import { controls, isFrozen, store } from "../state.js";
-import { currentHour, isCycling, lightAt, mix } from "../daynight.js";
+import { currentHour, isCycling, lightAt, mix, setChosenHour } from "../daynight.js";
 import { play, setAmbience } from "../audio.js";
 import Ambient from "./ambient.js";
 import People from "./people.js";
 import StreetLife from "./street.js";
 import Fireworks from "./fireworks.js";
+import Weather from "./weather.js";
+import Kit from "./kit.js";
 
-const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, back: 4, ground: 5, verge: 5.05, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6 };
+const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, veil: 3.9, back: 4, ground: 5, verge: 5.05, frost: 5.06, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6, fall: 10.7 };
 
 // Props that cast a contact shadow: anything standing on the street in front of
 // the buildings that is solid down to the ground (not plants, not the fence).
@@ -45,9 +47,17 @@ export default class World extends Phaser.Scene {
     this.street = new StreetLife(this, { calm: this.calm, ambient: this.ambient, depth: DEPTH, lit: this.lit });
     this.street.create();
     this.fireworks = new Fireworks(this, { depth: DEPTH.city + 0.5 });
+    this.weather = new Weather(this, { calm: this.calm, ambient: this.ambient, depth: DEPTH, street: this.street });
+    this.weather.create();
+    if (this.weather.frost) this.lit.push(this.weather.frost);
     this.addBuildings();
     this.addPeople();
     this.addPlayer();
+    this.kit = new Kit(this, { calm: this.calm, depth: DEPTH.prop + 0.5, lit: this.lit, sparkle: this.sparkle });
+    this.kit.create(this.platforms);
+    this.game.events.on("change-time", this.changeTime, this);
+    this.game.events.once("start", this.walkOutOfHall, this);
+    this.events.once("shutdown", () => this.game.events.off("change-time", this.changeTime, this));
     this.addInput();
 
     const cam = this.cameras.main;
@@ -74,6 +84,7 @@ export default class World extends Phaser.Scene {
     });
 
     this.game.events.emit("world-ready", data);
+    this.emitKitState();
   }
 
   // --- sky and background ----------------------------------------------------
@@ -486,6 +497,9 @@ export default class World extends Phaser.Scene {
     };
     this.input.keyboard.on("keydown-DOWN", pressDown);
     this.input.keyboard.on("keydown-S", pressDown);
+    this.input.keyboard.on("keydown-T", (e) => {
+      if (!e.repeat && !this.frozen) this.changeTime();
+    });
     this.input.keyboard.on("keydown-E", (e) => {
       if (!e.repeat) this.interact();
     });
@@ -562,6 +576,11 @@ export default class World extends Phaser.Scene {
 
     if (!frozen) {
       this.movePlayer(time);
+      const got = this.kit.update(this.player);
+      if (got) {
+        this.game.events.emit("kit", got);
+        this.emitKitState();
+      }
       this.people.update(this.player.x, Math.min(delta, 50) / 1000);
     }
   }
@@ -583,6 +602,7 @@ export default class World extends Phaser.Scene {
     const dt = this.ambient.frozen ? 0 : delta;
     this.street?.update(dt);
     this.fireworks?.update(dt);
+    this.weather?.update(dt);
     if (this.celebrateIn > 0 && (this.celebrateIn -= dt) <= 0) this.celebrate();
     this.updateHud(cam);
   }
@@ -595,7 +615,12 @@ export default class World extends Phaser.Scene {
     // --- running: push towards top speed, slide to a stop --------------------
     const left = keys.left.isDown || keys.a.isDown || controls.left;
     const right = keys.right.isDown || keys.d.isDown || controls.right;
-    const dir = (right ? 1 : 0) - (left ? 1 : 0);
+    let dir = (right ? 1 : 0) - (left ? 1 : 0);
+    // stepping out of the welcome hall: walk to the start, unless the visitor takes over
+    if (this.walkOut) {
+      if (dir !== 0 || player.x >= WORLD.startX) this.walkOut = false;
+      else dir = 1;
+    }
     const grip = onGround ? 1 : T.airControl;
 
     // --- running: Shift, or on touch a direction held for a moment ------------
@@ -718,6 +743,42 @@ export default class World extends Phaser.Scene {
     }
   }
 
+  // A first visit: the scientist appears in the welcome hall's doorway and
+  // walks out to the starting spot. (With reduce motion, they are simply there.)
+  walkOutOfHall({ fresh }) {
+    if (!fresh || this.calm) return;
+    const hall = this.buildings.find((b) => b.project.kind === "about");
+    if (!hall) return;
+    this.player.body.reset(hall.door, WORLD.groundY - 24);
+    this.walkOut = true;
+    // fade in by whole steps, as if stepping out of the dark doorway
+    this.player.setAlpha(0);
+    this.tweens.addCounter({
+      from: 0,
+      to: 3,
+      duration: 360,
+      onUpdate: (tw) => this.player.setAlpha(Math.floor(tw.getValue()) / 3),
+      onComplete: () => this.player.setAlpha(1),
+    });
+  }
+
+  emitKitState() {
+    const found = this.kit.total - this.kit.pieces.length;
+    this.game.events.emit("kit-state", { found, total: this.kit.total, complete: this.kit.complete });
+  }
+
+  // With the lab kit complete, T steps through the times of day, then back to the clock.
+  changeTime() {
+    if (!this.kit.complete) return;
+    const steps = [["dawn", 6.5], ["day", 12], ["dusk", 18.5], ["night", 23], ["the real time", null]];
+    this.timeStep = ((this.timeStep ?? -1) + 1) % steps.length;
+    const [name, hour] = steps[this.timeStep];
+    setChosenHour(hour);
+    this.refreshLight();
+    play("page");
+    this.game.events.emit("banner", `Time: ${name}`, 1600);
+  }
+
   celebrate() {
     play("fanfare");
     this.game.events.emit("celebrate");
@@ -770,7 +831,7 @@ export default class World extends Phaser.Scene {
     }
 
     // how to walk, over the player, until they have walked a little way
-    if (this.hintFrom === undefined) this.hintFrom = px;
+    if (this.hintFrom === undefined || this.walkOut) this.hintFrom = px; // the walk out of the hall doesn't count
     if (Math.abs(px - this.hintFrom) > 48) this.hintDone = true;
     hud.hint = this.hintDone ? null : { x: px - cam.scrollX, y: this.player.body.top - 6 };
 

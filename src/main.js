@@ -55,6 +55,28 @@ function setPaused(paused) {
 }
 pauseBtn.addEventListener("click", () => setPaused(!ui.paused));
 $("resume").addEventListener("click", () => setPaused(false));
+// --- controls help: the intro's lists, in a window (? key, or the pause menu) ---
+const help = $("help");
+$("help-lists").append(...[...document.querySelectorAll("#intro dl.controls")].map((dl) => dl.cloneNode(true)));
+function openHelp() {
+  if (help.open || ui.intro) return;
+  if (ui.paused) setPaused(false);
+  ui.modal = true;
+  touch.release();
+  help.showModal();
+}
+$("help-close").addEventListener("click", () => help.close());
+help.addEventListener("click", (e) => e.target === help && help.close());
+help.addEventListener("close", () => {
+  ui.modal = false;
+  focusGame();
+});
+$("help-open-pause").addEventListener("click", openHelp);
+
+$("time-btn").addEventListener("click", () => {
+  setPaused(false);
+  game?.events.emit("change-time");
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && game && !isFrozen()) setPaused(true);
 });
@@ -103,7 +125,8 @@ const touch = setupTouch({ onAction: () => game?.events.emit("action") });
 // --- keyboard shortcuts that belong to the page rather than the game ----------
 window.addEventListener("keydown", (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "p" || e.key === "P") setPaused(!ui.paused);
+  if (e.key === "?" && !ui.modal) openHelp();
+  else if (e.key === "p" || e.key === "P") setPaused(!ui.paused);
   else if (e.key === "Escape" && ui.paused) setPaused(false);
 });
 
@@ -137,17 +160,21 @@ function drawVisited() {
 }
 
 // --- the all-visited banner -----------------------------------------------------
-function showBanner() {
+function showBanner(text, ms = 5500) {
   const banner = $("banner");
-  const count = projects.filter((p) => !p.draft).length;
-  banner.textContent = `All ${count} projects visited. Thanks for walking the street!`;
+  banner.textContent = text;
+  // replay the drop-in for a new message
+  banner.hidden = true;
+  void banner.offsetWidth;
   banner.hidden = false;
   clearTimeout(showBanner.timer);
-  showBanner.timer = setTimeout(() => (banner.hidden = true), 5500);
+  showBanner.timer = setTimeout(() => (banner.hidden = true), ms);
 }
 
 // --- intro -------------------------------------------------------------------
 startBtn.addEventListener("click", () => {
+  // a first visit: the scientist steps out of the welcome hall's door
+  game?.events.emit("start", { fresh: store.get(STORAGE.position, null) === null });
   ui.intro = false;
   intro.hidden = true;
   pauseBtn.disabled = false;
@@ -197,7 +224,27 @@ async function boot() {
   });
 
   game.events.on("open-project", openEntry);
-  game.events.on("celebrate", showBanner);
+  game.events.on("celebrate", () => {
+    const count = projects.filter((p) => !p.draft).length;
+    showBanner(`All ${count} projects visited. Thanks for walking the street!`);
+  });
+  game.events.on("banner", showBanner);
+  game.events.on("kit-state", ({ found, total, complete }) => {
+    $("time-btn").hidden = !complete;
+    $("help-time").hidden = !complete;
+    $("help-kit").hidden = complete;
+    $("kit-count").textContent = found ? `Lab kit: ${found}/${total} found` : "";
+  });
+  game.events.on("kit", (got) =>
+    showBanner(
+      got.complete
+        ? document.body.classList.contains("touch")
+          ? "Lab kit complete! Change the time of day from the pause menu."
+          : "Lab kit complete! Press T to change the time of day."
+        : `Found ${got.name} from the lab kit (${got.found}/${got.total})`,
+      got.complete ? 6000 : 2600
+    )
+  );
 
   // prompt, speech, hint, minimap marker and the phone card
   setupHud(game, { onOpen: () => game.events.emit("action") });

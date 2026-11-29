@@ -128,11 +128,15 @@ export function play(name) {
 // at night. It plays only while the street is on screen and running: the
 // intro, a menu or a pause fades it out.
 
-const amb = { night: 0, active: false, wind: null, windGain: null, crickets: null };
+const amb = { night: 0, rain: 0, active: false, wind: null, windGain: null, rainGain: null, crickets: null };
 
-export function setAmbience({ night = amb.night, active = amb.active } = {}) {
+export function setAmbience({ night = amb.night, active = amb.active, rain = amb.rain } = {}) {
+  // rain changes a little every frame while a shower sets in: only act on real changes
+  const rainChanged = Math.abs(rain - amb.rain) > 0.02 || (rain === 0) !== (amb.rain === 0);
+  if (night === amb.night && active === amb.active && !rainChanged) return;
   amb.night = night;
   amb.active = active;
+  if (rainChanged) amb.rain = rain;
   updateAmbience();
 }
 
@@ -159,10 +163,23 @@ function updateAmbience() {
     swell.start();
     amb.wind = { src, swell };
     amb.windGain = gain;
+    // rain: the same noise, high-passed into a soft hiss
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    const high = ctx.createBiquadFilter();
+    high.type = "highpass";
+    high.frequency.value = 1400;
+    const rainGain = ctx.createGain();
+    rainGain.gain.value = 0;
+    hiss.connect(high).connect(rainGain).connect(master);
+    hiss.start(0, 0.7);
+    amb.rainGain = rainGain;
   }
   if (amb.windGain) {
     const target = on ? 0.05 + 0.03 * (1 - amb.night) : 0;
     amb.windGain.gain.setTargetAtTime(target, ctx.currentTime, 0.4);
+    amb.rainGain.gain.setTargetAtTime(on ? 0.05 * amb.rain : 0, ctx.currentTime, 0.4);
   }
   const crickets = on && amb.night > 0.5;
   if (crickets && !amb.crickets) amb.crickets = setTimeout(chirp, 400);
