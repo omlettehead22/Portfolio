@@ -393,7 +393,13 @@ export const STORAGE = {
   visited: "portfolio.visited",
   celebrated: "portfolio.celebrated", // the all-visited moment has played
   kit: "portfolio.kit", // pieces of the lab kit found
+  save: "portfolio.save", // which SAVE_VERSION the saved progress belongs to
 };
+
+// Saved progress from another version is cleared once on load, so every
+// visitor starts afresh (from the welcome hall, nothing visited or found).
+// Raise this when a change should restart everyone.
+export const SAVE_VERSION = 2;
 
 // The lost lab kit (src/scenes/kit.js): five small pieces, tucked into the
 // scenery. icon: its picture in kit.js; on: lies on whatever platform stands

@@ -1,4 +1,4 @@
-import { ui, isFrozen, store } from "./state.js";
+import { ui, isFrozen, store, startOver } from "./state.js";
 import { STORAGE, WORLD } from "./config.js";
 import { setSound, soundOn, play } from "./audio.js";
 import { setupModal } from "./ui/modal.js";
@@ -72,6 +72,18 @@ help.addEventListener("close", () => {
   focusGame();
 });
 $("help-open-pause").addEventListener("click", openHelp);
+
+// Start over: asks once more on the button itself, then clears progress and reloads.
+const startOverBtn = $("start-over");
+startOverBtn.addEventListener("click", () => {
+  if (startOverBtn.dataset.sure) return startOver();
+  startOverBtn.dataset.sure = "1";
+  startOverBtn.textContent = "Clear progress and restart?";
+  setTimeout(() => {
+    delete startOverBtn.dataset.sure;
+    startOverBtn.textContent = "Start over";
+  }, 4000);
+});
 
 $("time-btn").addEventListener("click", () => {
   setPaused(false);
