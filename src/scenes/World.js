@@ -53,7 +53,7 @@ export default class World extends Phaser.Scene {
     this.addBuildings();
     this.addPeople();
     this.addPlayer();
-    this.kit = new Kit(this, { calm: this.calm, depth: DEPTH.prop + 0.5, lit: this.lit, sparkle: this.sparkle });
+    this.kit = new Kit(this, { calm: this.calm, depth: DEPTH, lit: this.lit, sparkle: this.sparkle });
     this.kit.create(this.platforms);
     this.game.events.on("change-time", this.changeTime, this);
     this.game.events.once("start", this.walkOutOfHall, this);
@@ -576,7 +576,7 @@ export default class World extends Phaser.Scene {
 
     if (!frozen) {
       this.movePlayer(time);
-      const got = this.kit.update(this.player);
+      const got = this.kit.update(this.player, this.game.loop.delta);
       if (got) {
         this.game.events.emit("kit", got);
         this.emitKitState();

@@ -180,12 +180,15 @@ export const SCENERY = [
   { x: 345, sprite: "pine", scale: 2, back: true },
   // a signpost pointing down the street, and a bench to sit on
   { x: 362, sprite: "signpost" },
-  { x: 408, sprite: "bench" },
+  { x: 408, sprite: "bench", platform: true },
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
   { x: 557, sprite: "flowers" },
   { x: 610, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] }, // two crates, one on top
   { x: 695, sprite: "lamp", scale: 2, glow: true },
   // Agile Flex to 1120: a van on charge
+  // (the PCM lab at 1120 is still being fitted out: a sign and a cone)
+  { x: 1086, atlas: "hoardings", sprite: "sign" },
+  { x: 1192, atlas: "hoardings", sprite: "cone" },
   { x: 906, sprite: "charger", platform: true }, // a step up onto the van
   { x: 980, sprite: "van", scale: 2, platform: true },
   // 1120 to 1440: a small turbine on the lawn
@@ -194,11 +197,13 @@ export const SCENERY = [
   { x: 1290, sprite: "lamp", scale: 2, glow: true },
   { x: 1325, sprite: "bush" },
   // 1440 to 1760: substation by the hydrogen plant
-  { x: 1567, sprite: "forklift" }, // parked outside the cold store
-  { x: 1630, sprite: "transformer", scale: 2 },
+  { x: 1404, atlas: "hoardings", sprite: "cone" }, // the cold store, being fitted out
+  { x: 1567, sprite: "forklift", platform: [[7, 1, 15], [29, 0, 5]] }, // parked outside the cold store: a step up to the transformer
+  { x: 1630, sprite: "transformer", scale: 2, platform: true },
   // a pipeline along the front of the hydrogen plant, turning up into its wall
-  { x: 1722, sprite: "pipe_straight" },
-  { x: 1762, sprite: "pipe_corner" },
+  { x: 1722, sprite: "pipe_straight", platform: [[1, 3, 46]] },
+  { x: 1762, sprite: "pipe_corner", platform: [[11, 2, 15], [26, 0, 6]] },
+  { x: 1840, atlas: "hoardings", sprite: "cone" },
   // 1760 to 2080: the hydrogen plant's storage bank, three tanks on a plinth behind a fence
   { x: 1898, slab: 118 },
   { x: 1862, sprite: "h2_cylinder", scale: 2, lift: 5 },
@@ -207,17 +212,26 @@ export const SCENERY = [
   { x: 1874, sprite: "fence", front: true },
   { x: 1922, sprite: "fence", front: true },
   { x: 1975, sprite: "lamp", scale: 2, glow: true },
-  // 2080 to 2400: a quiet corner
+  // the control room (2080) is being fitted out: scaffolding up its front
+  // (ledgers 12, 57 and 109 pixels up: a climb), and a sign by the door
+  { x: 2034, atlas: "hoardings", sprite: "scaffold", platform: [[3, 114, 89], [3, 69, 89], [13, 17, 78]] },
+  { x: 2150, atlas: "hoardings", sprite: "sign" },
+  // 2080 to 2400: a quiet corner, a pine with a rock at its foot
   { x: 2215, sprite: "pine", scale: 2, back: true },
+  { x: 2240, sprite: "rock", platform: [[9, 2, 22]] },
   { x: 2285, sprite: "fence" },
+  // the simulation centre, being fitted out: a barrier and a cone
+  { x: 2360, atlas: "hoardings", sprite: "barrier", platform: true },
+  { x: 2450, atlas: "hoardings", sprite: "cone" },
   // 2400 to 2720: solar array outside the simulation centre
   { x: 2540, sprite: "solar_panel", scale: 2 },
   { x: 2605, sprite: "lamp", scale: 2, glow: true },
+  // the workshop, being fitted out (the ladder worker is wiring it): a cone
+  { x: 2694, atlas: "hoardings", sprite: "cone" },
   // 2720 to 3040: parked outside the workshop (the reader's bench is at 2920, in NPCS)
   { x: 2850, sprite: "cart", platform: true },
   // the end of the street
   { x: 3150, sprite: "lamp", scale: 2, glow: true },
-  { x: 3214, sprite: "rock" },
   { x: 3200, turbine: "small", scale: 2, back: true },
 ];
 
@@ -290,8 +304,8 @@ export const NPCS = [
     rest: 1400,
     talkFrame: 5,
     say: {
-      keys: "Hop up on the crates, the van or the cart. ↓ drops you back down.",
-      touch: "Hop up on the crates, the van or the cart. ▼ drops you back down.",
+      keys: "Most things out here take your weight: crates, benches, pipes, even the scaffolding. ↓ drops you back down.",
+      touch: "Most things out here take your weight: crates, benches, pipes, even the scaffolding. ▼ drops you back down.",
     },
   },
   {
@@ -370,6 +384,7 @@ export const ASSETS = {
     buildings: { image: "buildings.png", data: "buildings.json" },
     props: { image: "props.png", data: "props.json" },
     turbines: { image: "turbines.png", data: "turbines.json" },
+    hoardings: { image: "hoardings.png", data: "hoardings.json" }, // coming-soon sign, barrier, cone, scaffold
   },
 };
 
@@ -380,13 +395,14 @@ export const STORAGE = {
   kit: "portfolio.kit", // pieces of the lab kit found
 };
 
-// The lost lab kit (src/scenes/kit.js): props from the props sheet, at 1x like
-// the markers. on: sits on whatever platform stands at x (else the ground);
-// lift: how far above that surface its bottom floats.
+// The lost lab kit (src/scenes/kit.js): five small pieces, tucked into the
+// scenery. icon: its picture in kit.js; on: lies on whatever platform stands
+// at x (else the ground); lift: pixels above that surface; behind: drawn
+// behind the props there, so only part of it shows.
 export const KIT = [
-  { id: "key", name: "a key", frame: "key", x: 621, on: true, lift: 4 }, // on the crates
-  { id: "beaker", name: "a beaker", frame: "beaker", x: 1004, on: true, lift: 2 }, // on the van roof
-  { id: "gauge", name: "a pressure gauge", frame: "gauge", x: 1630, lift: 54 }, // over the transformer: jump for it
-  { id: "battery", name: "a battery", frame: "battery", x: 2862, on: true, lift: 2 }, // on the cart roof
-  { id: "coil", name: "a cooling coil", frame: "coil", x: 3226, lift: 0 }, // behind the rock at the street's end
+  { id: "key", name: "a key", icon: "key", x: 576, behind: true }, // in the flower bed
+  { id: "battery", name: "a battery", icon: "battery", x: 414, behind: true }, // under the bench
+  { id: "gauge", name: "a pressure gauge", icon: "gauge", x: 1349, behind: true }, // behind the bush
+  { id: "coil", name: "a cooling coil", icon: "coil", x: 1646, on: true }, // on top of the transformer
+  { id: "beaker", name: "a beaker", icon: "beaker", x: 2066, on: true }, // up on the scaffolding, by the hard hat
 ];

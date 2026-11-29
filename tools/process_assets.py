@@ -62,6 +62,7 @@ GRIDS = {
     "npcs_a.png": (200, 48),
     "npcs_b.png": (200, 48),
     "ladder.jpg": (351, 48),
+    "hoardings.png": (250, 32),
 }
 
 
@@ -447,6 +448,21 @@ def props():
     side = max(bat.shape[:2]) + 2
     icon = np.roll(place(bat, side, side), -((side - bat.shape[0]) // 2), axis=0)
     Image.fromarray(icon).resize((side * 2, side * 2), Image.NEAREST).save(ROOT / "public" / "favicon.png", optimize=True)
+
+
+# --- coming-soon hoardings -----------------------------------------------------------
+# For the buildings still waiting for a project: an A-frame sign, a barrier, a
+# cone and a run of scaffolding. Boxes in source-picture pixels.
+HOARDINGS = {
+    "sign": (36, 510, 292, 742),
+    "barrier": (316, 528, 640, 742),
+    "cone": (662, 608, 792, 742),
+    "scaffold": (800, 36, 1345, 742),
+}
+
+
+def hoardings():
+    pack_atlas({name: sprite("hoardings.png", box) for name, box in HOARDINGS.items()}, "hoardings")
 
 
 # --- wind turbines -----------------------------------------------------------------
@@ -1177,7 +1193,7 @@ if __name__ == "__main__":
     import sys
 
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs)}
+    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings)}
     # a step's name runs just that step: python3 tools/process_assets.py books
     for step in sys.argv[1:] or steps:
         steps[step]()
