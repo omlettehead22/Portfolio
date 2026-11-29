@@ -138,24 +138,52 @@ export const GROUND_SCALE = 2; // the paving, drawn at the same pixel size as th
 //   front: true    drawn in front of the props around it (a fence before tanks)
 //   glow: true     lights up at night
 // Buildings stand every 320 pixels from x = 480; each gap holds a small scene.
+// The green verge along the back of the walkway: rows of the grass tile shown
+// (its lawn's lower edge and fringe of blades), and how far its blades hang
+// over the walkway's back edge.
+export const VERGE = { fromRow: 10, rows: 14, overlap: 2 };
+
+// Small life on the street (src/scenes/street.js): details in the paving,
+// puddles by lamps, moths, blowing leaves and a steaming drain. Positions are x
+// in world pixels, picked to fall between doors and props.
+export const STREET = {
+  manholes: [455, 1395, 2470],
+  drains: [318, 1110, 1702, 2770],
+  steamDrain: 1702, // the drain by the pipework breathes steam
+  weeds: [276, 522, 868, 1182, 1462, 1846, 2098, 2334, 2702, 3002, 3262],
+  puddles: [205, 1290, 2605], // under these lamps
+  mothsPerLamp: 2,
+  leafEveryMs: [6000, 14000],
+  leafSpeed: [28, 46],
+};
+
 export const SCENERY = [
   // the welcome hall where you start is the About building: see "about" in public/projects.json
   { x: 205, sprite: "lamp", scale: 2, glow: true },
   // (between the lamp and the bush: the coder at his desk, in NPCS)
   { x: 285, sprite: "bush" },
   { x: 345, sprite: "pine", scale: 2, back: true },
+  // a signpost pointing down the street, and a bench to sit on
+  { x: 362, sprite: "signpost" },
+  { x: 408, sprite: "bench" },
   // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
+  { x: 557, sprite: "flowers" },
   { x: 610, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] }, // two crates, one on top
   { x: 695, sprite: "lamp", scale: 2, glow: true },
   // Agile Flex to 1120: a van on charge
   { x: 906, sprite: "charger", platform: true }, // a step up onto the van
   { x: 980, sprite: "van", scale: 2, platform: true },
   // 1120 to 1440: a small turbine on the lawn
+  { x: 1216, sprite: "flowers" },
   { x: 1240, turbine: "small", scale: 2, back: true },
   { x: 1290, sprite: "lamp", scale: 2, glow: true },
   { x: 1325, sprite: "bush" },
   // 1440 to 1760: substation by the hydrogen plant
+  { x: 1567, sprite: "forklift" }, // parked outside the cold store
   { x: 1630, sprite: "transformer", scale: 2 },
+  // a pipeline along the front of the hydrogen plant, turning up into its wall
+  { x: 1722, sprite: "pipe_straight" },
+  { x: 1762, sprite: "pipe_corner" },
   // 1760 to 2080: the hydrogen plant's storage bank, three tanks on a plinth behind a fence
   { x: 1898, slab: 118 },
   { x: 1862, sprite: "h2_cylinder", scale: 2, lift: 5 },
@@ -174,6 +202,7 @@ export const SCENERY = [
   { x: 2850, sprite: "cart", platform: true },
   // the end of the street
   { x: 3150, sprite: "lamp", scale: 2, glow: true },
+  { x: 3214, sprite: "rock" },
   { x: 3200, turbine: "small", scale: 2, back: true },
 ];
 
@@ -228,7 +257,7 @@ export const NPCS = [
     turns: true,
   },
   {
-    x: 1560,
+    x: 1505,
     frame: "npc_delivery",
     turns: true,
     say: {

@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -9,8 +9,9 @@ import { currentHour, isCycling, lightAt, mix } from "../daynight.js";
 import { play } from "../audio.js";
 import Ambient from "./ambient.js";
 import People from "./people.js";
+import StreetLife from "./street.js";
 
-const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, back: 4, ground: 5, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, npc: 9, player: 10 };
+const DEPTH = { sky: 0, stars: 1, sun: 1.5, hills: 2, city: 3, back: 4, ground: 5, verge: 5.05, detail: 5.07, pool: 5.1, shadow: 5.2, building: 6, prop: 7, glow: 8, steam: 8.5, npc: 9, player: 10, leaf: 10.5, moth: 10.6 };
 
 // Props that cast a contact shadow: anything standing on the street in front of
 // the buildings that is solid down to the ground (not plants, not the fence).
@@ -40,6 +41,8 @@ export default class World extends Phaser.Scene {
     this.ambient.create();
     this.addGround();
     this.addScenery();
+    this.street = new StreetLife(this, { calm: this.calm, ambient: this.ambient, depth: DEPTH, lit: this.lit });
+    this.street.create();
     this.addBuildings();
     this.addPeople();
     this.addPlayer();
@@ -245,6 +248,17 @@ export default class World extends Phaser.Scene {
         .setTileScale(GROUND_SCALE)
         .setOrigin(0)
         .setDepth(DEPTH.ground)
+    );
+    // A green verge behind the walkway: the lower edge of the grass tile (its
+    // lawn and the fringe of blades), drawn at 1x like the props. Its blades
+    // hang two pixels over the walkway's back edge, so grass meets paving.
+    const V = VERGE;
+    this.lit.push(
+      this.add
+        .tileSprite(0, WORLD.groundY - sink + V.overlap, WORLD.width, V.rows, "props", "tile_grass")
+        .setOrigin(0, 1)
+        .setTilePosition(0, V.fromRow)
+        .setDepth(DEPTH.verge)
     );
     this.ground = this.add.zone(WORLD.width / 2, WORLD.groundY + h / 2, WORLD.width, h);
     this.physics.add.existing(this.ground, true);
@@ -535,6 +549,7 @@ export default class World extends Phaser.Scene {
     for (const l of this.city) l.tilePositionX = Math.round(cam.scrollX * PARALLAX.city);
     this.movePlayerShadow();
     this.ambient.update(time, delta);
+    this.street?.update(this.ambient.frozen ? 0 : delta);
     this.updateHud(cam);
   }
 
