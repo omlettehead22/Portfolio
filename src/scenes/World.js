@@ -825,7 +825,14 @@ export default class World extends Phaser.Scene {
   moonLine() {
     const m = moonPhase();
     const lit = Math.round(m.lit * 100);
-    const what = m.name === "new moon" ? "a new moon: nothing to see but stars" : `a ${m.name}, ${lit}% lit`;
+    const what =
+      m.name === "new moon"
+        ? "a new moon: nothing to see but stars"
+        : m.name.endsWith("quarter")
+          ? `the moon at ${m.name}, ${lit}% lit`
+          : m.name === "full moon"
+            ? "a full moon"
+            : `a ${m.name} moon, ${lit}% lit`;
     const dark = (this.ambient.light?.night ?? 1) > 0.5;
     return dark ? `Through the telescope tonight: ${what}.` : `Come back after dark. Tonight's moon: ${what}.`;
   }

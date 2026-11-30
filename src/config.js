@@ -186,7 +186,7 @@ export const ROOFTOPS = [{ project: "control-room", from: 38, width: 54 }];
 // The street cat (src/scenes/cat.js): sits by the bench at home, notices the
 // scientist within notice px, follows keep px behind, never strays more than
 // roam px from home. Speeds in px per second.
-export const CAT = { home: 444, facesLeft: true, notice: 70, keep: 18, roam: 90, speed: 34, fps: 7 };
+export const CAT = { home: 448, facesLeft: true, notice: 70, keep: 24, roam: 90, speed: 34, fps: 7 };
 
 // The telescope on the control room roof (talk to it for tonight's moon).
 export const TELESCOPE = { x: 2140, roof: "control-room" };

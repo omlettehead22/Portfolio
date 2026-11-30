@@ -482,7 +482,7 @@ def hoardings():
 # share one grid and the cat's head and feet don't jitter. Agreed with the
 # artist: still pixel-perfect, just coarser.
 # (name, factor), in the order the shapes stand on the sheet, left to right, top row first.
-CRITTERS = [("cat_sit", 3), ("cat_walk0", 3), ("cat_walk1", 3), ("cat_walk2", 3), ("cat_walk3", 3), ("telescope", 2)]
+CRITTERS = [("cat_sit", 2), ("cat_walk0", 2), ("cat_walk1", 2), ("cat_walk2", 2), ("cat_walk3", 2), ("telescope", 2)]
 
 
 def reduce_blocks(a, k, dark=60):
