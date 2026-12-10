@@ -1,9 +1,11 @@
 // The live energy board by the solar hut (src/grid.js has the data): a small
 // dot-matrix sign on a post, drawn here pixel by pixel at 1x like the props.
 // Line one: the grid's carbon intensity now (g of CO2 per kWh). Line two: the
-// Agile Octopus price now (pence per kWh, London). Walking up to it, a bubble
-// gives the full figures and where they come from. With no data it says
-// so: nothing is ever made up.
+// Agile Octopus price now (pence per kWh, London). Below them, today's Agile
+// prices as a bar for each half-hour: green for the cheapest third of the day,
+// amber for the rest, the half-hours already gone dimmed, and now in white.
+// Walking up to it, a bubble gives the full figures and where they come from.
+// With no data it says so: nothing is ever made up.
 
 import { WORLD } from "../config.js";
 
@@ -42,9 +44,11 @@ const FONT = {
   " ": ["000", "000", "000", "000", "000"],
 };
 
-const W = 52; // board width, art pixels
-const PANEL_H = 17;
-const POST_H = 26;
+const W = 56; // board width, art pixels
+const CHART_TOP = 16; // the price curve's top row, below the two lines of text
+const CHART_H = 12; // its height
+const PANEL_H = CHART_TOP + CHART_H + 3;
+const POST_H = 16;
 const H = PANEL_H + POST_H;
 const C = {
   outline: "#0b1633",
@@ -53,6 +57,11 @@ const C = {
   panel: "#0e1524",
   amber: "#ffb45c",
   green: "#7fe0a0",
+  amberDim: "#a8743f", // half-hours already gone
+  greenDim: "#4f8a63",
+  tick: "#4d6b82", // 6am, noon and 6pm under the curve
+  now: "#ffffff",
+  axis: "#2c3a52", // the zero line, when prices go below zero
   post: "#3b5368",
 };
 
@@ -122,7 +131,38 @@ export default class EnergyBoard {
         x += 4;
       }
     });
+    this.drawCurve(px);
     this.text.refresh();
+  }
+
+  // Today's Agile prices: one bar per half-hour, from midnight to midnight.
+  drawCurve(px) {
+    const today = this.data?.agile?.today;
+    if (!today?.length) return;
+    const n = today.length;
+    const left = Math.floor((W - n) / 2);
+    const prices = today.map((r) => r.price);
+    const max = Math.max(0, ...prices);
+    const min = Math.min(0, ...prices);
+    const span = max - min || 1;
+    // the zero line: at the bottom, unless some prices go below zero (Agile pays then)
+    const zero = CHART_TOP + Math.round((max / span) * (CHART_H - 1));
+    if (min < 0) px(left, zero, n, 1, C.axis);
+    // ticks at 6am, noon and 6pm, so the curve can be read
+    today.forEach((r, i) => {
+      const d = new Date(r.from);
+      if (d.getMinutes() === 0 && [6, 12, 18].includes(d.getHours())) px(left + i, CHART_TOP + CHART_H, 1, 1, C.tick);
+    });
+    const now = Date.now();
+    today.forEach((r, i) => {
+      const gone = new Date(r.to).getTime() <= now;
+      const current = new Date(r.from).getTime() <= now && now < new Date(r.to).getTime();
+      const cheap = r.price <= this.data.agile.third;
+      const colour = current ? C.now : cheap ? (gone ? C.greenDim : C.green) : gone ? C.amberDim : C.amber;
+      const h = Math.max(1, Math.round((Math.abs(r.price) / span) * (CHART_H - 1)));
+      if (r.price >= 0) px(left + i, zero - h + 1, 1, h, colour);
+      else px(left + i, zero + 1, 1, h, colour);
+    });
   }
 
   // What the board says in full, in the bubble when the player is close.
@@ -135,9 +175,11 @@ export default class EnergyBoard {
         ? `Live: Britain's grid is at ${Math.round(d.carbon.value)} gCO2/kWh (${d.carbon.index})${d.wind ? `, ${Math.round(d.wind.percent)}% from wind` : ""}.`
         : "The grid's carbon figures couldn't be reached just now."
     );
+    const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     parts.push(
       d.agile
-        ? `Agile Octopus, ${d.agile.region}: ${d.agile.price.toFixed(2)}p/kWh this half-hour${d.agile.cheap ? ", among today's cheapest" : ""}.`
+        ? `Agile Octopus, ${d.agile.region}: ${d.agile.price.toFixed(2)}p/kWh this half-hour${d.agile.cheap ? ", among today's cheapest" : ""}. ` +
+            `Today's cheapest: ${d.agile.low.price.toFixed(2)}p at ${time(d.agile.low.from)}; dearest: ${d.agile.high.price.toFixed(2)}p at ${time(d.agile.high.from)}.`
         : "Agile prices couldn't be reached just now."
     );
     parts.push("Sources: Carbon Intensity API (NESO), Octopus Energy API.");

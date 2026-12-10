@@ -61,7 +61,17 @@ async function agile() {
   // "cheap" means in the cheapest third of today's half-hours
   const sorted = rates.map((r) => r.value_inc_vat).sort((a, b) => a - b);
   const third = sorted[Math.floor((sorted.length - 1) / 3)];
+  // today's prices in time order, for the board's curve
+  const today = rates
+    .map((r) => ({ from: r.valid_from, to: r.valid_to, price: r.value_inc_vat }))
+    .sort((a, b) => new Date(a.from) - new Date(b.from));
+  const low = today.reduce((a, b) => (b.price < a.price ? b : a));
+  const high = today.reduce((a, b) => (b.price > a.price ? b : a));
   return {
+    today,
+    third,
+    low,
+    high,
     price: current.value_inc_vat,
     cheap: current.value_inc_vat <= third,
     from: current.valid_from,
