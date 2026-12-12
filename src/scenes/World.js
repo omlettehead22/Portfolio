@@ -352,7 +352,7 @@ export default class World extends Phaser.Scene {
       if (atlas === "buildings") this.ambient.addFixtures(item.sprite, item.x, scale);
       // every prop standing on the paving gets a contact shadow, as wide as
       // the part of it that meets the ground (lifted props stand on a slab)
-      if (!item.lift && atlas === "props") this.addShadow(item.x, Math.max(6, this.footprint(atlas, item.sprite) * scale + 4));
+      if (!item.lift && !item.back && (atlas === "props" || atlas === "equipment")) this.addShadow(item.x, Math.max(6, this.footprint(atlas, item.sprite) * scale + 4));
     }
   }
 

@@ -13,14 +13,25 @@ const $ = (id) => document.getElementById(id);
 const isTouch = () => document.body.classList.contains("touch");
 
 // Show an element over the game at (x, y) in game pixels, centred above the
-// point, or, given tail (pixels from the element's left edge to the tip of its
-// drawn tail), with the tail's tip on the point.
-function placer(el, tail = null) {
+// point. Given tail (pixels from the element's left edge to the tip of its drawn
+// tail), the tail's tip goes on the point instead; with flips, the element may
+// turn round (class "flip": the art is mirrored, tail on the right) when there
+// is more room that way, and is narrowed if it would fit neither way, so the
+// tail always points at the speaker.
+function placer(el, { tail = null, flips = false } = {}) {
   let shown = false;
   let transform = "";
   let half = 0;
   let w = 0;
   let h = 0;
+  let flipped = false;
+  let cap = ""; // a max-width set to make it fit, in steps of 16 px
+  const set = (f, c) => {
+    if (f !== flipped) el.classList.toggle("flip", (flipped = f));
+    if (c !== cap) el.style.maxWidth = cap = c;
+    w = el.offsetWidth;
+    h = el.offsetHeight;
+  };
   return {
     show(on) {
       if (on !== shown) el.hidden = !(shown = on);
@@ -28,6 +39,7 @@ function placer(el, tail = null) {
     text(t) {
       if (el.textContent !== t) {
         el.textContent = t;
+        if (cap) el.style.maxWidth = cap = ""; // new words: back to its natural width
         this.measure(); // when the text changes, not every frame
       }
     },
@@ -37,12 +49,31 @@ function placer(el, tail = null) {
       half = w / 2 + 4;
     },
     move(x, y, zoom, width) {
+      const sx = x * zoom;
+      const W = width * zoom;
+      let left;
+      if (tail === null) {
+        left = Math.min(Math.max(sx, half), W - half) - w / 2;
+      } else {
+        if (flips) {
+          // room for the bubble beside the tail's tip, each way
+          const right = W - 4 - sx + tail;
+          const leftRoom = sx - 4 + tail;
+          const fits = (f) => w <= (f ? leftRoom : right);
+          // keep the way it faces while it fits; else turn; else narrow it on the roomier side
+          if (!fits(flipped)) {
+            if (fits(!flipped)) set(!flipped, cap);
+            else {
+              const f = leftRoom > right;
+              set(f, `${Math.max(96, Math.floor((f ? leftRoom : right) / 16) * 16)}px`);
+            }
+          }
+        }
+        left = flipped ? sx + tail - w : sx - tail;
+        left = Math.min(Math.max(left, 4), W - w - 4);
+      }
       // whole pixels only (a half-pixel offset would resample the drawn frames)
-      const left =
-        tail === null
-          ? Math.round(Math.min(Math.max(x * zoom, half), width * zoom - half) - w / 2)
-          : Math.round(Math.min(Math.max(x * zoom - tail, 4), width * zoom - w - 4));
-      const t = `translate(${left}px, ${Math.round(y * zoom - h)}px)`;
+      const t = `translate(${Math.round(left)}px, ${Math.round(y * zoom - h)}px)`;
       if (t !== transform) el.style.transform = transform = t;
     },
   };
@@ -50,10 +81,11 @@ function placer(el, tail = null) {
 
 export function setupHud(game, { onOpen }) {
   const prompt = placer($("prompt"));
-  // the speech bubble's tail tip is 7 art pixels in from its left, drawn at 2x
-  const speech = placer($("speech"), 15);
+  // the speech bubble's tail tip is 7 art pixels in from its left, drawn at 2x;
+  // the small "!" and "…" bubbles' tips are 16 pixels in, at 1x
+  const speech = placer($("speech"), { tail: 14, flips: true });
   const beckonEl = $("beckon");
-  const beckon = placer(beckonEl);
+  const beckon = placer(beckonEl, { tail: 16 });
   let beckonArt = "";
   const hint = placer($("hint"));
   const promptTitle = $("prompt-title");

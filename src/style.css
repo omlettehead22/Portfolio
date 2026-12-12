@@ -1354,7 +1354,24 @@ ul.links a:hover {
   box-shadow: none;
   padding: 12px 14px 30px 16px;
   color: #141836;
+  isolation: isolate;
+}
+/* the art sits behind the words, so it can turn round (.flip: tail on the
+   right) without mirroring the text */
+#speech::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-image: url("/assets/ui/bubble.png") 14 4 16 17 fill / 28px 8px 32px 34px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#speech.flip {
+  padding: 12px 16px 30px 14px;
+}
+#speech.flip::before {
+  scale: -1 1;
 }
 .bubble::after {
   display: none;

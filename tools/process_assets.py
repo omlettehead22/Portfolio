@@ -81,6 +81,18 @@ GRIDS = {
     "npc_guide.jpg": (2576 / 14.9, 32),
     "npc_barista.jpg": (2576 / 14.9, 32),
     "npc_dev.jpg": (2576 / 14.9, 32),
+    # the equipment sheets (EQUIPMENT): soft renders, read like buildings2 at
+    # their art-pixel size, measured as the commonest width of the one-pixel
+    # outlines (that measure checked against sheets of known size, then
+    # corrected for the ~5% it reads under)
+    "eq_ground.jpg": (2576 / 6.4, 48),
+    "eq_furniture.jpg": (2576 / 5.3, 48),
+    "eq_safety.jpg": (2496 / 12.8, 48),
+    "eq_thermal.jpg": (2576 / 5.3, 48),
+    "eq_logistics.jpg": (2576 / 6.8, 48),
+    "eq_workshop.jpg": (2576 / 7.4, 48),
+    "eq_hydrogen.jpg": (2496 / 6.3, 48),
+    "eq_power.jpg": (2576 / 5.2, 48),
 }
 
 
@@ -123,7 +135,8 @@ SNAPPED = {"ladder.jpg"}
 # many across), sampling only each pixel's centre, then their colours are
 # grouped by how they look rather than by RGB distance (soft_palette) and
 # compression specks are painted over (despeckle).
-SOFT = {"buildings2.jpg"}
+SOFT = {"buildings2.jpg", "eq_ground.jpg", "eq_furniture.jpg", "eq_safety.jpg", "eq_thermal.jpg",
+        "eq_logistics.jpg", "eq_workshop.jpg", "eq_hydrogen.jpg", "eq_power.jpg"}
 
 
 def to_lab(rgb):
@@ -1440,10 +1453,45 @@ def merge_close(img, close=3.0):
     img[solid] = flat
 
 
-def pieces(name, names, grid, join=2):
+def dark(img):
+    return (img[..., 3] > 0) & (img[..., :3].astype(int).sum(axis=2) < 200)
+
+
+def drop_lines(img):
+    """Clear drawn cell-grid lines that objects may touch: any row or column
+    that is dark for more than 60% of the sheet. In place."""
+    d = dark(img)
+    h, w = d.shape
+    for y in np.where(d.mean(axis=1) > 0.6)[0]:
+        img[y, d[y]] = 0
+    d = dark(img)
+    for x in np.where(d.mean(axis=0) > 0.6)[0]:
+        img[d[:, x], x] = 0
+
+
+def drop_ground_line(part):
+    """The line drawn under an object (its patch of ground in the sheet): the
+    bottom one or two rows when they are a dark run across nearly the whole
+    width. Returns the part without them, trimmed."""
+    for _ in range(2):
+        row = part[-1]
+        solid = row[..., 3] > 0
+        if solid.sum() < 0.8 * part.shape[1] or row[solid][:, :3].astype(int).sum(axis=1).mean() > 260:
+            break
+        part = part[:-1]
+    ys, xs = np.where(part[..., 3] > 0)
+    return part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+
+
+def pieces(name, names, grid, join=2, ground=False):
+    """...; with ground, rows are found by where pieces stand (their bottoms),
+    as everything in a row stands on the same line however tall it is."""
     img, _ = native(name)
     img = img.copy()
     merge_close(img)
+    if grid == "lines":
+        drop_lines(img)
+        grid = True
     solid = img[..., 3] > 0
     if grid:
         # the cell grid is one thin shape spanning the sheet: drop it
@@ -1467,11 +1515,18 @@ def pieces(name, names, grid, join=2):
     solid = img[..., 3] > 0
     joined, n = ndimage.label(ndimage.binary_dilation(solid, iterations=join), np.ones((3, 3)))
     boxes = [sl for sl in ndimage.find_objects(joined)]
-    # reading order: rows by where shapes start (within half a shape's height), then left to right
-    boxes.sort(key=lambda sl: sl[0].start)
+    # reading order: rows (by where shapes start, within half a shape's height;
+    # or for things standing on the ground, by where they end), then left to right
+    if ground:
+        boxes.sort(key=lambda sl: sl[0].stop)
+        tol = 0.12 * img.shape[0]
+        same_row = lambda a, b: abs(b[0].stop - a[0].stop) <= tol
+    else:
+        boxes.sort(key=lambda sl: sl[0].start)
+        same_row = lambda a, b: b[0].start <= a[0].start + 0.5 * (a[0].stop - a[0].start)
     rows, row = [], []
     for sl in boxes:
-        if row and sl[0].start > row[0][0].start + 0.5 * (row[0][0].stop - row[0][0].start):
+        if row and not same_row(row[0], sl):
             rows.append(row)
             row = []
         row.append(sl)
@@ -1484,7 +1539,8 @@ def pieces(name, names, grid, join=2):
         mine = joined[sl] == np.bincount(joined[sl][solid[sl]]).argmax()
         part[~mine] = 0
         ys, xs = np.where(part[..., 3] > 0)
-        out[key] = part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        part = part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        out[key] = drop_ground_line(part) if ground else part
     return out
 
 
@@ -1506,11 +1562,55 @@ def ui():
     (folder / "ui.json").write_text(json.dumps(sizes, indent=1) + "\n")
 
 
+# --- street equipment ------------------------------------------------------------
+# Eight sheets of things that stand on the ground, each piece named in reading
+# order. "lines": a drawn cell grid, cleared row by row (objects can touch it).
+# Every object also stands on a short drawn ground line, dropped.
+EQUIPMENT = [
+    ("eq_ground.jpg", ["pipe", "cinder_blocks", "gravel", "grate", "manhole", "puddle", "kerb", "weeds"]),
+    ("eq_furniture.jpg", ["bench2", "bin", "bike_rack", "street_lamp", "picnic_table", "signpost2", "planter", "fountain"]),
+    ("eq_safety.jpg", ["extinguisher", "eyewash", "first_aid", "warning_sign", "gate", "locker", "beacon", "bollard"]),
+    ("eq_thermal.jpg", ["heat_pump", "heat_exchanger", "buffer_tank", "cooling_tower", "pump", "pipe_run", "cold_store", "dry_cooler"]),
+    ("eq_logistics.jpg", ["pallets", "wrapped_pallet", "pallet_jack", "roll_cage", "barrels", "tape_barrier", "cones", "ramp"]),
+    ("eq_workshop.jpg", ["workbench", "tool_chest", "gas_trolley", "drill_press", "mobile_scaffold", "stepladder", "wheelbarrow", "floodlight"]),
+    ("eq_hydrogen.jpg", ["h2_bundle", "h2_tank", "h2_column", "manifold", "pump_skid", "flare_stack", "vent_stack", "gauge_valve"]),
+    ("eq_power.jpg", ["generator", "transformer", "bess", "ev_charger", "inverter", "turbine_base", "cable_drum", "switchgear"]),
+]
+
+
+# The sheets draw everything at much the same size, so on the street (22 px to
+# the metre) the human-scale pieces come out about twice life size at 1x. These
+# also get a half-size frame, "<name>_s": every 2x2 block of art pixels becomes
+# one (reduce_blocks, as for the cat, outlines kept). Machinery is believable at
+# 1x and is drawn as it is.
+EQUIPMENT_HALF = {
+    "bench2", "bin", "bike_rack", "picnic_table", "planter", "fountain", "cinder_blocks", "gravel",
+    "extinguisher", "eyewash", "gate", "bollard", "heat_pump", "pallets", "wrapped_pallet", "pallet_jack",
+    "roll_cage", "barrels", "tape_barrier", "cones", "ramp", "workbench", "tool_chest", "gas_trolley",
+    "drill_press", "wheelbarrow", "gauge_valve", "ev_charger", "inverter", "cable_drum", "switchgear",
+}
+
+
+def equipment():
+    sprites = {}
+    for sheet, names in EQUIPMENT:
+        grid = "lines" if sheet != "eq_hydrogen.jpg" else False
+        got = pieces(sheet, names, grid, 2, ground=True)
+        for k, v in got.items():
+            sprites[k] = v
+            if k in EQUIPMENT_HALF:
+                half = reduce_blocks(v, 2)
+                ys, xs = np.where(half[..., 3] > 0)
+                sprites[f"{k}_s"] = half[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+            print(f"eq {k:16s} {v.shape[1]}x{v.shape[0]}" + (f"  half {sprites[k + '_s'].shape[1]}x{sprites[k + '_s'].shape[0]}" if k in EQUIPMENT_HALF else ""))
+    pack_atlas(sprites, "equipment", width=1024)
+
+
 if __name__ == "__main__":
     import sys
 
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters, ui)}
+    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters, ui, equipment)}
     # a step's name runs just that step: python3 tools/process_assets.py books
     for step in sys.argv[1:] or steps:
         steps[step]()
