@@ -294,6 +294,8 @@ export const SCENERY = [
   { x: 5030, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] },
   { x: 5290, atlas: "hoardings", sprite: "cone" }, // the EV hub
   { x: 5361, sprite: "flowers" },
+  { x: 5523, atlas: "items", sprite: "plant" }, // potted plants either side of the café door
+  { x: 5561, atlas: "items", sprite: "plant" },
   { x: 5699, sprite: "lamp", scale: 2, glow: true },
   { x: 5740, sprite: "bush" },
   { x: 5990, sprite: "pine", scale: 2, back: true },
@@ -403,9 +405,42 @@ export const NPCS = [
     rest: 3500,
     say: "The library holds the published papers. Stand at its door and open the book.",
   },
+  // the eastern stretch. Their sheets have one walking frame each, too few for
+  // a walk, so they stay at their posts: mostly still, now and then their own
+  // gesture (pointing the way, holding out a cup, typing), and that gesture
+  // while they talk to you
+  {
+    x: 3245,
+    sheet: "guide",
+    play: [[0, 2600], [2, 1500]],
+    talkFrame: 2,
+    turns: true,
+    say: "The street carries on east. The data centre has the Kao Data Harlow grid study; the café and the post office are further along.",
+  },
+  {
+    x: 4196,
+    sheet: "dev",
+    play: [[2, 3400], [0, 1300]],
+    talkFrame: 0,
+    faceLeft: true,
+    turns: true,
+    say: "Next door: a grid study of the Kao Data campus in Harlow, built from public data with PyPSA and Pyomo.",
+  },
+  {
+    x: 5628,
+    sheet: "barista",
+    play: [[0, 3000], [2, 1400]],
+    talkFrame: 2,
+    faceLeft: true,
+    turns: true,
+    say: "The café is where the story so far and the CV live.",
+  },
   { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },
 ];
 export const TALK_RANGE = 64; // how close you must be for an NPC to speak
+// inside this, someone with a line shows a small bubble over their head: "!"
+// until you have heard them, "…" after
+export const BECKON_RANGE = 180;
 
 // Shown over the player until they first walk a little way.
 export const START_HINT = { keys: "← → to walk", touch: "Hold ▶ to walk" };
@@ -451,6 +486,7 @@ export const ASSETS = {
     turbines: { image: "turbines.png", data: "turbines.json" },
     hoardings: { image: "hoardings.png", data: "hoardings.json" }, // coming-soon sign, barrier, cone, scaffold
     critters: { image: "critters.png", data: "critters.json" }, // the street cat and the telescope
+    items: { image: "items.png", data: "items.json" }, // the equipment sheet (art-src/items.jpg)
   },
 };
 

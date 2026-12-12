@@ -46,5 +46,23 @@
   "w": 46,
   "h": 46,
   "anchor": 22
+ },
+ "guide": {
+  "frames": 3,
+  "w": 36,
+  "h": 41,
+  "anchor": 17
+ },
+ "barista": {
+  "frames": 3,
+  "w": 30,
+  "h": 41,
+  "anchor": 10
+ },
+ "dev": {
+  "frames": 3,
+  "w": 28,
+  "h": 41,
+  "anchor": 11
  }
 }

@@ -12,11 +12,15 @@ import { START_HINT } from "../config.js";
 const $ = (id) => document.getElementById(id);
 const isTouch = () => document.body.classList.contains("touch");
 
-// Show an element over the game at (x, y) in game pixels, centred above the point.
-function placer(el) {
+// Show an element over the game at (x, y) in game pixels, centred above the
+// point, or, given tail (pixels from the element's left edge to the tip of its
+// drawn tail), with the tail's tip on the point.
+function placer(el, tail = null) {
   let shown = false;
   let transform = "";
   let half = 0;
+  let w = 0;
+  let h = 0;
   return {
     show(on) {
       if (on !== shown) el.hidden = !(shown = on);
@@ -24,15 +28,21 @@ function placer(el) {
     text(t) {
       if (el.textContent !== t) {
         el.textContent = t;
-        half = el.offsetWidth / 2 + 4; // measure when the text changes, not every frame
+        this.measure(); // when the text changes, not every frame
       }
     },
     measure() {
-      half = el.offsetWidth / 2 + 4;
+      w = el.offsetWidth;
+      h = el.offsetHeight;
+      half = w / 2 + 4;
     },
     move(x, y, zoom, width) {
-      const cx = Math.round(Math.min(Math.max(x * zoom, half), width * zoom - half));
-      const t = `translate(${cx}px, ${Math.round(y * zoom)}px) translate(-50%, -100%)`;
+      // whole pixels only (a half-pixel offset would resample the drawn frames)
+      const left =
+        tail === null
+          ? Math.round(Math.min(Math.max(x * zoom, half), width * zoom - half) - w / 2)
+          : Math.round(Math.min(Math.max(x * zoom - tail, 4), width * zoom - w - 4));
+      const t = `translate(${left}px, ${Math.round(y * zoom - h)}px)`;
       if (t !== transform) el.style.transform = transform = t;
     },
   };
@@ -40,7 +50,11 @@ function placer(el) {
 
 export function setupHud(game, { onOpen }) {
   const prompt = placer($("prompt"));
-  const speech = placer($("speech"));
+  // the speech bubble's tail tip is 7 art pixels in from its left, drawn at 2x
+  const speech = placer($("speech"), 15);
+  const beckonEl = $("beckon");
+  const beckon = placer(beckonEl);
+  let beckonArt = "";
   const hint = placer($("hint"));
   const promptTitle = $("prompt-title");
   const mmPlayer = $("mm-player");
@@ -77,6 +91,19 @@ export function setupHud(game, { onOpen }) {
     if (talk) {
       speech.text(typeof talk.say === "string" ? talk.say : touch ? talk.say.touch : talk.say.keys);
       speech.move(talk.x, talk.y, zoom, width);
+    }
+
+    // someone further along with something to say: "!" until heard, then "…"
+    const call = !frozen && !talk && hud.beckon;
+    beckon.show(Boolean(call));
+    if (call) {
+      const art = call.alert ? "bubble_alert.png" : "bubble_dots.png";
+      if (art !== beckonArt) {
+        beckonEl.src = `${import.meta.env.BASE_URL}assets/ui/${art}`;
+        beckonArt = art;
+        beckon.measure();
+      }
+      beckon.move(call.x, call.y, zoom, width);
     }
 
     // how to walk

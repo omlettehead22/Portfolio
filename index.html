@@ -13,10 +13,10 @@
     <header class="topbar">
       <span class="brand">{{owner}}</span>
       <nav aria-label="Site">
-        <a class="btn" href="projects.html"><span class="long">View as list</span><span class="short">List</span></a>
-        <button class="btn" id="about-open" type="button" disabled>About me</button>
-        <button class="btn" id="sound-toggle" type="button" aria-pressed="false">Sound: off</button>
-        <button class="btn" id="pause-toggle" type="button" aria-pressed="false" disabled>Pause</button>
+        <a class="btn" href="projects.html"><img class="ico" src="/assets/ui/list.png" width="20" height="16" alt="" /><span class="long">View as list</span><span class="short">List</span></a>
+        <button class="btn" id="about-open" type="button" disabled><img class="ico" src="/assets/ui/home.png" width="22" height="20" alt="" /><span class="lbl">About me</span></button>
+        <button class="btn" id="sound-toggle" type="button" aria-pressed="false"><img class="ico" id="sound-ico" src="/assets/ui/sound_off.png" width="22" height="18" alt="" /><span class="lbl" id="sound-lbl">Sound: off</span></button>
+        <button class="btn" id="pause-toggle" type="button" aria-pressed="false" disabled><img class="ico" id="pause-ico" src="/assets/ui/pause.png" width="14" height="16" alt="" /><span class="lbl" id="pause-lbl">Pause</span></button>
       </nav>
     </header>
 
@@ -33,6 +33,7 @@
 
         <div id="prompt" hidden aria-hidden="true"><span class="keys-only">Press <kbd>E</kbd></span><span class="touch-only">Tap <kbd>E</kbd></span> <span id="prompt-title"></span></div>
         <div id="speech" class="bubble" hidden role="status"></div>
+        <img id="beckon" src="/assets/ui/bubble_alert.png" width="38" height="36" alt="" hidden />
         <div id="hint" class="bubble hint" hidden aria-hidden="true"></div>
         <div id="banner" hidden role="status"></div>
 
@@ -40,8 +41,8 @@
           <p>Paused</p>
           <button class="btn primary" id="resume" type="button">Resume</button>
           <button class="btn" id="time-btn" type="button" hidden>Change the time of day</button>
-          <button class="btn" id="postcard-btn" type="button">Save a postcard</button>
-          <button class="btn" id="help-open-pause" type="button">Controls</button>
+          <button class="btn" id="postcard-btn" type="button"><img class="ico" src="/assets/ui/download.png" width="18" height="19" alt="" />Save a postcard</button>
+          <button class="btn" id="help-open-pause" type="button"><img class="ico" src="/assets/ui/help.png" width="12" height="20" alt="" />Controls</button>
           <button class="btn" id="start-over" type="button">Start over</button>
           <p id="kit-count" class="kit-count"></p>
         </div>
@@ -59,18 +60,19 @@
 
       <div id="touch" hidden>
         <div class="pad">
-          <button type="button" data-hold="left" aria-label="Move left">◀</button>
-          <button type="button" data-hold="right" aria-label="Move right">▶</button>
+          <button type="button" data-hold="left" aria-label="Move left"><img src="/assets/ui/touch_left.png" width="54" height="54" alt="" /></button>
+          <button type="button" data-hold="right" aria-label="Move right"><img src="/assets/ui/touch_right.png" width="54" height="54" alt="" /></button>
         </div>
         <div class="pad">
-          <button type="button" data-tap="action" aria-label="Open the nearby project">E</button>
-          <button type="button" data-hold="down" aria-label="Drop down through a platform">▼</button>
-          <button type="button" data-hold="jump" aria-label="Jump">▲</button>
+          <button type="button" data-tap="action" aria-label="Open the nearby project"><img src="/assets/ui/touch_action.png" width="54" height="54" alt="" /></button>
+          <button type="button" data-hold="down" aria-label="Drop down through a platform"><img class="flip" src="/assets/ui/touch_up.png" width="56" height="54" alt="" /></button>
+          <button type="button" data-hold="jump" aria-label="Jump"><img src="/assets/ui/touch_up.png" width="56" height="54" alt="" /></button>
         </div>
       </div>
 
       <section id="intro" aria-labelledby="intro-title">
         <div class="card">
+          <div class="title-art" aria-hidden="true"><img src="/assets/ui/title.png" width="447" height="181" alt="" /><span>{{owner}}</span></div>
           <h1 id="intro-title">{{owner}}</h1>
           <p class="role">{{role}}</p>
           <p class="lede">{{tagline}} Walk along the street and step into a building to read about each one.</p>
@@ -112,7 +114,7 @@
 
     <dialog id="help" aria-labelledby="help-title">
       <article class="card">
-        <button class="close" id="help-close" type="button" aria-label="Close">✕</button>
+        <button class="close" id="help-close" type="button" aria-label="Close"><img src="/assets/ui/close.png" width="36" height="36" alt="" /></button>
         <h2 id="help-title">Controls</h2>
         <div id="help-lists"></div>
         <p class="hint" id="help-kit">Someone has left bits of their lab kit lying about the street. Find them all for a small reward.</p>
@@ -122,7 +124,8 @@
 
     <dialog id="project-modal" aria-labelledby="pm-title">
       <article class="card">
-        <button class="close" id="pm-close" type="button" aria-label="Close">✕</button>
+        <button class="close" id="pm-close" type="button" aria-label="Close"><img src="/assets/ui/close.png" width="36" height="36" alt="" /></button>
+        <img class="pm-art" id="pm-art" alt="" hidden />
         <h2 id="pm-title"></h2>
         <p class="role" id="pm-role" hidden></p>
         <p class="lede" id="pm-summary"></p>

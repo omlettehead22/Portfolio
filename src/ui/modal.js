@@ -7,6 +7,25 @@ const $ = (id) => document.getElementById(id);
 
 const LABELS = { results: "Key results", tools: "Tools used", links: "Links" };
 
+// The picture at the top of the window: a category tile for a project (by its
+// building), a piece of equipment for the other buildings, a hard hat for a
+// building still waiting for its project. From public/assets/ui.
+const ART = {
+  battery_lab: "tile_battery",
+  wind_solar_hub: "tile_wind",
+  data_centre: "tile_chip",
+  pcm_lab: "tile_flask",
+  hydrogen_plant: "tile_flame",
+  cold_station: "tile_snow",
+  workshop: "tile_gear",
+  sim_centre: "tile_chip",
+  library: "tile_star",
+  home_base: "bulb",
+  cafe: "certificate",
+  post_office: "globe",
+};
+const artFor = (entry) => (entry.draft ? "hard_hat" : ART[entry.sprite]);
+
 // A link whose address is still a TODO placeholder is left out rather than
 // shown broken: it appears once the address is filled in.
 export const isReal = (link) => Boolean(link.url) && !/^\s*TODO/i.test(link.url);
@@ -59,6 +78,13 @@ export function setupModal({ onOpen, onClose }) {
     pressedBackdrop = false;
     const project = entry.draft ? { ...DRAFT, id: entry.id } : entry;
     $("pm-title").textContent = project.title;
+    const art = $("pm-art");
+    const name = artFor(entry);
+    art.hidden = !name;
+    if (name) {
+      art.src = `${import.meta.env.BASE_URL}assets/ui/${name}.png`;
+      art.className = `pm-art ${name.startsWith("tile_") ? "tile" : "item"}`;
+    }
     // with every field still a TODO (left out of the built site), say so rather than show an empty window
     const empty =
       !shown(project.summary) &&
@@ -76,7 +102,10 @@ export function setupModal({ onOpen, onClose }) {
     fillList($("pm-links"), (project.links ?? []).filter(isReal), (link) => {
       const a = document.createElement("a");
       a.href = link.url;
-      a.textContent = link.label;
+      const icon = new Image(20, 20);
+      icon.src = `${import.meta.env.BASE_URL}assets/ui/link.png`;
+      icon.alt = "";
+      a.append(icon, link.label);
       if (!link.url.startsWith("mailto:")) {
         a.target = "_blank";
         a.rel = "noopener";

@@ -1086,3 +1086,367 @@ body:not(.touch) .touch-only {
 .kit-count:empty {
   display: none;
 }
+
+/* --- the interface art (public/assets/ui, cut by tools/process_assets.py "ui") ---
+   Frames are 9-slice border images: the corners and edges come from the art at
+   a whole-number scale (border-image-width = the slice in art pixels times the
+   scale) and only flat runs of one colour are stretched, so every drawn pixel
+   stays square. Panels, buttons, bubbles, the label and the touch buttons are
+   drawn at 2x, the game's own pixel size on a desktop; the finer art (icons,
+   keycaps, tiles, equipment, the title) at 1x. */
+.btn,
+.card,
+.bubble,
+#banner,
+#load-bar,
+#prompt kbd,
+.controls kbd,
+.ico,
+.pm-art,
+.title-art img,
+#beckon,
+#touch img,
+.close img,
+.kit-cells img,
+#banner img,
+ul.links a img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* cream panels with navy ink */
+.card {
+  --ink: #141836;
+  --ink-soft: #465466;
+  --ink-teal: #1d6978;
+  --ink-warm: #9c4317;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  border-image: url("/assets/ui/panel.png") 13 23 11 12 fill / 26px 46px 22px 24px;
+  padding: 1.6rem 1.9rem 1.8rem 1.7rem;
+}
+dialog .card {
+  border-color: transparent;
+}
+.card h2,
+.card h3 {
+  color: var(--ink-teal);
+}
+.card h1,
+dialog .card h2 {
+  color: var(--ink);
+}
+.card .lede,
+.card .hint,
+.card .controls dd,
+.card #loading {
+  color: var(--ink-soft);
+}
+.card .role,
+.card a:not(.btn),
+.card #loading.error {
+  color: var(--ink-warm);
+}
+.card ul.chips li {
+  border-color: var(--ink-soft);
+}
+.card :focus-visible {
+  outline-color: var(--ink-warm);
+}
+.card .check input {
+  accent-color: var(--ink-warm);
+}
+
+/* buttons: blue, and orange for the main action; each state has its own art */
+.btn {
+  height: 32px;
+  min-height: 32px;
+  gap: 6px;
+  padding: 0 12px 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #f5ecd6;
+  border-image: url("/assets/ui/btn_blue.png") 6 4 4 4 fill / 12px 8px 8px 8px;
+}
+.btn:hover:not(:disabled) {
+  border-image: url("/assets/ui/btn_blue_hover.png") 4 6 4 4 fill / 8px 12px 8px 8px;
+}
+.btn:active:not(:disabled) {
+  padding-bottom: 0;
+  border-image: url("/assets/ui/btn_blue_down.png") 4 4 3 4 fill / 8px 8px 6px 8px;
+}
+.btn:disabled {
+  opacity: 1;
+  color: #c9d3d8;
+  border-image: url("/assets/ui/btn_blue_off.png") 4 4 4 4 fill / 8px;
+}
+.btn.primary {
+  color: var(--night);
+  border-image: url("/assets/ui/btn_orange.png") 5 4 4 9 fill / 10px 8px 8px 18px;
+}
+.btn.primary:hover:not(:disabled) {
+  border-image: url("/assets/ui/btn_orange_hover.png") 8 5 7 7 fill / 16px 10px 14px 14px;
+}
+.btn.primary:active:not(:disabled) {
+  border-image: url("/assets/ui/btn_orange_down.png") 4 7 4 5 fill / 8px 14px 8px 10px;
+}
+.btn.primary:disabled {
+  border-image: url("/assets/ui/btn_orange_off.png") 5 8 4 10 fill / 10px 16px 8px 20px;
+}
+#nb-open {
+  min-height: 32px;
+}
+.ico {
+  flex: none;
+}
+@media (max-width: 480px) {
+  /* the top bar is tight on a phone: icons only where a short label would not fit */
+  #about-open .lbl,
+  #sound-toggle .lbl,
+  #pause-toggle .lbl {
+    display: none;
+  }
+}
+
+/* links in the project window, as blue buttons with the link icon */
+ul.links a {
+  gap: 6px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px 2px;
+  border: 0;
+  border-radius: 0;
+  color: #f5ecd6 !important;
+  border-image: url("/assets/ui/btn_blue.png") 6 4 4 4 fill / 12px 8px 8px 8px;
+}
+ul.links a:hover {
+  background: none;
+  border-image: url("/assets/ui/btn_blue_hover.png") 4 6 4 4 fill / 8px 12px 8px 8px;
+}
+
+/* the close button: the close icon at 2x */
+.close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  top: 0.9rem;
+  right: 1.1rem;
+}
+.close:hover {
+  translate: 0 -2px;
+}
+.close:active {
+  translate: 0 2px;
+}
+
+/* the picture at the top of the project window */
+.pm-art {
+  float: left;
+  margin: 0 0.9rem 0.3rem 0;
+}
+/* the equipment is small: 2x, a whole number */
+.pm-art.item {
+  zoom: 2;
+  margin: 0.1rem 0.45rem 0.15rem 0;
+}
+
+/* the title banner on the intro card, with the name on its ribbon */
+.title-art {
+  position: relative;
+  width: 447px;
+  margin: -0.4rem auto 0.4rem;
+}
+.title-art img {
+  display: block;
+}
+.title-art span {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 116px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font: 600 1.15rem/1 var(--mono);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* with the banner shown, the heading stays for screen readers only */
+.title-art + h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 540px) {
+  /* too narrow for the banner at 1x: the plain heading instead */
+  .title-art {
+    display: none;
+  }
+  .title-art + h1 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
+/* the loading bar: the bar frame at 2x, filled along its inner channel */
+#load-bar {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 172px;
+  height: 38px;
+  padding: 18px 14px 16px;
+  border: 0;
+  background: url("/assets/ui/bar_frame.png") 0 0 / 172px 38px no-repeat;
+  accent-color: auto;
+}
+#load-bar::-webkit-progress-bar {
+  background: transparent;
+}
+#load-bar::-webkit-progress-value {
+  background: var(--glow);
+}
+#load-bar::-moz-progress-bar {
+  background: var(--glow);
+}
+
+/* keycaps: the light keycap at 1x behind a key's label */
+#prompt kbd,
+.controls kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 34px;
+  /* on the key's face: its bevel is on the right and along the bottom */
+  padding: 4px 9px 10px 5px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--night);
+  font: 700 0.8rem/1 var(--mono);
+  border-image: url("/assets/ui/key_light.png") 16 14 16 18 fill / 16px 14px 16px 18px;
+  vertical-align: middle;
+}
+#prompt {
+  padding: 4px 10px 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* speech: the speech bubble at 2x, its tail (bottom left) on the speaker */
+.bubble {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 12px 14px 30px 16px;
+  color: #141836;
+  border-image: url("/assets/ui/bubble.png") 14 4 16 17 fill / 28px 8px 32px 34px;
+}
+.bubble::after {
+  display: none;
+}
+/* the walk hint stays dark, with the tapping hand on touch screens */
+.bubble.hint {
+  padding: 0.35rem 0.6rem;
+  border: 2px solid var(--teal);
+  border-radius: 6px;
+  border-image: none;
+  background: var(--panel);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.touch .bubble.hint::before {
+  content: "";
+  flex: none;
+  width: 32px;
+  height: 44px;
+  background: url("/assets/ui/tap.png") 0 0 / 32px 44px;
+  image-rendering: pixelated;
+}
+#beckon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+/* the banner: the label panel at 2x, with an icon */
+#banner {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #141836;
+  padding: 8px 20px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-image: url("/assets/ui/label.png") 7 16 10 19 fill / 14px 32px 20px 38px;
+}
+#banner img {
+  flex: none;
+}
+@keyframes banner-in {
+  /* slides only: scaling would blur the drawn pixels */
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@media (max-width: 480px) {
+  #banner {
+    padding: 6px 14px 10px;
+  }
+}
+
+/* touch buttons: the drawn buttons at 2x; a press pushes them down one art pixel */
+#touch button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+#touch button.down,
+#touch button:active {
+  background: none;
+  translate: 0 2px;
+}
+#touch img.flip {
+  rotate: 180deg;
+}
+@media (max-width: 400px) {
+  #touch button {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* the lab kit, a cell per piece */
+.kit-count {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.kit-cells {
+  display: flex;
+  gap: 4px;
+}

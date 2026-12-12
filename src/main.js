@@ -30,10 +30,18 @@ const visited = new Set(store.get(STORAGE.visited, []));
 
 const focusGame = () => game?.canvas?.focus({ preventScroll: true });
 
+// the interface art (public/assets/ui, cut by tools/process_assets.py "ui")
+const UI_ART = `${import.meta.env.BASE_URL}assets/ui/`;
+// set a button's label and swap its icon, keeping both
+function label(id, text, icon) {
+  $(`${id}-lbl`).textContent = text;
+  if (icon) $(`${id}-ico`).src = UI_ART + icon;
+}
+
 // --- sound (off by default) --------------------------------------------------
 function applySound(on) {
   setSound(on);
-  soundBtn.textContent = `Sound: ${on ? "on" : "off"}`;
+  label("sound", `Sound: ${on ? "on" : "off"}`, on ? "sound_on.png" : "sound_off.png");
   soundBtn.setAttribute("aria-pressed", String(on));
   introSound.checked = on;
 }
@@ -48,7 +56,7 @@ function setPaused(paused) {
   if (ui.intro || ui.modal) return;
   ui.paused = paused;
   pausedVeil.hidden = !paused;
-  pauseBtn.textContent = paused ? "Resume" : "Pause";
+  label("pause", paused ? "Resume" : "Pause", paused ? "play.png" : "pause.png");
   pauseBtn.setAttribute("aria-pressed", String(paused));
   touch.release();
   if (paused) $("resume").focus();
@@ -81,7 +89,7 @@ function postcard() {
   if (!game) return;
   savePostcard(game, {
     onShot: () => game.events.emit("postcard"),
-    onSaved: () => showBanner("Postcard saved to your downloads", 2200),
+    onSaved: () => showBanner("Postcard saved to your downloads", 2200, "download.png"),
   });
 }
 $("postcard-btn").addEventListener("click", () => {
@@ -189,9 +197,16 @@ function drawVisited() {
 }
 
 // --- the all-visited banner -----------------------------------------------------
-function showBanner(text, ms = 5500) {
+// icon: a picture from the interface art shown before the text
+function showBanner(text, ms = 5500, icon = null) {
   const banner = $("banner");
   banner.textContent = text;
+  if (icon) {
+    const img = new Image();
+    img.src = UI_ART + icon;
+    img.alt = "";
+    banner.prepend(img);
+  }
   // replay the drop-in for a new message
   banner.hidden = true;
   void banner.offsetWidth;
@@ -255,14 +270,28 @@ async function boot() {
   game.events.on("open-project", openEntry);
   game.events.on("celebrate", () => {
     const count = projects.filter(isProject).length;
-    showBanner(`All ${count} projects visited. Thanks for walking the street!`);
+    showBanner(`All ${count} projects visited. Thanks for walking the street!`, 5500, "trophy.png");
   });
   game.events.on("banner", showBanner);
   game.events.on("kit-state", ({ found, total, complete }) => {
     $("time-btn").hidden = !complete;
     $("help-time").hidden = !complete;
     $("help-kit").hidden = complete;
-    $("kit-count").textContent = found ? `Lab kit: ${found}/${total} found` : "";
+    // the count in words, and a cell for each piece: teal once found
+    const kit = $("kit-count");
+    kit.textContent = found ? `Lab kit: ${found}/${total} found` : "";
+    if (found) {
+      const cells = document.createElement("span");
+      cells.className = "kit-cells";
+      cells.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < total; i++) {
+        const c = new Image();
+        c.src = UI_ART + (i < found ? "cell_teal.png" : "cell_orange.png");
+        c.alt = "";
+        cells.append(c);
+      }
+      kit.append(cells);
+    }
   });
   game.events.on("kit", (got) =>
     showBanner(
@@ -271,7 +300,8 @@ async function boot() {
           ? "Lab kit complete! Change the time of day from the pause menu."
           : "Lab kit complete! Press T to change the time of day."
         : `Found ${got.name} from the lab kit (${got.found}/${got.total})`,
-      got.complete ? 6000 : 2600
+      got.complete ? 6000 : 2600,
+      "check.png"
     )
   );
 

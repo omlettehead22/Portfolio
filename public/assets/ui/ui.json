@@ -1,0 +1,254 @@
+{
+ "bar_frame": [
+  86,
+  19
+ ],
+ "screen": [
+  59,
+  43
+ ],
+ "check": [
+  23,
+  23
+ ],
+ "cell_teal": [
+  18,
+  28
+ ],
+ "cell_orange": [
+  18,
+  28
+ ],
+ "orb": [
+  20,
+  20
+ ],
+ "title": [
+  447,
+  181
+ ],
+ "tile_flask": [
+  66,
+  67
+ ],
+ "tile_battery": [
+  66,
+  67
+ ],
+ "tile_flame": [
+  66,
+  67
+ ],
+ "tile_snow": [
+  65,
+  67
+ ],
+ "tile_chip": [
+  66,
+  68
+ ],
+ "tile_gear": [
+  66,
+  68
+ ],
+ "tile_wind": [
+  66,
+  68
+ ],
+ "tile_star": [
+  65,
+  68
+ ],
+ "touch_left": [
+  27,
+  27
+ ],
+ "touch_right": [
+  27,
+  27
+ ],
+ "touch_up": [
+  28,
+  27
+ ],
+ "touch_action": [
+  27,
+  27
+ ],
+ "touch_right_down": [
+  26,
+  26
+ ],
+ "key_light": [
+  38,
+  34
+ ],
+ "key_dark": [
+  38,
+  30
+ ],
+ "arrow_down": [
+  32,
+  38
+ ],
+ "bubble_alert": [
+  38,
+  36
+ ],
+ "bubble_dots": [
+  38,
+  34
+ ],
+ "tap": [
+  32,
+  44
+ ],
+ "door_glow": [
+  46,
+  48
+ ],
+ "close": [
+  18,
+  18
+ ],
+ "home": [
+  22,
+  20
+ ],
+ "pause": [
+  14,
+  16
+ ],
+ "play": [
+  13,
+  16
+ ],
+ "sound_on": [
+  22,
+  18
+ ],
+ "sound_off": [
+  22,
+  18
+ ],
+ "pin": [
+  14,
+  19
+ ],
+ "list": [
+  20,
+  16
+ ],
+ "settings": [
+  20,
+  20
+ ],
+ "link": [
+  20,
+  20
+ ],
+ "download": [
+  18,
+  19
+ ],
+ "help": [
+  12,
+  20
+ ],
+ "panel": [
+  51,
+  51
+ ],
+ "window": [
+  49,
+  49
+ ],
+ "bubble": [
+  49,
+  49
+ ],
+ "label": [
+  39,
+  24
+ ],
+ "btn_blue": [
+  40,
+  16
+ ],
+ "btn_blue_hover": [
+  40,
+  16
+ ],
+ "btn_blue_down": [
+  40,
+  15
+ ],
+ "btn_blue_off": [
+  40,
+  16
+ ],
+ "btn_orange": [
+  40,
+  16
+ ],
+ "btn_orange_hover": [
+  40,
+  16
+ ],
+ "btn_orange_down": [
+  40,
+  15
+ ],
+ "btn_orange_off": [
+  40,
+  16
+ ],
+ "hard_hat": [
+  24,
+  18
+ ],
+ "dish": [
+  20,
+  23
+ ],
+ "notebook": [
+  18,
+  22
+ ],
+ "tablet": [
+  18,
+  22
+ ],
+ "mug": [
+  18,
+  20
+ ],
+ "plant": [
+  14,
+  23
+ ],
+ "trophy": [
+  22,
+  24
+ ],
+ "certificate": [
+  24,
+  20
+ ],
+ "globe": [
+  19,
+  24
+ ],
+ "toolbox": [
+  24,
+  18
+ ],
+ "bulb": [
+  14,
+  21
+ ],
+ "battery_cell": [
+  20,
+  10
+ ]
+}

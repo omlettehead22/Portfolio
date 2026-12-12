@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, buildingScale, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, buildingScale, GROUND_SCALE, DOORS, TALK_RANGE, BECKON_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -944,7 +944,21 @@ export default class World extends Phaser.Scene {
       if (npc.say && Math.abs(npc.sprite.x - px) <= TALK_RANGE) {
         const top = npc.cfg.sheet ? npc.sprite.height + 2 : 42; // over their head
         hud.talk = { say: npc.say, x: npc.sprite.x - cam.scrollX, y: WORLD.groundY - Math.max(42, top) };
+        npc.heard = true;
         break;
+      }
+    }
+    // someone further off with something to say: a small bubble over their head
+    hud.beckon = null;
+    if (!hud.talk) {
+      let best = BECKON_RANGE + 1;
+      for (const npc of this.npcs) {
+        const d = Math.abs(npc.sprite.x - px);
+        if (npc.say && !npc.cfg.ride && !npc.cfg.walk && d < best) {
+          best = d;
+          const top = npc.cfg.sheet ? npc.sprite.height + 2 : 42;
+          hud.beckon = { alert: !npc.heard, x: npc.sprite.x - cam.scrollX, y: WORLD.groundY - Math.max(42, top) };
+        }
       }
     }
     // the telescope, for someone up on the roof beside it

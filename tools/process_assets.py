@@ -65,6 +65,22 @@ GRIDS = {
     "ladder.jpg": (351, 48),
     "hoardings.png": (250, 32),
     "critters.png": (250, 32),
+    # the interface and equipment sheets: art pixels across (source width / pixel
+    # size). Each was checked by reading it at two candidate sizes and keeping
+    # the one where small details (sparkles, steam, rivets) come out whole;
+    # thick outlines alone mislead, as some are drawn two pixels wide.
+    "ui_bars.jpg": (2576 / 10.05, 40),
+    "ui_title.jpg": (2576 / 5.0, 64),
+    "ui_tiles.jpg": (2576 / 8.0, 48),
+    "ui_touch.jpg": (2576 / 13.4, 24),
+    "ui_keys.jpg": (2576 / 10.05, 40),
+    "ui_icons.jpg": (2576 / 13.42, 40),
+    "ui_panels.jpg": (2048 / 17.6, 32),
+    "ui_buttons.jpg": (2576 / 13.4, 40),
+    "items.jpg": (2576 / 13.42, 48),
+    "npc_guide.jpg": (2576 / 14.9, 32),
+    "npc_barista.jpg": (2576 / 14.9, 32),
+    "npc_dev.jpg": (2576 / 14.9, 32),
 }
 
 
@@ -1113,6 +1129,8 @@ def books():
 # anchor is what holds still between frames: "head" for people who walk,
 # "base" for people with a desk, bench, valve or bike, "rail" for the ladder
 # (its right-hand rail, so the ladder stays put while he climbs).
+BOXED3 = [(212, 232, 836, 880), (978, 232, 1602, 880), (1745, 232, 2368, 880)]
+
 NPC_ROWS = [
     ("npcs_a.png", 30, 246, 6, "elder", 4, "base"),
     ("npcs_a.png", 270, 498, 6, "valve", 6, "base"),
@@ -1122,6 +1140,11 @@ NPC_ROWS = [
     ("ladder.jpg", 0, 338, 10, "ladder", 10, "rail"),
     ("npcs_b.png", 542, 738, 4, "bench", 4, "base"),
     ("npcs_b.png", 768, 1014, 4, "bike", 4, "base"),
+    # idle, walk, and their own action (pointing, serving, on the laptop); each
+    # frame is drawn inside a dark box, so the boxes are given just inside it
+    ("npc_guide.jpg", 0, 0, 3, "guide", 3, "base", BOXED3),
+    ("npc_barista.jpg", 0, 0, 3, "barista", 3, "base", BOXED3),
+    ("npc_dev.jpg", 0, 0, 3, "dev", 3, "base", BOXED3),
 ]
 
 
@@ -1322,8 +1345,9 @@ def npcs():
     ladder, a body) lands on the same pixels in every frame. No pixel of the
     art is recoloured, resized or mixed with another frame."""
     sprites, meta = {}, {}
-    for sheet, y0, y1, cols, name, count, anchor in NPC_ROWS:
-        frames = [sprite_masked(sheet, box) for box in row_boxes(sheet, y0, y1, cols)[:count]]
+    for sheet, y0, y1, cols, name, count, anchor, *given in NPC_ROWS:
+        boxes = given[0] if given else row_boxes(sheet, y0, y1, cols)
+        frames = [sprite_masked(sheet, box) for box in boxes[:count]]
 
         # where each frame's anchor sits, measured from the frame's left edge
         def anchor_x(spr):
@@ -1374,11 +1398,119 @@ def npcs():
     (OUT / "npcs_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
+# --- interface and equipment --------------------------------------------------
+# Each sheet: (file, names of its pieces in reading order, cell grid drawn?,
+# and optionally how near, in pixels, separate bits must be to count as one piece).
+# Pieces are found as shapes; bits within a few pixels of each other (a bulb's
+# rays, a mug's steam, the dot of a "?") belong to the same piece.
+UI_SHEETS = [
+    ("ui_bars.jpg", ["bar_frame", "screen", "check", "cell_teal", "cell_orange", "orb"], False),
+    ("ui_title.jpg", ["title"], False),
+    ("ui_tiles.jpg", ["tile_flask", "tile_battery", "tile_flame", "tile_snow",
+                      "tile_chip", "tile_gear", "tile_wind", "tile_star"], False, 1),
+    ("ui_touch.jpg", ["touch_left", "touch_right", "touch_up", "touch_action", "touch_right_down"], True),
+    ("ui_keys.jpg", ["key_light", "key_dark", "arrow_down", "bubble_alert", "bubble_dots", "tap", "door_glow"], True),
+    ("ui_icons.jpg", ["close", "home", "pause", "play", "sound_on", "sound_off",
+                      "pin", "list", "settings", "link", "download", "help"], True),
+    ("ui_panels.jpg", ["panel", "window", "bubble", "label"], True),
+    ("ui_buttons.jpg", ["btn_blue", "btn_blue_hover", "btn_blue_down", "btn_blue_off",
+                        "btn_orange", "btn_orange_hover", "btn_orange_down", "btn_orange_off"], False),
+    ("items.jpg", ["hard_hat", "dish", "notebook", "tablet", "mug", "plant",
+                   "trophy", "certificate", "globe", "toolbox", "bulb", "battery_cell"], True),
+]
+
+
+def merge_close(img, close=3.0):
+    """Fold colours that look the same (closer than `close` in Lab, below what
+    the eye can tell apart) into the most used of them, so flat areas are
+    truly flat. In place."""
+    solid = img[..., 3] > 0
+    cols, counts = np.unique(img[solid][:, :3], axis=0, return_counts=True)
+    order = np.argsort(-counts)
+    cols, lab = cols[order], to_lab(cols[order])
+    into = np.arange(len(cols))
+    for i in range(len(cols)):
+        for j in range(i):
+            if into[j] == j and np.linalg.norm(lab[i] - lab[j]) < close:
+                into[i] = j
+                break
+    lookup = {tuple(c): cols[into[k]] for k, c in enumerate(cols)}
+    flat = img[solid]
+    flat[:, :3] = np.array([lookup[tuple(c)] for c in flat[:, :3]])
+    img[solid] = flat
+
+
+def pieces(name, names, grid, join=2):
+    img, _ = native(name)
+    img = img.copy()
+    merge_close(img)
+    solid = img[..., 3] > 0
+    if grid:
+        # the cell grid is one thin shape spanning the sheet: drop it
+        labels, n = ndimage.label(solid, np.ones((3, 3)))
+        h, w = solid.shape
+        for i, sl in enumerate(ndimage.find_objects(labels), start=1):
+            bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            fill = (labels[sl] == i).mean()
+            if (bw > 0.6 * w or bh > 0.6 * h) and fill < 0.25:
+                img[labels == i] = 0
+            # pieces of a grid line the sampling broke up: dark, thin and straight
+            elif (min(bh, bw) == 1 and max(bh, bw) >= 2 or min(bh, bw) == 2 and max(bh, bw) >= 6) and img[labels == i][:, :3].astype(int).sum(1).max() < 200:
+                img[labels == i] = 0
+        solid = img[..., 3] > 0
+    # specks: shapes of under 3 pixels
+    labels, n = ndimage.label(solid, np.ones((3, 3)))
+    sizes = ndimage.sum(solid, labels, range(1, n + 1))
+    for i, size in enumerate(sizes, start=1):
+        if size < 3:
+            img[labels == i] = 0
+    solid = img[..., 3] > 0
+    joined, n = ndimage.label(ndimage.binary_dilation(solid, iterations=join), np.ones((3, 3)))
+    boxes = [sl for sl in ndimage.find_objects(joined)]
+    # reading order: rows by where shapes start (within half a shape's height), then left to right
+    boxes.sort(key=lambda sl: sl[0].start)
+    rows, row = [], []
+    for sl in boxes:
+        if row and sl[0].start > row[0][0].start + 0.5 * (row[0][0].stop - row[0][0].start):
+            rows.append(row)
+            row = []
+        row.append(sl)
+    rows.append(row)
+    ordered = [sl for r in rows for sl in sorted(r, key=lambda sl: sl[1].start)]
+    assert len(ordered) == len(names), f"{name}: expected {len(names)} pieces, found {len(ordered)}"
+    out = {}
+    for key, sl in zip(names, ordered):
+        part = img[sl].copy()
+        mine = joined[sl] == np.bincount(joined[sl][solid[sl]]).argmax()
+        part[~mine] = 0
+        ys, xs = np.where(part[..., 3] > 0)
+        out[key] = part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    return out
+
+
+def ui():
+    """The interface art as single images (public/assets/ui/*.png) for the page's
+    HTML, and the equipment as an atlas (items) for the game. Each at one pixel
+    per art pixel; the page scales them by whole numbers only."""
+    folder = OUT / "ui"
+    folder.mkdir(exist_ok=True)
+    sizes = {}
+    for sheet, names, grid, *join in UI_SHEETS:
+        got = pieces(sheet, names, grid, *join)
+        if sheet == "items.jpg":
+            pack_atlas(got, "items")  # for the game; and as single images for the page, below
+        for key, arr in got.items():
+            Image.fromarray(arr).save(folder / f"{key}.png", optimize=True)
+            sizes[key] = [int(arr.shape[1]), int(arr.shape[0])]
+            print(f"ui {key:16s} {arr.shape[1]}x{arr.shape[0]}")
+    (folder / "ui.json").write_text(json.dumps(sizes, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     import sys
 
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters)}
+    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters, ui)}
     # a step's name runs just that step: python3 tools/process_assets.py books
     for step in sys.argv[1:] or steps:
         steps[step]()
