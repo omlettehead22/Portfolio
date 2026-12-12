@@ -54,7 +54,7 @@ OUTLINE = (11, 22, 51)  # the dark navy used for outlines throughout the art
 # Art pixels across each source picture, and how many colours to keep for it.
 GRIDS = {
     "buildings.jpg": (480, 64),
-    "buildings2.jpg": (480, 96),  # more colours: keeps the post box red
+    "buildings2.jpg": (960, 48),  # a soft render, read at its own finer pixels (SOFT)
     "props.jpg": (480, 64),
     "background.jpg": (480, 40),
     "characters.jpg": (240, 40),
@@ -99,6 +99,109 @@ def grid_phase(edges, pitch):
 # drawn pixels, doubling outlines and thickening rungs. These are read on a grid
 # snapped to the art's own pixel edges instead (still one sample per pixel).
 SNAPPED = {"ladder.jpg"}
+
+# Soft renders: drawn at a finer pixel than their grid suggests, unevenly
+# spaced and blurred by JPEG. Reading them on a coarse fixed grid averaged
+# neighbouring pixels into a muddy, noisy picture. They are read on edges
+# snapped to the art's own pixels at their real size (GRIDS gives roughly how
+# many across), sampling only each pixel's centre, then their colours are
+# grouped by how they look rather than by RGB distance (soft_palette) and
+# compression specks are painted over (despeckle).
+SOFT = {"buildings2.jpg"}
+
+
+def to_lab(rgb):
+    """sRGB (0-255, any shape ...x3) to CIE Lab, for comparing colours as they look."""
+    c = rgb.astype(float) / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = c @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]])
+    xyz /= np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def soft_palette(rgb, solid, colours, merge=7.0):
+    """Group the solid pixels' colours into at most `colours` by how alike they
+    look (k-means in Lab, best of four tries), give each group the median of its
+    real pixels, and fold together groups closer than `merge` (about one
+    just-noticeable step)."""
+    import cv2
+
+    px = rgb[solid]
+    lab = to_lab(px).astype(np.float32)
+    k = min(colours, len(px))
+    cv2.setRNGSeed(1)  # the same result every run
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.5)
+    _, label, _ = cv2.kmeans(lab, k, None, crit, 4, cv2.KMEANS_PP_CENTERS)
+    label = label.ravel()
+    groups = [i for i in range(k) if (label == i).any()]
+    col = {i: np.median(px[label == i], axis=0).astype(np.uint8) for i in groups}
+    groups.sort(key=lambda i: -(label == i).sum())
+    into = {}
+    for i in groups:  # biggest first; a smaller look-alike joins it
+        li = to_lab(col[i])
+        into[i] = next((j for j in groups if j in into and into[j] == j
+                        and np.linalg.norm(li - to_lab(col[j])) < merge), i)
+    lut = np.zeros((k, 3), np.uint8)
+    for i in groups:
+        lut[i] = col[into[i]]
+    out = rgb.copy()
+    out[solid] = lut[label]
+    return out
+
+
+def despeckle(img, close=16.0):
+    """A pixel sharing its colour with at most one of its eight neighbours, while
+    four or more of them share another colour that looks nearly the same, is a
+    compression speck: paint it that colour. In place."""
+    alpha = img[..., 3] > 0
+    h, w = alpha.shape
+    for _ in range(2):
+        rgb = img[..., :3].copy()
+        lab = to_lab(rgb)
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if not alpha[y, x]:
+                    continue
+                c = rgb[y, x]
+                count = {}
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if (dy or dx) and alpha[y + dy, x + dx]:
+                            t = tuple(rgb[y + dy, x + dx])
+                            count[t] = count.get(t, 0) + 1
+                if count.get(tuple(c), 0) >= 2 or not count:
+                    continue
+                best, n = max(count.items(), key=lambda kv: kv[1])
+                if n >= 4 and np.linalg.norm(lab[y, x] - to_lab(np.array(best))) < close:
+                    img[y, x, :3] = best
+
+
+def native_soft(name):
+    cells, colours = GRIDS[name]
+    import cv2  # only these sheets need OpenCV
+
+    # an edge-keeping (bilateral) blur first: it calms the JPEG ringing inside
+    # flat areas but keeps the steps between drawn pixels, even one-pixel lines,
+    # so edges snap cleanly and centres read true
+    src = cv2.bilateralFilter(load(name), 5, 25, 3)
+    h, w = src.shape[:2]
+    pitch = w / cells
+    lum = src.astype(float).sum(axis=2)
+    bx = snapped_edges(np.abs(np.diff(lum, axis=1)).sum(axis=0), pitch)
+    by = snapped_edges(np.abs(np.diff(lum, axis=0)).sum(axis=1), pitch)
+    # each drawn pixel's colour: the median of the 2x2 source pixels at its centre
+    cx = np.clip(np.round((bx[:-1] + bx[1:]) / 2 - 0.5).astype(int), 0, w - 2)
+    cy = np.clip(np.round((by[:-1] + by[1:]) / 2 - 0.5).astype(int), 0, h - 2)
+    patch = np.stack([src[cy][:, cx], src[cy + 1][:, cx], src[cy][:, cx + 1], src[cy + 1][:, cx + 1]], axis=2)
+    rgb = np.median(patch, axis=2).astype(np.uint8)
+    keyed = magenta_mask(patch).mean(axis=2) > 0.5
+    rgb = soft_palette(rgb, ~keyed, colours)
+    out = np.dstack([rgb, np.where(keyed, 0, 255).astype(np.uint8)])
+    out[keyed, :3] = 0
+    clean(out)
+    despeckle(out)
+    return out, ("snapped", bx, by)
 
 
 def snapped_edges(profile, pitch):
@@ -158,6 +261,8 @@ def native(name):
     Also returns the grid (pitch, x offset, y offset) so source boxes can be mapped."""
     if name in SNAPPED:
         return native_snapped(name)
+    if name in SOFT:
+        return native_soft(name)
     cells, colours = GRIDS[name]
     src = load(name)
     h, w = src.shape[:2]

@@ -90,7 +90,7 @@ export const AMBIENT = {
 };
 
 // Where each building's door is, in building pixels from its centre (before
-// BUILDING_SCALE). The project marker floats over it and "Press E" is measured from it.
+// scaling, see buildingScale). The project marker floats over it and "Press E" is measured from it.
 export const DOORS = {
   battery_lab: 9,
   wind_solar_hub: -26,
@@ -103,18 +103,18 @@ export const DOORS = {
   library: 0,
   home_base: 1,
   // the eastern stretch
-  energy_plant: 24,
-  electrical_lab: -32,
-  data_centre: 22,
-  analytics_hub: 24,
-  warehouse: -32,
+  energy_plant: 22,
+  electrical_lab: -23,
+  data_centre: 19,
+  analytics_hub: 21,
+  warehouse: -24,
   ev_hub: 0,
-  cafe: 0,
-  post_office: -3,
+  cafe: 12,
+  post_office: 2,
 };
 
 // Lights drawn into the building art that glow at night, in building pixels
-// from the bottom centre of the sprite (before BUILDING_SCALE).
+// from the bottom centre of the sprite (before scaling, see buildingScale).
 // `flare` is where a burning gas flame sits (the middle of its base) and gives off smoke.
 export const FIXTURES = {
   battery_lab: { lights: [[10, -32]] },
@@ -122,8 +122,9 @@ export const FIXTURES = {
   workshop: { lights: [[3, -52], [19, -8]] },
   control_room: { lights: [[-33, -48], [0, -48]] },
   home_base: { lights: [[-14, -23], [19, -23]] },
-  cafe: { lights: [[-26, -26], [0, -26], [24, -26]] }, // the café windows, warm at night
-  ev_hub: { lights: [[-34, -42], [-6, -42]] }, // lamps under the canopy
+  electrical_lab: { lights: [[-23, -52]] }, // the lab's warm window
+  cafe: { lights: [[-47, -34], [-14, -34], [12, -37], [40, -34]] }, // the café windows and door, warm at night
+  ev_hub: { lights: [[-42, -61], [-12, -61]] }, // lamps under the canopy
 };
 
 // --- Scenery -----------------------------------------------------------------
@@ -136,6 +137,14 @@ export const FIXTURES = {
 // characters'. Props are drawn at 1x or 2x, whichever is closer to real life.
 // Only whole-number scales are used, so every art pixel stays square and sharp.
 export const BUILDING_SCALE = 2;
+// The eastern stretch's buildings (art-src/buildings2.jpg) were drawn with art
+// pixels the size of the characters', so they are read at that size and drawn
+// at 1x. Doubling them would make them twice too big; halving the reading made
+// them blurry.
+export const FINE_BUILDINGS = new Set([
+  "energy_plant", "electrical_lab", "data_centre", "analytics_hub", "warehouse", "ev_hub", "cafe", "post_office",
+]);
+export const buildingScale = (name) => (FINE_BUILDINGS.has(name) ? 1 : BUILDING_SCALE);
 export const GROUND_SCALE = 2; // the paving, drawn at the same pixel size as the buildings
 
 // Things standing on the street. `sprite` is a name from the props atlas

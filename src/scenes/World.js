@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, buildingScale, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -367,11 +367,12 @@ export default class World extends Phaser.Scene {
       if (atlas.has(project.sprite)) sprite = this.add.image(project.x, WORLD.groundY, "buildings", project.sprite);
       else if (this.textures.exists(project.sprite)) sprite = this.add.image(project.x, WORLD.groundY, project.sprite);
       else sprite = this.add.image(project.x, WORLD.groundY, "buildings", "battery_lab");
-      sprite.setOrigin(0.5, 1).setScale(BUILDING_SCALE).setDepth(DEPTH.building);
-      this.ambient.addFixtures(sprite.frame.name, project.x, BUILDING_SCALE);
+      const k = buildingScale(sprite.frame.name);
+      sprite.setOrigin(0.5, 1).setScale(k).setDepth(DEPTH.building);
+      this.ambient.addFixtures(sprite.frame.name, project.x, k);
       this.lit.push(sprite);
       // the door, where the marker floats and "Press E" is measured from
-      const door = project.x + (DOORS[sprite.frame.name] ?? 0) * BUILDING_SCALE;
+      const door = project.x + (DOORS[sprite.frame.name] ?? 0) * k;
 
       // Clicking or tapping a building opens it, wherever the player is standing.
       sprite.setInteractive({ useHandCursor: true });
@@ -792,8 +793,9 @@ export default class World extends Phaser.Scene {
       const s = b.sprite;
       const top = this.topEdgeAt(s.texture.key, s.frame.name, roof.from, roof.width);
       const left = s.x - s.displayWidth / 2;
-      const y = s.y - s.displayHeight + top * BUILDING_SCALE;
-      this.addSurface(left + roof.from * BUILDING_SCALE, y, roof.width * BUILDING_SCALE);
+      const k = s.scaleX;
+      const y = s.y - s.displayHeight + top * k;
+      this.addSurface(left + roof.from * k, y, roof.width * k);
       (this.roofs ??= {})[roof.project] = y;
     }
   }
