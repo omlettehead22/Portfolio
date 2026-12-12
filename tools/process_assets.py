@@ -54,6 +54,7 @@ OUTLINE = (11, 22, 51)  # the dark navy used for outlines throughout the art
 # Art pixels across each source picture, and how many colours to keep for it.
 GRIDS = {
     "buildings.jpg": (480, 64),
+    "buildings2.jpg": (480, 96),  # more colours: keeps the post box red
     "props.jpg": (480, 64),
     "background.jpg": (480, 40),
     "characters.jpg": (240, 40),
@@ -300,6 +301,28 @@ BUILDINGS = {
 }
 
 
+# The second sheet of buildings, for the street's eastern stretch: found as
+# shapes on the sheet (top row then bottom row, left to right), each standing
+# on a one-pixel ground line wider than the building, which is dropped.
+BUILDINGS2 = ["energy_plant", "electrical_lab", "data_centre", "analytics_hub", "warehouse", "ev_hub", "cafe", "post_office"]
+
+
+def buildings2():
+    img, _ = native("buildings2.jpg")
+    labels, _ = ndimage.label(img[..., 3] > 0)
+    shapes = [s for s in ndimage.find_objects(labels) if (labels[s] > 0).sum() > 300]
+    shapes.sort(key=lambda s: (s[0].start > img.shape[0] // 2, s[1].start))
+    assert len(shapes) == len(BUILDINGS2), f"expected {len(BUILDINGS2)} buildings, found {len(shapes)}"
+    out = {}
+    for name, s in zip(BUILDINGS2, shapes):
+        part = img[s].copy()
+        part[labels[s] == 0] = 0  # only this building
+        part = part[:-1]  # the ground line under it
+        ys, xs = np.where(part[..., 3] > 0)
+        out[name] = part[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    return out
+
+
 # The gas flame on top of the hydrogen plant's flare stack: rows above this
 # (in the sprite) are cleared, and the game draws a burning one instead.
 FLARE_TOP_ROWS = 18
@@ -316,6 +339,7 @@ def buildings():
     home = sprites["home_base"]
     home[59:75, :17] = 0
     home[75:, :14] = 0
+    sprites.update(buildings2())
     pack_atlas(sprites, "buildings")
 
 

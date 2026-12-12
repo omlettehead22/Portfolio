@@ -1,6 +1,6 @@
 import { ui, isFrozen, store, startOver } from "./state.js";
 import { savePostcard } from "./ui/postcard.js";
-import { STORAGE, WORLD } from "./config.js";
+import { STORAGE, WORLD, isProject } from "./config.js";
 import { setSound, soundOn, play } from "./audio.js";
 import { setupModal } from "./ui/modal.js";
 import { setupBook } from "./ui/book.js";
@@ -115,12 +115,12 @@ const modalCallbacks = {
     ui.modal = true;
     touch.release();
     play("open");
-    if (!project.draft && project.kind !== "about" && !visited.has(project.id)) {
+    if (isProject(project) && !visited.has(project.id)) {
       visited.add(project.id);
       store.set(STORAGE.visited, [...visited]);
       drawVisited();
       game?.events.emit("visited", project.id);
-      const ready = projects.filter((p) => !p.draft);
+      const ready = projects.filter(isProject);
       if (ready.length && ready.every((p) => visited.has(p.id)) && !store.get(STORAGE.celebrated, false)) {
         store.set(STORAGE.celebrated, true);
         game?.events.emit("all-visited");
@@ -183,7 +183,7 @@ function drawVisited() {
   for (const dot of minimap.querySelectorAll(".mm-building")) {
     dot.classList.toggle("visited", visited.has(dot.dataset.id));
   }
-  const ready = projects.filter((p) => !p.draft);
+  const ready = projects.filter(isProject);
   const seen = ready.filter((p) => visited.has(p.id)).length;
   mmCount.textContent = ready.length ? `${seen}/${ready.length} visited` : "";
 }
@@ -254,7 +254,7 @@ async function boot() {
 
   game.events.on("open-project", openEntry);
   game.events.on("celebrate", () => {
-    const count = projects.filter((p) => !p.draft).length;
+    const count = projects.filter(isProject).length;
     showBanner(`All ${count} projects visited. Thanks for walking the street!`);
   });
   game.events.on("banner", showBanner);

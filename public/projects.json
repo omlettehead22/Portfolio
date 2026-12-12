@@ -207,6 +207,124 @@
           ]
         }
       ]
+    },
+    {
+      "id": "energy-plant",
+      "x": 3380,
+      "sprite": "energy_plant",
+      "draft": true
+    },
+    {
+      "id": "electrical-lab",
+      "x": 3740,
+      "sprite": "electrical_lab",
+      "draft": true
+    },
+    {
+      "id": "kao-harlow",
+      "x": 4090,
+      "sprite": "data_centre",
+      "title": "Kao Data Harlow grid study",
+      "role": "Independent case study from public data",
+      "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
+      "results": [
+        "TODO: add result",
+        "TODO: add result",
+        "TODO: add result"
+      ],
+      "tools": [
+        "Python",
+        "PyPSA",
+        "Pyomo",
+        "HiGHS"
+      ],
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study"
+        },
+        {
+          "label": "Paper (PDF)",
+          "url": "TODO: link to the paper PDF"
+        }
+      ]
+    },
+    {
+      "id": "analytics-hub",
+      "x": 4420,
+      "sprite": "analytics_hub",
+      "draft": true
+    },
+    {
+      "id": "warehouse",
+      "x": 4790,
+      "sprite": "warehouse",
+      "draft": true
+    },
+    {
+      "id": "ev-hub",
+      "x": 5180,
+      "sprite": "ev_hub",
+      "draft": true
+    },
+    {
+      "id": "story",
+      "x": 5530,
+      "sprite": "cafe",
+      "kind": "story",
+      "title": "My story and CV",
+      "role": "TODO: the kind of role you are looking for",
+      "summary": "TODO: a few sentences on how you got into energy and where you want to go.",
+      "results": [
+        "TODO: add a milestone",
+        "TODO: add a milestone",
+        "TODO: add a milestone"
+      ],
+      "tools": [
+        "TODO: add skills"
+      ],
+      "links": [
+        {
+          "label": "CV (PDF)",
+          "url": "TODO: link to your CV"
+        }
+      ],
+      "labels": {
+        "results": "Milestones",
+        "tools": "Skills",
+        "links": "CV"
+      }
+    },
+    {
+      "id": "contact",
+      "x": 5850,
+      "sprite": "post_office",
+      "kind": "contact",
+      "title": "Get in touch",
+      "summary": "TODO: one line inviting people to get in touch (roles you are open to, where).",
+      "results": [],
+      "tools": [],
+      "links": [
+        {
+          "label": "Email",
+          "url": "TODO: mailto:your address"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "TODO: your LinkedIn profile"
+        },
+        {
+          "label": "CV (PDF)",
+          "url": "TODO: link to your CV"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/omlettehead22"
+        }
+      ],
+      "labels": {
+        "links": "Contact"
+      }
     }
   ]
 }

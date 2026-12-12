@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, BUILDING_SCALE, GROUND_SCALE, DOORS, TALK_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -389,7 +389,7 @@ export default class World extends Phaser.Scene {
       const [key, frame, scale] =
         project.kind === "publications"
           ? ["book_closed", undefined, BOOK_MARKER_SCALE]
-          : ["props", project.kind === "about" ? "scroll" : seen ? "star" : "bulb", 1];
+          : ["props", NOT_PROJECTS.includes(project.kind) ? "scroll" : seen ? "star" : "bulb", 1];
       const marker = this.add
         .image(door, MARKER_BOTTOM, key, frame)
         .setScale(scale)
@@ -544,7 +544,7 @@ export default class World extends Phaser.Scene {
   openProject(project) {
     this.savePosition();
     const marker = this.buildings.find((b) => b.project === project)?.marker;
-    if (project.kind !== "about" && project.kind !== "publications") marker?.setFrame("star");
+    if (isProject(project) && project.kind !== "publications") marker?.setFrame("star");
     this.game.events.emit("open-project", project);
   }
 
@@ -921,7 +921,7 @@ export default class World extends Phaser.Scene {
         best = d;
         near = b;
       }
-      if (!b.project.draft && b.project.kind !== "about" && d < nextDist) {
+      if (isProject(b.project) && d < nextDist) {
         nextDist = d;
         next = b;
       }

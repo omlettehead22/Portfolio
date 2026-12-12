@@ -59,14 +59,21 @@ export function setupModal({ onOpen, onClose }) {
     pressedBackdrop = false;
     const project = entry.draft ? { ...DRAFT, id: entry.id } : entry;
     $("pm-title").textContent = project.title;
-    $("pm-summary").textContent = shown(project.summary) ? project.summary : "";
-    $("pm-summary").hidden = !shown(project.summary);
+    // with every field still a TODO (left out of the built site), say so rather than show an empty window
+    const empty =
+      !shown(project.summary) &&
+      !(project.results ?? []).some(shown) &&
+      !(project.tools ?? []).some(shown) &&
+      !(project.links ?? []).some(isReal);
+    const summary = shown(project.summary) ? project.summary : empty ? "More here soon." : "";
+    $("pm-summary").textContent = summary;
+    $("pm-summary").hidden = !summary;
     $("pm-role").textContent = project.role ?? "";
     $("pm-role").hidden = !shown(project.role);
     for (const key of Object.keys(LABELS)) $(`pm-h-${key}`).textContent = project.labels?.[key] ?? LABELS[key];
-    fillList($("pm-results"), project.results.filter(shown), (text) => text);
-    fillList($("pm-tools"), project.tools.filter(shown), (text) => text);
-    fillList($("pm-links"), project.links.filter(isReal), (link) => {
+    fillList($("pm-results"), (project.results ?? []).filter(shown), (text) => text);
+    fillList($("pm-tools"), (project.tools ?? []).filter(shown), (text) => text);
+    fillList($("pm-links"), (project.links ?? []).filter(isReal), (link) => {
       const a = document.createElement("a");
       a.href = link.url;
       a.textContent = link.label;

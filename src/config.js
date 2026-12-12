@@ -33,7 +33,7 @@ export const VIEW = {
 };
 
 export const WORLD = {
-  width: 3240,  // nine buildings 320 pixels apart, about seven screens
+  width: 6080,  // ten buildings 320 pixels apart, then eight more past the library: about thirteen screens
   groundY: 238, // y of the surface the player walks on
   startX: 170,  // where a first-time visitor appears (outside the welcome hall, by its door)
   skyRows: 66,  // height of the sky above the horizon line in the background art
@@ -102,6 +102,15 @@ export const DOORS = {
   workshop: 2,
   library: 0,
   home_base: 1,
+  // the eastern stretch
+  energy_plant: 24,
+  electrical_lab: -32,
+  data_centre: 22,
+  analytics_hub: 24,
+  warehouse: -32,
+  ev_hub: 0,
+  cafe: 0,
+  post_office: -3,
 };
 
 // Lights drawn into the building art that glow at night, in building pixels
@@ -113,6 +122,8 @@ export const FIXTURES = {
   workshop: { lights: [[3, -52], [19, -8]] },
   control_room: { lights: [[-33, -48], [0, -48]] },
   home_base: { lights: [[-14, -23], [19, -23]] },
+  cafe: { lights: [[-26, -26], [0, -26], [24, -26]] }, // the café windows, warm at night
+  ev_hub: { lights: [[-34, -42], [-6, -42]] }, // lamps under the canopy
 };
 
 // --- Scenery -----------------------------------------------------------------
@@ -176,6 +187,12 @@ export const WEATHER = {
 // The live energy board (src/scenes/board.js, data from src/grid.js), by the
 // solar hut that holds the Agile Flex Optimiser.
 export const ENERGY_BOARD = { x: 862 };
+
+// Buildings that aren't projects: the welcome hall, and the café (your story
+// and CV) and post office (contact) at the far end. No star, not counted as
+// projects visited.
+export const NOT_PROJECTS = ["about", "story", "contact"];
+export const isProject = (p) => !p.draft && !NOT_PROJECTS.includes(p.kind);
 
 // Flat roofs you can stand on (src/scenes/World.js, addRooftops): a building
 // from projects.json, and the stretch of its roofline in the building art's own
@@ -253,6 +270,25 @@ export const SCENERY = [
   // the end of the street
   { x: 3150, sprite: "lamp", scale: 2, glow: true },
   { x: 3200, turbine: "small", scale: 2, back: true },
+  // --- past the library: the eastern stretch -----------------------------------
+  { x: 3470, atlas: "hoardings", sprite: "cone" }, // the energy plant, being fitted out
+  { x: 3555, sprite: "lamp", scale: 2, glow: true },
+  { x: 3600, sprite: "bush" },
+  { x: 3886, atlas: "hoardings", sprite: "sign" }, // the electrical lab
+  { x: 3930, sprite: "pine", scale: 2, back: true },
+  { x: 4245, sprite: "lamp", scale: 2, glow: true },
+  { x: 4290, sprite: "bench", platform: true },
+  { x: 4500, atlas: "hoardings", sprite: "cone" }, // the analytics hub
+  { x: 4600, sprite: "flowers" },
+  { x: 4700, atlas: "hoardings", sprite: "barrier", platform: true }, // the warehouse
+  { x: 4991, sprite: "lamp", scale: 2, glow: true },
+  { x: 5030, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] },
+  { x: 5290, atlas: "hoardings", sprite: "cone" }, // the EV hub
+  { x: 5361, sprite: "flowers" },
+  { x: 5699, sprite: "lamp", scale: 2, glow: true },
+  { x: 5740, sprite: "bush" },
+  { x: 5990, sprite: "pine", scale: 2, back: true },
+  { x: 6030, sprite: "lamp", scale: 2, glow: true },
 ];
 
 // People standing around. `frame` is a name from CHARACTER_FRAMES. Walk up to
