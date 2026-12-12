@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, buildingScale, GROUND_SCALE, DOORS, TALK_RANGE, BECKON_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
+import { TUNING as T, VIEW, WORLD, PARALLAX, SCENERY, NPCS, STORAGE, buildingScale, GROUND_SCALE, DOORS, BECKON_RANGE, VERGE, ENERGY_BOARD, ROOFTOPS, TELESCOPE, NOT_PROJECTS, isProject } from "../config.js";
 
 // Where the "Press E" marker floats: just above head height, in front of the door.
 const MARKER_BOTTOM = WORLD.groundY - 46;
@@ -8,7 +8,7 @@ import { controls, isFrozen, store } from "../state.js";
 import { currentHour, isCycling, lightAt, mix, setChosenHour } from "../daynight.js";
 import { play, setAmbience } from "../audio.js";
 import Ambient from "./ambient.js";
-import People from "./people.js";
+import People, { reached } from "./people.js";
 import StreetLife from "./street.js";
 import Fireworks from "./fireworks.js";
 import Weather from "./weather.js";
@@ -941,7 +941,7 @@ export default class World extends Phaser.Scene {
     // an NPC close by says their line, in a bubble over their head
     hud.talk = null;
     for (const npc of this.npcs) {
-      if (npc.say && Math.abs(npc.sprite.x - px) <= TALK_RANGE) {
+      if (npc.say && reached(npc.sprite, px)) {
         const top = npc.cfg.sheet ? npc.sprite.height + 2 : 42; // over their head
         hud.talk = { say: npc.say, x: npc.sprite.x - cam.scrollX, y: WORLD.groundY - Math.max(42, top) };
         npc.heard = true;
@@ -967,7 +967,7 @@ export default class World extends Phaser.Scene {
       hud.talk = { say: this.moonLine(), x: t.x - cam.scrollX, y: t.y - t.height - 4 };
     }
     // the energy board reads out its figures, and where they come from
-    if (!hud.talk && this.board && Math.abs(this.board.x - px) <= TALK_RANGE) {
+    if (!hud.talk && this.board && reached(this.board.img, px)) {
       hud.talk = { say: this.board.say(), x: this.board.x - cam.scrollX, y: WORLD.groundY - this.board.img.height - 4 };
     }
 

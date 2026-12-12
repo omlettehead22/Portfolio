@@ -457,7 +457,9 @@ export const NPCS = [
   },
   { sheet: "bike", ride: { speed: 45, x: 600 }, play: [0, 1, 2, 3], fps: 5 },
 ];
-export const TALK_RANGE = 64; // how close you must be for an NPC to speak
+// Someone speaks once you have reached them: your body within this many pixels
+// of their drawn outline (a desk, a bench or a flag counts as part of them).
+export const TALK_REACH = 4;
 // inside this, someone with a line shows a small bubble over their head: "!"
 // until you have heard them, "…" after
 export const BECKON_RANGE = 180;

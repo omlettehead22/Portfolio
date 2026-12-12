@@ -9,11 +9,20 @@
 // the walkers stop where they are, along with the animations.
 
 import Phaser from "phaser";
-import { WORLD, CHARACTER_FRAMES, TALK_RANGE } from "../config.js";
+import { WORLD, CHARACTER_FRAMES, TALK_REACH } from "../config.js";
 
 const LOOK_RANGE = 90; // people who turn, turn to face you inside this distance
 const NEAR = 60; // walkers stop for you inside this distance
 const RIDE_MARGIN = 60; // the cyclist rides this far past each end before coming round
+const PLAYER_HALF = 6; // half the width of the player's body (World: setSize(12, 36))
+
+// Has the player (body centred on px) reached this drawn thing: their body
+// touching its outline, or within TALK_REACH pixels of it?
+export function reached(img, px) {
+  const left = img.x - img.originX * img.displayWidth;
+  const right = left + img.displayWidth;
+  return px + PLAYER_HALF >= left - TALK_REACH && px - PLAYER_HALF <= right + TALK_REACH;
+}
 
 export default class People {
   constructor(scene, list, { calm, depth, addShadow, lit }) {
@@ -94,8 +103,8 @@ export default class People {
         if (cfg.turns) sprite.setFlipX(Math.abs(d) < LOOK_RANGE ? d < 0 : p.faceLeft);
         // look up from work to talk while you stand by them
         // (or, for someone who only waves, while you pass close by)
-        const range = cfg.say ? TALK_RANGE : cfg.wave ? NEAR : -1;
-        if (cfg.talkFrame !== undefined) this.hold(p, Math.abs(d) <= range ? cfg.talkFrame : null);
+        const talking = cfg.say ? reached(sprite, px) : cfg.wave ? Math.abs(d) <= NEAR : false;
+        if (cfg.talkFrame !== undefined) this.hold(p, talking ? cfg.talkFrame : null);
       }
       p.shadow?.setX(Math.round(sprite.x));
     }
