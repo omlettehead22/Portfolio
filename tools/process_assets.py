@@ -1559,6 +1559,27 @@ def ui():
             Image.fromarray(arr).save(folder / f"{key}.png", optimize=True)
             sizes[key] = [int(arr.shape[1]), int(arr.shape[0])]
             print(f"ui {key:16s} {arr.shape[1]}x{arr.shape[0]}")
+    # The speech bubble's tail is drawn at its bottom-left corner, so a bubble
+    # could only hang off to one side of whoever speaks. Split it: the tail as
+    # its own piece (with the two rows of edge it opens into), and the body
+    # with that gap in its bottom edge filled from a plain column of the same
+    # edge, which is all a 9-slice frame repeats anyway. The page lays the tail
+    # over the body's edge wherever the speaker is.
+    bub = np.array(Image.open(folder / "bubble.png").convert("RGBA"))
+    solid = bub[..., 3] > 0
+    wide = np.where(solid.sum(axis=1) >= 0.7 * bub.shape[1])[0]
+    edge_end = wide.max()  # the last row of the body's bottom edge
+    tail_rows = np.arange(edge_end + 1, bub.shape[0])
+    tail_cols = np.where(solid[tail_rows].any(axis=0))[0]
+    x0, x1 = tail_cols.min(), tail_cols.max() + 1  # and the edge's outline just past it
+    tail = bub[edge_end - 1 :, x0 : x1 + 1]
+    body = bub[: edge_end + 1].copy()
+    plain = (x1 + 1 + bub.shape[1]) // 2  # a column of plain bottom edge, right of the tail
+    body[edge_end - 1 :, x0 : x1 + 1] = body[edge_end - 1 :, plain : plain + 1]
+    for name, arr in (("bubble_body", body), ("bubble_tail", tail)):
+        Image.fromarray(arr).save(folder / f"{name}.png", optimize=True)
+        sizes[name] = [int(arr.shape[1]), int(arr.shape[0])]
+        print(f"ui {name:16s} {arr.shape[1]}x{arr.shape[0]}")
     (folder / "ui.json").write_text(json.dumps(sizes, indent=1) + "\n")
 
 

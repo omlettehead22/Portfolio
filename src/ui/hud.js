@@ -13,25 +13,20 @@ const $ = (id) => document.getElementById(id);
 const isTouch = () => document.body.classList.contains("touch");
 
 // Show an element over the game at (x, y) in game pixels, centred above the
-// point. Given tail (pixels from the element's left edge to the tip of its drawn
-// tail), the tail's tip goes on the point instead; with flips, the element may
-// turn round (class "flip": the art is mirrored, tail on the right) when there
-// is more room that way, and is narrowed if it would fit neither way, so the
-// tail always points at the speaker.
-function placer(el, { tail = null, flips = false } = {}) {
+// point and kept on screen. Given tail (pixels from the element's left edge to
+// the tip of its drawn tail), the tail's tip goes on the point instead. Given
+// slide, the element has a separate tail drawn along its bottom edge (the
+// speech bubble): the element is centred over the point, and the tail slides
+// along the edge (CSS --tail) to sit right over it; slide gives how far the tail
+// may go ({ min, max } from the left and right ends, its tip offset and how far
+// it hangs below).
+function placer(el, { tail = null, slide = null } = {}) {
   let shown = false;
   let transform = "";
+  let tailAt = "";
   let half = 0;
   let w = 0;
   let h = 0;
-  let flipped = false;
-  let cap = ""; // a max-width set to make it fit, in steps of 16 px
-  const set = (f, c) => {
-    if (f !== flipped) el.classList.toggle("flip", (flipped = f));
-    if (c !== cap) el.style.maxWidth = cap = c;
-    w = el.offsetWidth;
-    h = el.offsetHeight;
-  };
   return {
     show(on) {
       if (on !== shown) el.hidden = !(shown = on);
@@ -39,7 +34,11 @@ function placer(el, { tail = null, flips = false } = {}) {
     text(t) {
       if (el.textContent !== t) {
         el.textContent = t;
-        if (cap) el.style.maxWidth = cap = ""; // new words: back to its natural width
+        if (slide) {
+          // a whole number of pixels wide, or its drawn frame lands between pixels
+          el.style.width = "";
+          el.style.width = `${Math.ceil(el.getBoundingClientRect().width)}px`;
+        }
         this.measure(); // when the text changes, not every frame
       }
     },
@@ -49,31 +48,20 @@ function placer(el, { tail = null, flips = false } = {}) {
       half = w / 2 + 4;
     },
     move(x, y, zoom, width) {
-      const sx = x * zoom;
+      const sx = Math.round(x * zoom);
       const W = width * zoom;
       let left;
-      if (tail === null) {
-        left = Math.min(Math.max(sx, half), W - half) - w / 2;
-      } else {
-        if (flips) {
-          // room for the bubble beside the tail's tip, each way
-          const right = W - 4 - sx + tail;
-          const leftRoom = sx - 4 + tail;
-          const fits = (f) => w <= (f ? leftRoom : right);
-          // keep the way it faces while it fits; else turn; else narrow it on the roomier side
-          if (!fits(flipped)) {
-            if (fits(!flipped)) set(!flipped, cap);
-            else {
-              const f = leftRoom > right;
-              set(f, `${Math.max(96, Math.floor((f ? leftRoom : right) / 16) * 16)}px`);
-            }
-          }
-        }
-        left = flipped ? sx + tail - w : sx - tail;
-        left = Math.min(Math.max(left, 4), W - w - 4);
+      let top = Math.round(y * zoom - h);
+      if (tail !== null) left = Math.min(Math.max(sx - tail, 4), W - w - 4);
+      else left = Math.min(Math.max(sx, half), W - half) - w / 2;
+      left = Math.round(left);
+      if (slide) {
+        const at = Math.min(Math.max(sx - left - slide.tip, slide.min), w - slide.max);
+        const t = `${at}px`;
+        if (t !== tailAt) el.style.setProperty("--tail", (tailAt = t));
+        top -= slide.below;
       }
-      // whole pixels only (a half-pixel offset would resample the drawn frames)
-      const t = `translate(${Math.round(left)}px, ${Math.round(y * zoom - h)}px)`;
+      const t = `translate(${left}px, ${top}px)`;
       if (t !== transform) el.style.transform = transform = t;
     },
   };
@@ -81,9 +69,11 @@ function placer(el, { tail = null, flips = false } = {}) {
 
 export function setupHud(game, { onOpen }) {
   const prompt = placer($("prompt"));
-  // the speech bubble's tail tip is 7 art pixels in from its left, drawn at 2x;
-  // the small "!" and "…" bubbles' tips are 16 pixels in, at 1x
-  const speech = placer($("speech"), { tail: 14, flips: true });
+  // the speech bubble is drawn at 2x: its tail (bubble_tail, 8 art pixels
+  // square, tip at its left end) stays between the frame's corners, 17 art
+  // pixels from the left and 12 from the right, and hangs 6 pixels below.
+  // The small "!" and "…" bubbles' tips are 16 pixels in from their left, at 1x.
+  const speech = placer($("speech"), { slide: { min: 34, max: 24 + 16, tip: 2, below: 12 } });
   const beckonEl = $("beckon");
   const beckon = placer(beckonEl, { tail: 16 });
   let beckonArt = "";

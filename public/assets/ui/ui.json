@@ -250,5 +250,13 @@
  "battery_cell": [
   20,
   10
+ ],
+ "bubble_body": [
+  49,
+  43
+ ],
+ "bubble_tail": [
+  8,
+  8
  ]
 }

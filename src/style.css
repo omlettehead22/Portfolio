@@ -1346,35 +1346,35 @@ ul.links a:hover {
   gap: 4px;
 }
 
-/* speech: the speech bubble at 2x, its tail (bottom left) on the speaker */
+/* speech: the speech bubble at 2x, centred over the speaker; its tail is a
+   separate piece slid along the bottom edge (--tail, set by hud.js) to point at
+   them. Whole-pixel line height so its height is a whole number too. */
 .bubble {
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  padding: 12px 14px 30px 16px;
+  padding: 12px 14px 14px 16px;
   color: #141836;
-  isolation: isolate;
+  font: 600 12px/16px var(--mono);
 }
-/* the art sits behind the words, so it can turn round (.flip: tail on the
-   right) without mirroring the text */
-#speech::before {
+#speech {
+  border-image: url("/assets/ui/bubble_body.png") 14 4 10 17 fill / 28px 8px 20px 34px;
+}
+#speech::after {
+  display: block;
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-image: url("/assets/ui/bubble.png") 14 4 16 17 fill / 28px 8px 32px 34px;
+  left: var(--tail, 50%);
+  top: calc(100% - 4px);
+  bottom: auto;
+  width: 16px;
+  height: 16px;
+  translate: none;
+  border: 0;
+  background: url("/assets/ui/bubble_tail.png") 0 0 / 16px 16px no-repeat;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-#speech.flip {
-  padding: 12px 16px 30px 14px;
-}
-#speech.flip::before {
-  scale: -1 1;
-}
-.bubble::after {
-  display: none;
 }
 /* the walk hint stays dark, with the tapping hand on touch screens */
 .bubble.hint {
