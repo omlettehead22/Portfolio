@@ -33,6 +33,13 @@ export function setupTouch({ onAction }) {
   // stop long-presses opening the context menu or selecting the button labels
   root.addEventListener("contextmenu", (e) => e.preventDefault());
 
+  // Phaser also listens on the window for touches that end off the canvas. Where the
+  // buttons sit over the game (landscape phones), a press would reach the building
+  // underneath and open it, so the buttons' own touches stop here.
+  for (const type of ["touchstart", "touchend", "touchcancel", "mousedown", "mouseup"]) {
+    root.addEventListener(type, (e) => e.stopPropagation());
+  }
+
   return {
     release() {
       controls.left = controls.right = controls.jump = controls.down = false;

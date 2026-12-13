@@ -27,9 +27,10 @@ export const TUNING = {
 
 // --- Screen and world --------------------------------------------------------
 export const VIEW = {
-  height: 270,   // logical screen height: the background art is drawn on a 480x270 grid
-  maxWidth: 480, // widest the logical screen gets
-  minWidth: 270, // narrowest it gets before the pixels scale down a step instead
+  height: 270,    // the street's picture: the background art is drawn on a 480x270 grid
+  maxWidth: 1280, // widest the logical screen gets: wider windows show more street
+  maxHeight: 640, // tallest: rows above the 270 are open sky (World.addSky, skyTop)
+  minWidth: 270,  // narrowest it gets before the pixels scale down a step instead
 };
 
 export const WORLD = {

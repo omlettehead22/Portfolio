@@ -5,6 +5,7 @@
 
 import Phaser from "phaser";
 import { play } from "../audio.js";
+import { VIEW } from "../config.js";
 
 const COLOURS = [0xffb45c, 0x7fe0c8, 0xff7a8a, 0xfff1a8, 0x9ab8ff];
 const SHOW = [
@@ -58,7 +59,7 @@ export default class Fireworks {
     if (!this.running || dt === 0) return;
     this.t += dt;
     const width = this.scene.scale.width;
-    const height = this.scene.scale.height;
+    const height = VIEW.height; // the street's picture, not the open sky above it
     while (this.queue.length && this.queue[0].at <= this.t) {
       const s = this.queue.shift();
       const x = Math.round(s.fx * width);

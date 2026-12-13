@@ -9,7 +9,9 @@ const PAPER = "#f3ecd9";
 const INK = "#1b2742";
 
 export function savePostcard(game, { onShot, onSaved } = {}) {
-  game.renderer.snapshot((shot) => {
+  // the street's picture only: the bottom 270 rows (above them is open sky)
+  const top = game.registry.get("skyTop") || 0;
+  game.renderer.snapshotArea(0, top, game.scale.width, game.scale.height - top, (shot) => {
     onShot?.(); // the shutter and flash come after the picture is taken
     const w = shot.width * SCALE;
     const h = shot.height * SCALE;

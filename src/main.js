@@ -248,7 +248,16 @@ async function boot() {
     "aria-label",
     "Game: a night-time street with one building for each project. The same content is on the View as list page."
   );
-  fitGame(game, stage, viewport);
+  // On a portrait touch screen the phone card and the buttons sit below the
+  // picture: keep that space free (a fixed amount, so the picture doesn't jump
+  // as the card comes and goes). Elsewhere the picture fills the stage and the
+  // buttons sit over its bottom corners.
+  const CARD_SLOT = 136;
+  const portrait = window.matchMedia("(orientation: portrait)");
+  const reserve = () =>
+    document.body.classList.contains("touch") && portrait.matches ? $("touch").offsetHeight + CARD_SLOT : 0;
+  const refit = fitGame(game, stage, viewport, reserve);
+  portrait.addEventListener?.("change", refit);
 
   game.events.on("load-progress", (p) => ($("load-bar").value = p));
   game.events.on("load-failed", (keys) =>

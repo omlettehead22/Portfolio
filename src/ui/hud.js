@@ -92,6 +92,8 @@ export function setupHud(game, { onOpen }) {
   game.events.on("hud", (hud) => {
     const zoom = game.registry.get("zoom") || 1;
     const width = game.scale.width;
+    // the street's 270 rows sit below this many rows of open sky (scale.js)
+    const top = game.registry.get("skyTop") || 0;
     const frozen = isFrozen();
     const touch = isTouch();
 
@@ -103,7 +105,7 @@ export function setupHud(game, { onOpen }) {
         promptTitle.textContent = `· ${hud.near.draft ? "Coming soon" : hud.near.title}`;
         prompt.measure();
       }
-      prompt.move(hud.x, hud.y, zoom, width);
+      prompt.move(hud.x, hud.y + top, zoom, width);
     }
     lastNear = showPrompt ? hud.near : null;
 
@@ -112,7 +114,7 @@ export function setupHud(game, { onOpen }) {
     speech.show(Boolean(talk));
     if (talk) {
       speech.text(typeof talk.say === "string" ? talk.say : touch ? talk.say.touch : talk.say.keys);
-      speech.move(talk.x, talk.y, zoom, width);
+      speech.move(talk.x, talk.y + top, zoom, width);
     }
 
     // someone further along with something to say: "!" until heard, then "…"
@@ -125,7 +127,7 @@ export function setupHud(game, { onOpen }) {
         beckonArt = art;
         beckon.measure();
       }
-      beckon.move(call.x, call.y, zoom, width);
+      beckon.move(call.x, call.y + top, zoom, width);
     }
 
     // how to walk
@@ -133,7 +135,7 @@ export function setupHud(game, { onOpen }) {
     hint.show(Boolean(showHint));
     if (showHint) {
       hint.text(touch ? START_HINT.touch : START_HINT.keys);
-      hint.move(hud.hint.x, hud.hint.y, zoom, width);
+      hint.move(hud.hint.x, hud.hint.y + top, zoom, width);
     }
 
     // minimap marker

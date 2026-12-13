@@ -10,28 +10,40 @@
     "x": 110,
     "sprite": "home_base",
     "title": "About me",
-    "role": "TODO: your role, or the kind of role you are looking for",
-    "summary": "TODO: two or three sentences about who you are and what you work on.",
+    "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
+    "summary": "Mechanical engineer with an MSc in Renewable Energy from Cranfield University. I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "results": [
-      "TODO: add a highlight",
-      "TODO: add a highlight",
-      "TODO: add a highlight"
+      "MSc thesis on hybrid PCM battery thermal management, selected for Cranfield's Masters Thesis Archive",
+      "Book chapter published by Springer, on phase-change microbeads for thermal energy storage (Best Paper Award, ICRIDME 2024)",
+      "Co-author of a solid-oxide electrolysis paper in the International Journal of Hydrogen Energy"
     ],
     "tools": [
-      "TODO: add skills"
+      "Python",
+      "MATLAB",
+      "PyPSA",
+      "Pyomo",
+      "PuLP (MILP)",
+      "HiGHS",
+      "pymoo",
+      "Heat transfer",
+      "Phase-change materials",
+      "Battery thermal management",
+      "Finite-difference thermal models",
+      "Equivalent-circuit cell fitting",
+      "LCOE / NPV"
     ],
     "links": [
       {
         "label": "CV (PDF)",
-        "url": "TODO: link to your CV"
+        "url": "cv/Karthik_Rohit_Kosuru_CV.pdf"
       },
       {
         "label": "LinkedIn",
-        "url": "TODO: your LinkedIn profile"
+        "url": "https://www.linkedin.com/in/karthik-rohit-kosuru-a9a99a1b8/"
       },
       {
         "label": "Email",
-        "url": "TODO: mailto:your address"
+        "url": "mailto:rohit.kosuru@gmail.com"
       },
       {
         "label": "GitHub",
@@ -228,9 +240,9 @@
       "role": "Independent case study from public data",
       "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
       "results": [
-        "TODO: add result",
-        "TODO: add result",
-        "TODO: add result"
+        "On its dated 43.5 MVA supply the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
+        "Phase 3 (about 71 MW of IT) needs 72.5–79 MVA: more than the campus circuits' 46 MVA N-1 capacity and the room left at Harlow West Grid. That is a grid problem, not a storage problem.",
+        "At full nameplate, one more MW of grid capacity saves Phase 2 £157k a year by removing the battery: roughly the most worth paying for each extra MW. Modelled hour by hour over a full year on 20 years of weather, and cross-checked in Pyomo to 0.0%."
       ],
       "tools": [
         "Python",
@@ -245,7 +257,7 @@
         },
         {
           "label": "Paper (PDF)",
-          "url": "TODO: link to the paper PDF"
+          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study/blob/main/paper/main.pdf"
         }
       ]
     },
@@ -273,20 +285,30 @@
       "sprite": "cafe",
       "kind": "story",
       "title": "My story and CV",
-      "role": "TODO: the kind of role you are looking for",
-      "summary": "TODO: a few sentences on how you got into energy and where you want to go.",
+      "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
+      "summary": "An energy-management elective in my third year at BITS Pilani led to a project on thermal energy storage in micro-beads, which became my first conference paper. That took me to Cranfield for an MSc in Renewable Energy, and towards battery and energy storage, where I want to build things that make clean energy work.",
       "results": [
-        "TODO: add a milestone",
-        "TODO: add a milestone",
-        "TODO: add a milestone"
+        "BE (Hons) Mechanical Engineering, BITS Pilani Hyderabad (2024)",
+        "First conference paper, on micro-bead thermal storage",
+        "MSc Renewable Energy, Cranfield University, with merit (2026)"
       ],
       "tools": [
-        "TODO: add skills"
+        "Python (NumPy, SciPy, pandas)",
+        "MATLAB",
+        "FastAPI",
+        "React / TypeScript",
+        "Git and GitHub Actions",
+        "Docker",
+        "ANSYS Fluent",
+        "System Advisor Model (SAM)",
+        "AutoCAD",
+        "Fusion 360",
+        "Creo Parametric"
       ],
       "links": [
         {
           "label": "CV (PDF)",
-          "url": "TODO: link to your CV"
+          "url": "cv/Karthik_Rohit_Kosuru_CV.pdf"
         }
       ],
       "labels": {
@@ -301,21 +323,21 @@
       "sprite": "post_office",
       "kind": "contact",
       "title": "Get in touch",
-      "summary": "TODO: one line inviting people to get in touch (roles you are open to, where).",
+      "summary": "Hiring for energy storage, flexibility or energy-systems roles? I'd love to hear from you.",
       "results": [],
       "tools": [],
       "links": [
         {
           "label": "Email",
-          "url": "TODO: mailto:your address"
+          "url": "mailto:rohit.kosuru@gmail.com"
         },
         {
           "label": "LinkedIn",
-          "url": "TODO: your LinkedIn profile"
+          "url": "https://www.linkedin.com/in/karthik-rohit-kosuru-a9a99a1b8/"
         },
         {
           "label": "CV (PDF)",
-          "url": "TODO: link to your CV"
+          "url": "cv/Karthik_Rohit_Kosuru_CV.pdf"
         },
         {
           "label": "GitHub",

@@ -10,7 +10,7 @@
 // "reduce motion" on there is no rain or snow at all (the frost stays).
 
 import Phaser from "phaser";
-import { WORLD, WEATHER as W } from "../config.js";
+import { WORLD, VIEW, WEATHER as W } from "../config.js";
 import { setAmbience } from "../audio.js";
 
 const param = new URLSearchParams(window.location.search).get("weather");
@@ -93,7 +93,7 @@ export default class Weather {
     texture(scene, "wx_ring_a", [".ccc.", "c...c", ".ccc."], "#a9bdd4");
     texture(scene, "wx_ring_b", ["..ccccc..", "c.......c", "..ccccc.."], "#a9bdd4");
 
-    const view = () => ({ w: scene.scale.width, h: scene.scale.height });
+    const view = () => ({ w: scene.scale.width, h: VIEW.height }); // the street's picture
     if (this.kind === "rain") {
       this.fall = scene.add
         .particles(0, 0, drop, {

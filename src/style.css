@@ -133,6 +133,7 @@ h3 {
 /* with touch buttons on a tall screen, keep the picture at the top and the buttons below it */
 .touch #stage {
   align-items: start;
+  align-content: start;
 }
 
 #viewport {

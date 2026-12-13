@@ -98,6 +98,7 @@ export default class World extends Phaser.Scene {
       this.scale.off("resize", this.refreshLight, this);
     });
 
+    this.addSkyCamera();
     this.game.events.emit("world-ready", data);
     this.emitKitState();
   }
@@ -110,12 +111,38 @@ export default class World extends Phaser.Scene {
 
     this.stars = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.stars);
     const rnd = new Phaser.Math.RandomDataGenerator(["stars"]);
-    for (let i = 0; i < 30; i++) {
+    // 30 stars to every 480 columns of sky, however wide the view gets
+    for (let i = 0; i < Math.round((30 * VIEW.maxWidth) / 480); i++) {
       const star = this.add
         .rectangle(rnd.between(2, VIEW.maxWidth - 2), rnd.between(2, WORLD.skyRows - 6), 1, 1, 0xdfe9e4)
         .setAlpha(rnd.realInRange(0.4, 1));
       this.stars.add(star);
       if (!this.calm) {
+        this.tweens.add({
+          targets: star,
+          alpha: 0.15,
+          duration: rnd.between(900, 2600),
+          delay: rnd.between(0, 3000),
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        });
+      }
+    }
+
+    // Above the street's 270 rows, a tall window shows open sky: the sky's top
+    // colour and more stars, drawn by their own camera (addSkyCamera).
+    const upperRows = VIEW.maxHeight - VIEW.height;
+    this.upperSky = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.sky);
+    this.upperStars = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.stars);
+    // half the density of the sky above the hills, and every other one twinkles
+    const upperCount = Math.round(((15 * VIEW.maxWidth) / 480) * (upperRows / WORLD.skyRows));
+    for (let i = 0; i < upperCount; i++) {
+      const star = this.add
+        .rectangle(rnd.between(2, VIEW.maxWidth - 2), rnd.between(2, upperRows - 2), 1, 1, 0xdfe9e4)
+        .setAlpha(rnd.realInRange(0.3, 0.9));
+      this.upperStars.add(star);
+      if (!this.calm && i % 2 === 0) {
         this.tweens.add({
           targets: star,
           alpha: 0.15,
@@ -140,9 +167,40 @@ export default class World extends Phaser.Scene {
     this.city = [layer("bg_city", DEPTH.city), layer("bg_city_day", DEPTH.city + 0.1)];
   }
 
+  // The street's picture is always the bottom 270 rows of the canvas, drawn by
+  // the main camera exactly as on a 480x270 screen (everything fixed to the
+  // screen is laid out for those rows). Any rows above it (a tall window, see
+  // scale.js) are open sky, shown by a second camera that sees only the upper
+  // sky and its stars; every other object, including ones added later, is kept
+  // out of it, and the main camera never draws the upper sky.
+  addSkyCamera() {
+    const upper = [this.upperSky, this.upperStars];
+    this.skyCam = this.cameras.add(0, 0, this.scale.width, 1).setName("sky");
+    this.skyCam.ignore(this.children.list.filter((o) => !upper.includes(o)));
+    this.cameras.main.ignore(upper);
+    const keepOut = (obj) => upper.includes(obj) || this.skyCam.ignore(obj);
+    this.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, keepOut);
+    this.layoutCameras();
+    this.scale.on("resize", this.layoutCameras, this);
+    this.events.once("shutdown", () => {
+      this.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, keepOut);
+      this.scale.off("resize", this.layoutCameras, this);
+    });
+  }
+
+  layoutCameras() {
+    const width = this.scale.width;
+    const top = this.scale.height - VIEW.height;
+    this.cameras.main.setViewport(0, top, width, VIEW.height);
+    this.skyCam.setViewport(0, 0, width, Math.max(1, top)).setVisible(top > 0);
+    this.followPlayer(0, 0);
+  }
+
   drawSky(top, bottom) {
     const bands = 11;
     const h = WORLD.skyRows / bands;
+    // the open sky above carries on in the sky's top colour
+    this.upperSky.clear().fillStyle(top).fillRect(0, 0, VIEW.maxWidth, VIEW.maxHeight - VIEW.height);
     this.sky.clear();
     for (let i = 0; i < bands; i++) {
       this.sky.fillStyle(mix(top, bottom, i / (bands - 1))).fillRect(0, Math.round(i * h), VIEW.maxWidth, Math.ceil(h) + 1);
@@ -245,6 +303,7 @@ export default class World extends Phaser.Scene {
 
     this.drawSky(L.sky, L.horizon);
     this.stars.setAlpha(L.stars);
+    this.upperStars.setAlpha(L.stars);
     for (const day of [this.hills[1], this.city[1]]) day.setAlpha(1 - L.night).setTint(L.light);
 
     // sun and moon cross the sky on an arc and sink behind the hills
