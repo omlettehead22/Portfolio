@@ -1264,16 +1264,24 @@ ul.links a:hover {
 .title-art img {
   display: block;
 }
+/* The name on the ribbon, centred on its cream face: x 48 to 397, rows 98 to
+   143 under the name (it arches). Set in Monocraft at 18px, where each of the
+   font's pixels (1/9 em) is exactly 2 screen pixels, so the letters are crisp and
+   sit the same on every system. A 24px line in a 42px box from row 101 puts the
+   capitals (7 font pixels, 14px) on rows 115 to 128, the face's middle (121); the
+   box starts at 49 so the 238px of ink (the last letter's spacing is blank)
+   centres on 222.5. Measured from the rendered page, not guessed. */
 .title-art span {
   position: absolute;
-  left: 60px;
-  right: 60px;
-  top: 116px;
-  height: 36px;
+  left: 49px;
+  width: 350px;
+  top: 101px;
+  height: 42px;
   display: grid;
   place-items: center;
   color: var(--ink);
-  font: 600 1.15rem/1 var(--mono);
+  font: 400 18px/24px "Monocraft", var(--mono);
+  letter-spacing: 0;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
