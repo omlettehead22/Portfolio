@@ -25,6 +25,8 @@ export function createGame(parent) {
     audio: { noAudio: true }, // sound effects are synthesised in audio.js
     input: { activePointers: 3 },
     banner: false,
+    // a file that fails to arrive (a flaky phone connection) is asked for again before giving up
+    loader: { maxRetries: 3 },
     scene: [Boot, Preload, World],
   });
 }

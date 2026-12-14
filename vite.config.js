@@ -155,11 +155,30 @@ function projectsHtml() {
   };
 }
 
+// In the built site the interface frames and buttons the stylesheet draws with
+// (public/assets/ui/*.png, 1-3 kB each) travel inside it as data: URLs: one file
+// instead of fifteen, so on a connection that drops requests the page is either
+// styled whole or not at all (index.html retries that), never half-framed.
+function inlineUiArt() {
+  return {
+    name: "inline-ui-art",
+    apply: "build",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.endsWith("/src/style.css")) return null;
+      return code.replace(/url\("\/assets\/ui\/([\w-]+\.png)"\)/g, (_, name) => {
+        const png = readFileSync(resolve(root, "public/assets/ui", name));
+        return `url("data:image/png;base64,${png.toString("base64")}")`;
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages serves this repo at https://<user>.github.io/Portfolio/.
   // The deploy workflow passes the real repo name in BASE_PATH, so a rename needs no edit here.
   base: process.env.BASE_PATH ?? "/Portfolio/",
-  plugins: [projectsHtml()],
+  plugins: [projectsHtml(), inlineUiArt()],
   resolve: {
     alias: {
       // Phaser's build without the Matter physics engine, which this game does not use (about 110 kB smaller).

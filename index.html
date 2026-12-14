@@ -16,6 +16,7 @@
     <script>
       (function () {
         var KEY = "kr-load-retry";
+        var TRIES = 3; // whole-page reloads; files that did arrive come from the browser's cache
         var failed = false;
         function giveUp() {
           var box = document.getElementById("load-failed");
@@ -26,40 +27,77 @@
           for (var el = document.body.firstElementChild; el; el = el.nextElementSibling) {
             if (el !== box && el.tagName !== "SCRIPT") el.style.display = "none";
           }
-          // "Try again" gets the automatic second attempt back too
+          // "Try again" gets the automatic attempts back too
           document.getElementById("load-retry").addEventListener("click", function () {
             try {
               sessionStorage.removeItem(KEY);
             } catch (e) {}
           });
         }
+        // the code didn't arrive: load the page again, a little later each time
         function fail() {
           if (failed) return;
           failed = true;
           try {
-            if (!sessionStorage.getItem(KEY)) {
-              sessionStorage.setItem(KEY, "1");
+            var n = +(sessionStorage.getItem(KEY) || 0);
+            if (n < TRIES) {
+              sessionStorage.setItem(KEY, n + 1);
               var url = new URL(location.href);
-              url.searchParams.set("retry", Date.now());
-              location.replace(url.href);
+              url.searchParams.set("retry", n + 1);
+              setTimeout(function () {
+                location.replace(url.href);
+              }, 500 * n);
               return;
             }
           } catch (e) {}
           giveUp();
         }
         window.__loadFailed = fail;
+        // ask for a file again under a fresh address, up to `max` times; false once used up
+        function again(el, attr, max) {
+          var n = +(el.getAttribute("data-retry") || 0);
+          if (n >= max) return false;
+          setTimeout(function () {
+            var u = new URL(el[attr]);
+            u.searchParams.set("r", n + 1);
+            if (el.tagName === "LINK") {
+              // a new link in its place: a stylesheet isn't fetched again when its href changes back
+              var copy = el.cloneNode();
+              copy.setAttribute("data-retry", n + 1);
+              copy.href = u.href;
+              el.parentNode.insertBefore(copy, el.nextSibling);
+              el.parentNode.removeChild(el);
+            } else {
+              el.setAttribute("data-retry", n + 1);
+              el.src = u.href;
+            }
+          }, 500 * (n + 1));
+          return true;
+        }
         addEventListener(
           "error",
           function (e) {
             var t = e.target;
-            if (t && (t.tagName === "LINK" || t.tagName === "SCRIPT") && /\/assets\//.test(t.href || t.src || "")) fail();
+            if (!t || !t.tagName) return;
+            // The stylesheet and pictures are fetched again on their own. The code is not:
+            // the game's file imports it by its exact address, so it comes back with a reload.
+            if (t.tagName === "LINK" && t.rel === "stylesheet") {
+              if (!again(t, "href", 3)) fail();
+            } else if (t.tagName === "SCRIPT" && /\/assets\//.test(t.src)) {
+              fail();
+            } else if (t.tagName === "IMG" && t.src) {
+              again(t, "src", 4);
+            }
           },
           true
         );
-        // code that never ran (it didn't arrive, or this browser can't run it)
+        // Code that arrived but never ran: this browser can't run it, and reloading won't help.
         addEventListener("load", function () {
           setTimeout(function () {
-            if (!window.__booted) fail();
+            if (!window.__booted && !failed) {
+              failed = true;
+              giveUp();
+            }
           }, 3000);
         });
       })();
