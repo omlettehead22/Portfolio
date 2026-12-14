@@ -10,6 +10,9 @@ import { setupHud } from "./ui/hud.js";
 
 const $ = (id) => document.getElementById(id);
 
+// The page's head watches for files that fail to arrive (index.html): tell it the code is running.
+window.__booted = true;
+
 const stage = $("stage");
 const viewport = $("viewport");
 const intro = $("intro");
@@ -238,6 +241,7 @@ async function boot() {
     ({ createGame } = await import("./game.js"));
   } catch {
     showLoadError("The game could not be loaded. The project list still works.");
+    window.__loadFailed?.(); // one more try with a fresh page, then the "didn't finish loading" screen
     return;
   }
 
@@ -260,11 +264,21 @@ async function boot() {
   portrait.addEventListener?.("change", refit);
 
   game.events.on("load-progress", (p) => ($("load-bar").value = p));
-  game.events.on("load-failed", (keys) =>
-    showLoadError(`Could not load: ${keys.join(", ")}. The project list still works.`)
-  );
+  game.events.on("load-failed", (keys) => {
+    showLoadError(`Could not load: ${keys.join(", ")}. The project list still works.`);
+    window.__loadFailed?.();
+  });
 
   game.events.on("world-ready", (data) => {
+    // loaded: a later failure gets its own retry, and the address loses the retry mark
+    try {
+      sessionStorage.removeItem("kr-load-retry");
+    } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has("retry")) {
+      url.searchParams.delete("retry");
+      history.replaceState(history.state, "", url.href);
+    }
     projects = data.projects;
     site.owner = data.site?.owner ?? "";
     about = data.about ? { ...data.about, kind: "about" } : null;

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Connection check · Portfolio</title>
+    <!-- A plain page that downloads each file the game needs and shows what arrived.
+         Everything is inline, so it works even where the site's own files don't. -->
+    <style>
+      body { margin: 0; padding: 16px; background: #0b1633; color: #f4ecd8; font: 15px/1.4 system-ui, sans-serif; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      p { margin: 0 0 12px; color: #c9c1ad; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      td, th { padding: 6px 4px; border-bottom: 1px solid #26345c; text-align: left; vertical-align: top; }
+      td.n { text-align: right; white-space: nowrap; }
+      .ok { color: #8fe08a; } .bad { color: #ff8a7a; font-weight: 700; }
+      #env { font-size: 12px; color: #c9c1ad; word-break: break-all; margin-top: 12px; }
+      #verdict { font-size: 17px; font-weight: 700; margin: 12px 0; }
+      button { font: inherit; padding: 8px 14px; margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Connection check</h1>
+    <p>Downloads every file the game needs, fresh, and shows what arrived. Take a screenshot of the whole list.</p>
+    <button id="again" type="button">Run again</button>
+    <div id="verdict">Checking…</div>
+    <table>
+      <thead><tr><th>File</th><th>Result</th><th class="n">Size</th><th class="n">Time</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="env"></div>
+    <script>
+      (function () {
+        var rows = document.getElementById("rows");
+        var verdict = document.getElementById("verdict");
+        var kb = function (n) { return n == null ? "–" : n < 1024 ? n + " B" : (n / 1024).toFixed(1) + " KB"; };
+
+        function row(name) {
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td></td><td>…</td><td class='n'></td><td class='n'></td>";
+          tr.cells[0].textContent = name;
+          rows.appendChild(tr);
+          return tr;
+        }
+
+        // one file: status, type, the bytes that actually arrived, and how long it took
+        function check(path, expectType) {
+          var tr = row(path);
+          var t0 = performance.now();
+          var withTimeout = new Promise(function (_, reject) { setTimeout(function () { reject(new Error("no answer in 30 s")); }, 30000); });
+          return Promise.race([
+            fetch(path, { cache: "no-store" }).then(function (r) {
+              return r.arrayBuffer().then(function (buf) { return { r: r, size: buf.byteLength }; });
+            }),
+            withTimeout,
+          ]).then(function (got) {
+            var type = (got.r.headers.get("content-type") || "").split(";")[0];
+            var good = got.r.ok && (!expectType || type.indexOf(expectType) >= 0) && got.size > 0;
+            tr.cells[1].className = good ? "ok" : "bad";
+            tr.cells[1].textContent = got.r.status + " " + type;
+            tr.cells[2].textContent = kb(got.size);
+            tr.cells[3].textContent = Math.round(performance.now() - t0) + " ms";
+            return good;
+          }, function (err) {
+            tr.cells[1].className = "bad";
+            tr.cells[1].textContent = "failed: " + (err && err.message ? err.message : err);
+            tr.cells[3].textContent = Math.round(performance.now() - t0) + " ms";
+            return false;
+          });
+        }
+
+        function run() {
+          rows.textContent = "";
+          verdict.textContent = "Checking…";
+          verdict.className = "";
+          var results = [];
+          var page = check("./", "text/html");
+          // the file names change with every release: read them from the live page
+          fetch("./", { cache: "no-store" })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+              var files = [];
+              var re = /(?:src|href)="([^"]*\/assets\/[^"]+)"/g, m;
+              while ((m = re.exec(html))) if (files.indexOf(m[1]) < 0) files.push(m[1]);
+              var main = files.filter(function (f) { return /\/assets\/main-[^/]+\.js$/.test(f); })[0];
+              var big = ["assets/buildings.png", "assets/equipment.png", "assets/npcs.png", "projects.json", "cv/Karthik_Rohit_Kosuru_CV.pdf"];
+              var jobs = [page];
+              var typeOf = function (f) { return /\.js$/.test(f) ? "javascript" : /\.css$/.test(f) ? "text/css" : /\.png$/.test(f) ? "image/png" : ""; };
+              files.forEach(function (f) { if (!/\/ui\//.test(f) || /title\.png$/.test(f)) jobs.push(check(f, typeOf(f))); });
+              jobs.push(check(files.filter(function (f) { return /\/ui\/list\.png$/.test(f); })[0] || "assets/ui/list.png", "image/png"));
+              // the game itself is a second, larger file named inside main-*.js
+              if (main) {
+                jobs.push(
+                  fetch(main, { cache: "no-store" })
+                    .then(function (r) { return r.text(); })
+                    .then(function (js) {
+                      var g = js.match(/game-[\w-]+\.js/);
+                      return g ? check(main.replace(/main-[^/]+\.js$/, g[0]), "javascript") : false;
+                    }, function () { return false; })
+                );
+              }
+              big.forEach(function (f) { jobs.push(check(f)); });
+              return Promise.all(jobs);
+            }, function (err) {
+              return [false];
+            })
+            .then(function (all) {
+              var bad = all.filter(function (x) { return !x; }).length;
+              verdict.className = bad ? "bad" : "ok";
+              verdict.textContent = bad ? bad + " file(s) didn't arrive properly (in red)." : "Every file arrived.";
+            });
+
+          var c = navigator.connection || {};
+          document.getElementById("env").textContent =
+            new Date().toISOString() + " · " + location.href + " · " + navigator.userAgent +
+            (c.effectiveType ? " · connection " + c.effectiveType + (c.downlink ? " " + c.downlink + " Mb/s" : "") + (c.saveData ? " · data saver on" : "") : "");
+        }
+
+        document.getElementById("again").addEventListener("click", run);
+        run();
+      })();
+    </script>
+  </body>
+</html>

@@ -10,8 +10,77 @@
     <meta name="theme-color" content="#0b1633" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <!-- If the stylesheet or the game's code fails to arrive (a dropped or flaky
+         connection), load the page once more; if that fails too, show #load-failed,
+         which is styled inline because the stylesheet may be what's missing. -->
+    <script>
+      (function () {
+        var KEY = "kr-load-retry";
+        var failed = false;
+        function giveUp() {
+          var box = document.getElementById("load-failed");
+          if (!box) return document.addEventListener("DOMContentLoaded", giveUp);
+          box.hidden = false;
+          box.style.display = "flex";
+          // the rest of the page, unstyled, can be wider than the screen and push the message off it
+          for (var el = document.body.firstElementChild; el; el = el.nextElementSibling) {
+            if (el !== box && el.tagName !== "SCRIPT") el.style.display = "none";
+          }
+          // "Try again" gets the automatic second attempt back too
+          document.getElementById("load-retry").addEventListener("click", function () {
+            try {
+              sessionStorage.removeItem(KEY);
+            } catch (e) {}
+          });
+        }
+        function fail() {
+          if (failed) return;
+          failed = true;
+          try {
+            if (!sessionStorage.getItem(KEY)) {
+              sessionStorage.setItem(KEY, "1");
+              var url = new URL(location.href);
+              url.searchParams.set("retry", Date.now());
+              location.replace(url.href);
+              return;
+            }
+          } catch (e) {}
+          giveUp();
+        }
+        window.__loadFailed = fail;
+        addEventListener(
+          "error",
+          function (e) {
+            var t = e.target;
+            if (t && (t.tagName === "LINK" || t.tagName === "SCRIPT") && /\/assets\//.test(t.href || t.src || "")) fail();
+          },
+          true
+        );
+        // code that never ran (it didn't arrive, or this browser can't run it)
+        addEventListener("load", function () {
+          setTimeout(function () {
+            if (!window.__booted) fail();
+          }, 3000);
+        });
+      })();
+    </script>
   </head>
   <body class="game-page">
+    <div
+      id="load-failed"
+      role="alert"
+      hidden
+      style="position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; padding: 24px; background: #0b1633; color: #f4ecd8; font: 16px/1.5 system-ui, sans-serif; text-align: center"
+    >
+      <div style="max-width: 26em">
+        <p style="margin: 0 0 8px; font-size: 20px; font-weight: 700">The game didn't finish loading</p>
+        <p style="margin: 0 0 20px">Some of its files didn't arrive, usually because of a weak or interrupted connection.</p>
+        <p style="margin: 0; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap">
+          <a href="./" id="load-retry" style="padding: 10px 18px; border: 2px solid #f4ecd8; border-radius: 4px; color: #0b1633; background: #f4ecd8; text-decoration: none; font-weight: 700">Try again</a>
+          <a href="projects.html" style="padding: 10px 18px; border: 2px solid #f4ecd8; border-radius: 4px; color: #f4ecd8; text-decoration: none">View projects as a list</a>
+        </p>
+      </div>
+    </div>
     <header class="topbar">
       <span class="brand">{{owner}}</span>
       <nav aria-label="Site">
