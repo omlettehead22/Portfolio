@@ -34,7 +34,7 @@ export const VIEW = {
 };
 
 export const WORLD = {
-  width: 6080,  // ten buildings 320 pixels apart, then eight more past the library: about thirteen screens
+  width: 6120,  // the finished buildings first (to x = 2600), then those still being fitted out: about thirteen screens
   groundY: 238, // y of the surface the player walks on
   startX: 170,  // where a first-time visitor appears (outside the welcome hall, by its door)
   skyRows: 66,  // height of the sky above the horizon line in the background art
@@ -159,7 +159,7 @@ export const GROUND_SCALE = 2; // the paving, drawn at the same pixel size as th
 //   lift: pixels   stand this high off the ground (on a plinth, say)
 //   front: true    drawn in front of the props around it (a fence before tanks)
 //   glow: true     lights up at night
-// Buildings stand every 320 pixels from x = 480; each gap holds a small scene.
+// Each building has a small scene in the gaps either side of it.
 // The green verge along the back of the walkway: rows of the grass tile shown
 // (its lawn's lower edge and fringe of blades), and how far its blades hang
 // over the walkway's back edge.
@@ -169,11 +169,11 @@ export const VERGE = { fromRow: 10, rows: 14, overlap: 2 };
 // puddles by lamps, moths, blowing leaves and a steaming drain. Positions are x
 // in world pixels, picked to fall between doors and props.
 export const STREET = {
-  manholes: [455, 1395, 2470],
-  drains: [318, 1110, 1702, 2770],
-  steamDrain: 1702, // the drain by the pipework breathes steam
-  weeds: [276, 522, 868, 1182, 1462, 1846, 2098, 2334, 2702, 3002, 3262],
-  puddles: [205, 1290, 2605], // under these lamps
+  manholes: [455, 3003, 4078],
+  drains: [318, 1570, 2718, 3310],
+  steamDrain: 3310, // the drain by the pipework breathes steam
+  weeds: [276, 522, 868, 1502, 1802, 2790, 3070, 3454, 3706, 3942, 4226],
+  puddles: [205, 1405, 2898], // under these lamps
   mothsPerLamp: 2,
   leafEveryMs: [6000, 14000],
   leafSpeed: [28, 46],
@@ -198,10 +198,10 @@ export const WEATHER = {
 // solar hut that holds the Agile Flex Optimiser.
 export const ENERGY_BOARD = { x: 862 };
 
-// Buildings that aren't projects: the welcome hall, and the café (your story
-// and CV) and post office (contact) at the far end. No star, not counted as
-// projects visited.
-export const NOT_PROJECTS = ["about", "story", "contact"];
+// Buildings that aren't projects: the welcome hall, the workshop (what I can
+// offer), the café (my story and CV) and the post office (contact). No star,
+// not counted as projects visited.
+export const NOT_PROJECTS = ["about", "story", "contact", "skills"];
 export const isProject = (p) => !p.draft && !NOT_PROJECTS.includes(p.kind);
 
 // Flat roofs you can stand on (src/scenes/World.js, addRooftops): a building
@@ -216,7 +216,7 @@ export const ROOFTOPS = [{ project: "control-room", from: 38, width: 54 }];
 export const CAT = { home: 448, facesLeft: true, notice: 70, keep: 24, roam: 90, speed: 34, fps: 7 };
 
 // The telescope on the control room roof (talk to it for tonight's moon).
-export const TELESCOPE = { x: 2140, roof: "control-room" };
+export const TELESCOPE = { x: 3748, roof: "control-room" };
 
 export const SCENERY = [
   // the welcome hall where you start is the About building: see "about" in public/projects.json
@@ -230,97 +230,100 @@ export const SCENERY = [
   { x: 44, sprite: "signpost" }, // the welcome hall's own sign (taken out of its 2x art)
   { x: 362, sprite: "signpost" },
   { x: 408, sprite: "bench", platform: true },
-  // PackTherm (480) to Agile Flex (800): crates waiting outside the lab
+  // The finished buildings come first, the ones still being fitted out after them.
+  // PackTherm to Agile Flex: crates waiting outside the lab
   { x: 557, sprite: "flowers" },
   { x: 610, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] }, // two crates, one on top
   { x: 695, sprite: "lamp", scale: 2, glow: true },
-  // Agile Flex to 1120: a van on charge
-  // (the PCM lab at 1120 is still being fitted out: a sign and a cone)
-  { x: 1050, atlas: "equipment", sprite: "gravel_s" }, // the PCM lab's building site
-  { x: 1086, atlas: "hoardings", sprite: "sign" },
-  { x: 1192, atlas: "hoardings", sprite: "cone" },
+  // Agile Flex: a van on charge
   { x: 906, sprite: "charger", platform: true, id: "charger" }, // a step up onto the van; glows green when Agile power is cheap
   { x: 980, sprite: "van", scale: 2, platform: true },
-  // 1120 to 1440: a small turbine on the lawn
-  { x: 1216, sprite: "flowers" },
-  { x: 1240, turbine: "small", scale: 2, back: true },
-  { x: 1290, sprite: "lamp", scale: 2, glow: true },
-  { x: 1325, sprite: "bush" },
-  // 1440 to 1760: substation by the hydrogen plant
-  { x: 1404, atlas: "hoardings", sprite: "cone" },
-  { x: 1490, atlas: "equipment", sprite: "heat_pump_s" }, // the cold store's heat pump // the cold store, being fitted out
-  { x: 1567, sprite: "forklift", platform: [[7, 1, 15], [29, 0, 5]] }, // parked outside the cold store: a step up to the transformer
-  { x: 1630, sprite: "transformer", scale: 2, platform: true },
+  // the data centre (the Kao Harlow study)
+  { x: 1040, sprite: "pine", scale: 2, back: true },
+  { x: 1072, atlas: "equipment", sprite: "generator" }, // the data centre's backup generator
+  { x: 1355, sprite: "lamp", scale: 2, glow: true },
+  { x: 1405, sprite: "lamp", scale: 2, glow: true },
+  // the workshop: what I can offer (the ladder worker is wiring it)
+  { x: 1575, atlas: "equipment", sprite: "tool_chest_s" }, // the workshop's tool chest
+  // parked outside the workshop (the reader's bench by the library is in NPCS)
+  { x: 1650, sprite: "cart", platform: true },
+  // the library, then the café (story and CV)
+  { x: 1950, sprite: "lamp", scale: 2, glow: true },
+  { x: 2000, turbine: "small", scale: 2, back: true },
+  { x: 2086, atlas: "items", sprite: "plant" }, // potted plants either side of the café door
+  { x: 2124, atlas: "items", sprite: "plant" },
+  { x: 2228, atlas: "equipment", sprite: "bike_rack_s" },
+  { x: 2262, sprite: "lamp", scale: 2, glow: true },
+  { x: 2303, sprite: "bush" },
+  { x: 2328, atlas: "equipment", sprite: "bin_s" },
+  // the post office (contact); the guide stands just past it, in NPCS
+  { x: 2513, atlas: "equipment", sprite: "picnic_table_s" },
+  { x: 2553, sprite: "pine", scale: 2, back: true },
+  { x: 2593, sprite: "lamp", scale: 2, glow: true },
+  // --- still being fitted out --------------------------------------------------
+  // the PCM lab: a sign and a cone
+  { x: 2658, atlas: "equipment", sprite: "gravel_s" }, // the PCM lab's building site
+  { x: 2694, atlas: "hoardings", sprite: "sign" },
+  { x: 2800, atlas: "hoardings", sprite: "cone" },
+  // a small turbine on the lawn
+  { x: 2824, sprite: "flowers" },
+  { x: 2848, turbine: "small", scale: 2, back: true },
+  { x: 2898, sprite: "lamp", scale: 2, glow: true },
+  { x: 2933, sprite: "bush" },
+  // the cold store, and a substation by the hydrogen plant
+  { x: 3012, atlas: "hoardings", sprite: "cone" },
+  { x: 3098, atlas: "equipment", sprite: "heat_pump_s" }, // the cold store's heat pump
+  { x: 3175, sprite: "forklift", platform: [[7, 1, 15], [29, 0, 5]] }, // parked outside the cold store: a step up to the transformer
+  { x: 3238, sprite: "transformer", scale: 2, platform: true },
   // a pipeline along the front of the hydrogen plant, turning up into its wall
-  { x: 1722, sprite: "pipe_straight", platform: [[1, 3, 46]] },
-  { x: 1762, sprite: "pipe_corner", platform: [[11, 2, 15], [26, 0, 6]] },
-  { x: 1840, atlas: "hoardings", sprite: "cone" },
-  // 1760 to 2080: the hydrogen plant's storage bank, three tanks on a plinth behind a fence
-  { x: 1898, slab: 118 },
-  { x: 1862, sprite: "h2_cylinder", scale: 2, lift: 5 },
-  { x: 1898, sprite: "h2_cylinder", scale: 2, lift: 5 },
-  { x: 1934, sprite: "h2_cylinder", scale: 2, lift: 5 },
-  { x: 1874, sprite: "fence", front: true },
-  { x: 1922, sprite: "fence", front: true },
-  { x: 1975, sprite: "lamp", scale: 2, glow: true },
-  // the control room (2080) is being fitted out: scaffolding up its front
+  { x: 3330, sprite: "pipe_straight", platform: [[1, 3, 46]] },
+  { x: 3370, sprite: "pipe_corner", platform: [[11, 2, 15], [26, 0, 6]] },
+  { x: 3448, atlas: "hoardings", sprite: "cone" },
+  // the hydrogen plant's storage bank, three tanks on a plinth behind a fence
+  { x: 3506, slab: 118 },
+  { x: 3470, sprite: "h2_cylinder", scale: 2, lift: 5 },
+  { x: 3506, sprite: "h2_cylinder", scale: 2, lift: 5 },
+  { x: 3482, sprite: "fence", front: true },
+  { x: 3542, sprite: "h2_cylinder", scale: 2, lift: 5 },
+  { x: 3530, sprite: "fence", front: true },
+  { x: 3583, sprite: "lamp", scale: 2, glow: true },
+  // the control room is being fitted out: scaffolding up its front
   // (ledgers 12, 57 and 109 pixels up: a climb), and a sign by the door
-  { x: 2034, atlas: "hoardings", sprite: "scaffold", platform: [[3, 114, 89], [3, 69, 89], [13, 17, 78]], inside: true },
-  { x: 2150, atlas: "hoardings", sprite: "sign" },
-  // 2080 to 2400: a quiet corner, a pine with a rock at its foot
-  { x: 2215, sprite: "pine", scale: 2, back: true },
-  { x: 2240, sprite: "rock", platform: [[9, 2, 22]] },
-  { x: 2285, sprite: "fence" },
+  { x: 3642, atlas: "hoardings", sprite: "scaffold", platform: [[3, 114, 89], [3, 69, 89], [13, 17, 78]], inside: true },
+  { x: 3758, atlas: "hoardings", sprite: "sign" },
+  // a quiet corner, a pine with a rock at its foot
+  { x: 3823, sprite: "pine", scale: 2, back: true },
+  { x: 3848, sprite: "rock", platform: [[9, 2, 22]] },
+  { x: 3893, sprite: "fence" },
   // the simulation centre, being fitted out: a barrier and a cone
-  { x: 2360, atlas: "hoardings", sprite: "barrier", platform: true },
-  { x: 2450, atlas: "hoardings", sprite: "cone" },
-  // 2400 to 2720: solar array outside the simulation centre
-  { x: 2540, sprite: "solar_panel", scale: 2 },
-  { x: 2605, sprite: "lamp", scale: 2, glow: true },
-  // the workshop, being fitted out (the ladder worker is wiring it): a cone
-  { x: 2694, atlas: "hoardings", sprite: "cone" },
-  { x: 2775, atlas: "equipment", sprite: "tool_chest_s" }, // the workshop, being fitted out
-  // 2720 to 3040: parked outside the workshop (the reader's bench is at 2920, in NPCS)
-  { x: 2850, sprite: "cart", platform: true },
-  // the end of the street
-  { x: 3150, sprite: "lamp", scale: 2, glow: true },
-  { x: 3200, turbine: "small", scale: 2, back: true },
-  // --- past the library: the eastern stretch -----------------------------------
-  { x: 3330, atlas: "equipment", sprite: "cable_drum_s" },
-  { x: 3470, atlas: "hoardings", sprite: "cone" }, // the energy plant, being fitted out
-  { x: 3555, sprite: "lamp", scale: 2, glow: true },
-  { x: 3598, atlas: "equipment", sprite: "transformer" }, // feeding the electrical lab
-  { x: 3800, atlas: "equipment", sprite: "switchgear_s" },
-  { x: 3886, atlas: "hoardings", sprite: "sign" }, // the electrical lab
-  { x: 3930, sprite: "pine", scale: 2, back: true },
-  { x: 3962, atlas: "equipment", sprite: "generator" }, // the data centre's backup generator
-  { x: 4245, sprite: "lamp", scale: 2, glow: true },
-  { x: 4290, sprite: "bench", platform: true },
-  { x: 4500, atlas: "hoardings", sprite: "cone" }, // the analytics hub
-  { x: 4560, atlas: "equipment", sprite: "wheelbarrow_s" }, // the analytics hub's building site
-  { x: 4600, sprite: "flowers" },
-  { x: 4640, atlas: "equipment", sprite: "floodlight" },
-  { x: 4700, atlas: "hoardings", sprite: "barrier", platform: true }, // the warehouse
-  { x: 4845, atlas: "equipment", sprite: "pallet_jack_s" }, // the warehouse's loading bay
-  { x: 4885, atlas: "equipment", sprite: "pallets_s", platform: true },
-  { x: 4930, atlas: "equipment", sprite: "roll_cage_s" },
-  { x: 4962, atlas: "equipment", sprite: "barrels_s" },
-  { x: 4991, sprite: "lamp", scale: 2, glow: true },
-  { x: 5030, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] },
-  { x: 5070, atlas: "equipment", sprite: "wrapped_pallet_s" },
-  { x: 5290, atlas: "hoardings", sprite: "cone" }, // the EV hub
-  { x: 5320, atlas: "equipment", sprite: "inverter_s" },
-  { x: 5400, atlas: "equipment", sprite: "bess" }, // a battery container beside the chargers
-  { x: 5361, sprite: "flowers" },
-  { x: 5523, atlas: "items", sprite: "plant" }, // potted plants either side of the café door
-  { x: 5561, atlas: "items", sprite: "plant" },
-  { x: 5699, sprite: "lamp", scale: 2, glow: true },
-  { x: 5665, atlas: "equipment", sprite: "bike_rack_s" },
-  { x: 5740, sprite: "bush" },
-  { x: 5765, atlas: "equipment", sprite: "bin_s" },
-  { x: 5950, atlas: "equipment", sprite: "picnic_table_s" }, // by the post office
-  { x: 5990, sprite: "pine", scale: 2, back: true },
-  { x: 6030, sprite: "lamp", scale: 2, glow: true },
+  { x: 3968, atlas: "hoardings", sprite: "barrier", platform: true },
+  { x: 4058, atlas: "hoardings", sprite: "cone" },
+  // solar array outside the simulation centre
+  { x: 4148, sprite: "solar_panel", scale: 2 },
+  // the eight finer-drawn buildings (FINE_BUILDINGS) still being fitted out
+  { x: 4294, atlas: "equipment", sprite: "cable_drum_s" },
+  { x: 4434, atlas: "hoardings", sprite: "cone" }, // the energy plant, being fitted out
+  { x: 4519, sprite: "lamp", scale: 2, glow: true },
+  { x: 4562, atlas: "equipment", sprite: "transformer" }, // feeding the electrical lab
+  { x: 4764, atlas: "equipment", sprite: "switchgear_s" },
+  { x: 4850, atlas: "hoardings", sprite: "sign" }, // the electrical lab
+  { x: 4930, sprite: "bench", platform: true },
+  { x: 5140, atlas: "hoardings", sprite: "cone" }, // the analytics hub
+  { x: 5200, atlas: "equipment", sprite: "wheelbarrow_s" }, // the analytics hub's building site
+  { x: 5240, sprite: "flowers" },
+  { x: 5280, atlas: "equipment", sprite: "floodlight" },
+  { x: 5340, atlas: "hoardings", sprite: "barrier", platform: true }, // the warehouse
+  { x: 5485, atlas: "equipment", sprite: "pallet_jack_s" }, // the warehouse's loading bay
+  { x: 5525, atlas: "equipment", sprite: "pallets_s", platform: true },
+  { x: 5570, atlas: "equipment", sprite: "roll_cage_s" },
+  { x: 5602, atlas: "equipment", sprite: "barrels_s" },
+  { x: 5631, sprite: "lamp", scale: 2, glow: true },
+  { x: 5670, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] },
+  { x: 5710, atlas: "equipment", sprite: "wrapped_pallet_s" },
+  { x: 5930, atlas: "hoardings", sprite: "cone" }, // the EV hub
+  { x: 5960, atlas: "equipment", sprite: "inverter_s" },
+  { x: 6040, atlas: "equipment", sprite: "bess" }, // a battery container beside the chargers
+  { x: 6001, sprite: "flowers" },
 ];
 
 // People standing around. `frame` is a name from CHARACTER_FRAMES. Walk up to
@@ -357,15 +360,15 @@ export const NPCS = [
     // two steps per six frames, about 20 pixels of ground: speed = 20 * fps / 6,
     // so his feet stay planted instead of sliding
     sheet: "trolley",
-    walk: { from: 1050, to: 1200, speed: 15 },
+    walk: { from: 2658, to: 2808, speed: 15 },
     play: [0, 1, 2, 3, 4, 5],
     fps: 4.5,
-    say: "Back at the solar hut: the Agile Flex Optimiser. It plans EV and home-battery charging around real Octopus Agile prices.",
+    say: "Back down the street, at the solar hut: the Agile Flex Optimiser. It plans EV and home-battery charging around real Octopus Agile prices.",
   },
   {
     // his sheet has no real walk (the feet hardly move between frames), so he
     // stands, glances at his phone now and then, and waves as you pass
-    x: 1440,
+    x: 3048,
     sheet: "vest",
     play: [5, 5, 7, 7, 5],
     fps: 1,
@@ -376,7 +379,7 @@ export const NPCS = [
     say: "This one's still being fitted out. Its project is coming soon.",
   },
   {
-    x: 1505,
+    x: 3113,
     frame: "npc_delivery",
     turns: true,
     say: {
@@ -385,7 +388,7 @@ export const NPCS = [
     },
   },
   {
-    x: 1808,
+    x: 3416,
     sheet: "valve",
     play: [0, 1, 2, 3, 4, 3, 2, 1],
     fps: 4,
@@ -408,7 +411,7 @@ export const NPCS = [
   // works on the box (sparks), takes hold of the ladder and climbs back down.
   // Entries are [frame, ms].
   {
-    x: 2651,
+    x: 1451,
     sheet: "ladder",
     play: [
       [0, 700], [1, 220], [2, 220], [3, 260], [4, 400],
@@ -419,7 +422,7 @@ export const NPCS = [
   },
   // reading on a bench outside the library
   {
-    x: 2920,
+    x: 1720,
     sheet: "bench",
     play: [0, 1, 2, 3],
     fps: 4,
@@ -431,15 +434,15 @@ export const NPCS = [
   // gesture (pointing the way, holding out a cup, typing), and that gesture
   // while they talk to you
   {
-    x: 3245,
+    x: 2628,
     sheet: "guide",
     play: [[0, 2600], [2, 1500]],
     talkFrame: 2,
     turns: true,
-    say: "The street carries on east. The data centre has the Kao Data Harlow grid study; the café and the post office are further along.",
+    say: "From here on the buildings are still being fitted out. The projects, the papers, the CV and the post office are all back the way you came.",
   },
   {
-    x: 4196,
+    x: 1306,
     sheet: "dev",
     play: [[2, 3400], [0, 1300]],
     talkFrame: 0,
@@ -448,7 +451,7 @@ export const NPCS = [
     say: "Next door: a grid study of the Kao Data campus in Harlow, built from public data with PyPSA and Pyomo.",
   },
   {
-    x: 5628,
+    x: 2191,
     sheet: "barista",
     play: [[0, 3000], [2, 1400]],
     talkFrame: 2,
@@ -515,7 +518,7 @@ export const ASSETS = {
 };
 
 export const STORAGE = {
-  position: "portfolio.playerX",
+  position: "portfolio.playerX.2", // renamed when the street was reordered: an old spot means another place now
   visited: "portfolio.visited",
   celebrated: "portfolio.celebrated", // the all-visited moment has played
   kit: "portfolio.kit", // pieces of the lab kit found
@@ -534,7 +537,7 @@ export const SAVE_VERSION = 2;
 export const KIT = [
   { id: "key", name: "a key", icon: "key", x: 576, behind: true }, // in the flower bed
   { id: "battery", name: "a battery", icon: "battery", x: 414, behind: true }, // under the bench
-  { id: "gauge", name: "a pressure gauge", icon: "gauge", x: 1349, behind: true }, // behind the bush
-  { id: "coil", name: "a cooling coil", icon: "coil", x: 1646, on: true }, // on top of the transformer
-  { id: "beaker", name: "a beaker", icon: "beaker", x: 2066, on: true }, // up on the scaffolding, by the hard hat
+  { id: "gauge", name: "a pressure gauge", icon: "gauge", x: 2957, behind: true }, // behind the bush
+  { id: "coil", name: "a cooling coil", icon: "coil", x: 3254, on: true }, // on top of the transformer
+  { id: "beaker", name: "a beaker", icon: "beaker", x: 3674, on: true }, // up on the scaffolding, by the hard hat
 ];

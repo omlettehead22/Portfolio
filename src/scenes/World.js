@@ -577,10 +577,12 @@ export default class World extends Phaser.Scene {
       if (!e.repeat) this.interact();
     });
     this.game.events.on("action", this.interact, this);
+    this.game.events.on("go-to", this.goTo, this);
     this.game.events.on("visited", this.onVisited, this);
     this.game.events.on("all-visited", this.onAllVisited, this);
     this.events.once("shutdown", () => {
       this.game.events.off("action", this.interact, this);
+      this.game.events.off("go-to", this.goTo, this);
       this.game.events.off("visited", this.onVisited, this);
       this.game.events.off("all-visited", this.onAllVisited, this);
     });
@@ -599,6 +601,29 @@ export default class World extends Phaser.Scene {
 
   interact() {
     if (!this.frozen && this.near) this.openProject(this.near.project);
+  }
+
+  // "Go to" (the menu by the minimap, or a link to #id): straight to a building's
+  // door, stepping out of nowhere as at the welcome hall, and into its window.
+  goTo(id, { open = true } = {}) {
+    const b = this.buildings.find((b) => b.project.id === id || (id === "about" && b.project.kind === "about"));
+    if (!b) return;
+    this.player.body.reset(b.door, WORLD.groundY - 24);
+    this.player.setFlipX(false);
+    this.landOn(null); // off any platform (out from behind the scaffolding)
+    this.followPlayer(0, 0);
+    if (!this.calm) {
+      this.player.setAlpha(0);
+      this.tweens.addCounter({
+        from: 0,
+        to: 3,
+        duration: 240,
+        onUpdate: (tw) => this.player.setAlpha(Math.floor(tw.getValue()) / 3),
+        onComplete: () => this.player.setAlpha(1),
+      });
+    }
+    this.savePosition();
+    if (open && !b.project.draft) this.openProject(b.project);
   }
 
   openProject(project) {

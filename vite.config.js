@@ -34,6 +34,19 @@ function thumbnail(sprite, frames, base) {
   return `<div class="thumb" aria-hidden="true" style="width:${f.w}px;height:${f.h}px;background-image:url(${base}assets/buildings.png);background-position:-${f.x}px -${f.y}px"></div>`;
 }
 
+// Practical skills (the workshop): the skill, what it means for a team, and the work that shows it.
+function offers(items, heading = "Practical skills") {
+  const real = (items ?? []).filter((o) => shown(o.title));
+  if (!real.length) return "";
+  const item = (o) => `
+            <li><strong>${esc(o.title)}</strong>${shown(o.detail) ? `<span class="detail">${esc(o.detail)}</span>` : ""}${
+              shown(o.proof) ? `<span class="proof">Shown in: ${esc(o.proof)}</span>` : ""
+            }</li>`;
+  return `<h3>${esc(heading)}</h3>
+          <ul class="offers">${real.map(item).join("")}
+          </ul>`;
+}
+
 function section(p, frames, base, labels = {}) {
   return `
       <article id="${esc(p.id)}">
@@ -42,6 +55,7 @@ function section(p, frames, base, labels = {}) {
           <h2>${esc(p.title)}</h2>
           ${isTodo(p.role) ? "" : `<p class="role">${esc(p.role)}</p>`}
           ${shown(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
+          ${offers(p.offers, labels.offers)}
           ${(p.results ?? []).some(shown) ? `<h3>${esc(labels.results ?? "Key results")}</h3>` : ""}
           ${listed(p.results, esc)}
           ${(p.tools ?? []).some(shown) ? `<h3>${esc(labels.tools ?? "Tools used")}</h3>` : ""}
@@ -129,9 +143,16 @@ function projectsHtml() {
           .filter((p) => !p.draft && !p.kind) // buildings still waiting for a project are left off the list
           .map((p) => section(p, frames, base))
           .join("\n");
+        const skills = projects.find((p) => p.kind === "skills");
         const title = html.match(/<title>(.*?)<\/title>/)?.[1] ?? site.owner;
+        // the CV link from About; with none filled in yet, the top bar's CV button is left out
+        const cv = about?.links?.find((l) => /^CV\b/.test(l.label) && !isTodo(l.url))?.url;
+        const withCv = (s) =>
+          cv
+            ? s.replaceAll("{{cv}}", /^(https?:)?\/\//.test(cv) ? esc(cv) : base + esc(cv))
+            : s.replace(/\s*<a [^>]*data-cv[^>]*>[\s\S]*?<\/a>/g, "");
         const filled = (s) =>
-          s
+          withCv(s)
             .replaceAll("{{owner}}", esc(site.owner))
             .replaceAll("{{tagline}}", esc(site.tagline))
             .replaceAll("{{github}}", esc(site.github))
@@ -139,6 +160,7 @@ function projectsHtml() {
             .replaceAll("{{role}}", isTodo(about?.role) ? "" : esc(about.role));
         return filled(html)
           .replace("{{about}}", about ? section(about, frames, base, about.labels) : "")
+          .replace("{{skills}}", skills ? section(skills, frames, base, skills.labels) : "")
           .replace("{{projects}}", articles)
           .replace("{{publications}}", publications(projects.find((p) => p.kind === "publications"), frames, base, site.owner))
           .replace("{{thumb}}", thumbnail("library", frames, base))

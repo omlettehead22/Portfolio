@@ -85,6 +85,49 @@ help.addEventListener("close", () => {
 });
 $("help-open-pause").addEventListener("click", openHelp);
 
+// --- Go to: straight to a building (the button by the minimap, or G) ------------
+// The welcome hall and every building with something in it, in street order.
+const gotoDialog = $("goto");
+let gotoChoice = null;
+function buildGoto() {
+  const places = [...(about ? [{ ...about, id: "about", title: about.title || "About me" }] : []), ...projects.filter((p) => !p.draft)].sort(
+    (a, b) => a.x - b.x
+  );
+  $("goto-list").replaceChildren(
+    ...places.map((p) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = p.id === "about" ? "About me" : p.title;
+      btn.addEventListener("click", () => {
+        gotoChoice = p.id;
+        gotoDialog.close();
+      });
+      li.append(btn);
+      return li;
+    })
+  );
+}
+function openGoto() {
+  if (gotoDialog.open || ui.intro || ui.modal || !game) return;
+  if (ui.paused) setPaused(false);
+  ui.modal = true;
+  touch.release();
+  gotoChoice = null;
+  gotoDialog.showModal();
+  $("goto-list").querySelector("button")?.focus(); // the first building, not the close button
+}
+$("goto-open").addEventListener("click", openGoto);
+$("goto-close").addEventListener("click", () => gotoDialog.close());
+gotoDialog.addEventListener("click", (e) => e.target === gotoDialog && gotoDialog.close());
+// the jump happens once the menu has closed, so the window it opens isn't counted as the menu's
+gotoDialog.addEventListener("close", () => {
+  ui.modal = false;
+  if (gotoChoice) game.events.emit("go-to", gotoChoice);
+  else focusGame();
+});
+
 // Postcard mode: the view as it is, framed and saved. From the pause menu the
 // menu closes first, so the picture is of the street and not the menu's veil
 // (the menu is HTML and never in the picture anyway).
@@ -124,6 +167,7 @@ document.addEventListener("visibilitychange", () => {
 const modalCallbacks = {
   onOpen(project) {
     ui.modal = true;
+    setAddress(`#${linkId(project)}`);
     touch.release();
     play("open");
     if (isProject(project) && !visited.has(project.id)) {
@@ -140,11 +184,26 @@ const modalCallbacks = {
   },
   onClose() {
     ui.modal = false;
+    setAddress("");
     play("close");
     focusGame();
   },
 };
 const openModal = setupModal(modalCallbacks);
+
+// Copy a link straight to this building's window (the address bar is hidden on most phones).
+const copyBtn = $("pm-copy");
+copyBtn.addEventListener("click", async () => {
+  const label = $("pm-copy-lbl");
+  try {
+    await navigator.clipboard.writeText(location.href);
+    label.textContent = "Link copied";
+  } catch {
+    label.textContent = location.href; // no clipboard here: show it to copy by hand
+  }
+  clearTimeout(copyBtn.timer);
+  copyBtn.timer = setTimeout(() => (label.textContent = "Copy link to this page"), 2500);
+});
 
 // The publications library opens a book rather than the project window.
 // The owner's name is filled in once projects.json has loaded.
@@ -166,6 +225,7 @@ window.addEventListener("keydown", (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if ((e.key === "c" || e.key === "C") && !ui.modal && !ui.intro && !e.repeat && !e.ctrlKey && !e.metaKey) postcard();
   else if (e.key === "?" && !ui.modal) openHelp();
+  else if ((e.key === "g" || e.key === "G") && !ui.modal && !ui.intro && !e.repeat && !e.ctrlKey && !e.metaKey) openGoto();
   else if (e.key === "p" || e.key === "P") setPaused(!ui.paused);
   else if (e.key === "Escape" && ui.paused) setPaused(false);
 });
@@ -187,6 +247,7 @@ function buildMinimap() {
     track.append(dot);
   }
   minimap.hidden = false;
+  buildGoto();
   drawVisited();
 }
 
@@ -219,13 +280,30 @@ function showBanner(text, ms = 5500, icon = null) {
 }
 
 // --- intro -------------------------------------------------------------------
-startBtn.addEventListener("click", () => {
+function startGame({ fresh = store.get(STORAGE.position, null) === null } = {}) {
   // a first visit: the scientist steps out of the welcome hall's door
-  game?.events.emit("start", { fresh: store.get(STORAGE.position, null) === null });
+  game?.events.emit("start", { fresh });
   ui.intro = false;
   intro.hidden = true;
   pauseBtn.disabled = false;
   focusGame();
+}
+startBtn.addEventListener("click", () => startGame());
+
+// --- links to one building: #kao-harlow, #about ------------------------------------
+// Opening a window puts its building in the address, so the link can be shared;
+// a visitor arriving by such a link skips the intro and lands in that window.
+const linkId = (entry) => (entry.kind === "about" ? "about" : entry.id);
+function linkedPlace() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return null;
+  if (id === "about") return about ? id : null;
+  return projects.some((p) => p.id === id && !p.draft) ? id : null;
+}
+const setAddress = (hash) => history.replaceState(history.state, "", location.pathname + location.search + hash);
+addEventListener("hashchange", () => {
+  const id = linkedPlace();
+  if (id && game && !ui.intro && !ui.modal) game.events.emit("go-to", id);
 });
 
 function showLoadError(message) {
@@ -288,6 +366,12 @@ async function boot() {
     startBtn.disabled = false;
     startBtn.textContent = store.get(STORAGE.position, null) === null ? "Start" : "Continue";
     startBtn.focus({ preventScroll: true });
+    // arrived by a link to one building: straight there
+    const linked = linkedPlace();
+    if (linked) {
+      startGame({ fresh: false });
+      game.events.emit("go-to", linked);
+    }
   });
 
   game.events.on("open-project", openEntry);

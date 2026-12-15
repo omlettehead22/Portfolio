@@ -128,44 +128,98 @@
       ]
     },
     {
-      "id": "pcm-lab",
-      "x": 1120,
-      "sprite": "pcm_lab",
-      "draft": true
-    },
-    {
-      "id": "cold-station",
-      "x": 1440,
-      "sprite": "cold_station",
-      "draft": true
-    },
-    {
-      "id": "hydrogen-plant",
-      "x": 1760,
-      "sprite": "hydrogen_plant",
-      "draft": true
-    },
-    {
-      "id": "control-room",
-      "x": 2080,
-      "sprite": "control_room",
-      "draft": true
-    },
-    {
-      "id": "sim-centre",
-      "x": 2400,
-      "sprite": "sim_centre",
-      "draft": true
+      "id": "kao-harlow",
+      "x": 1200,
+      "sprite": "data_centre",
+      "title": "Kao Data Harlow grid study",
+      "role": "Independent case study from public data",
+      "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
+      "results": [
+        "On its dated 43.5 MVA supply the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
+        "Phase 3 (about 71 MW of IT) needs 72.5–79 MVA: more than the campus circuits' 46 MVA N-1 capacity and the room left at Harlow West Grid. That is a grid problem, not a storage problem.",
+        "At full nameplate, one more MW of grid capacity saves Phase 2 £157k a year by removing the battery: roughly the most worth paying for each extra MW. Modelled hour by hour over a full year on 20 years of weather, and cross-checked in Pyomo to 0.0%."
+      ],
+      "tools": [
+        "Python",
+        "PyPSA",
+        "Pyomo",
+        "HiGHS"
+      ],
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study"
+        },
+        {
+          "label": "Paper (PDF)",
+          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study/blob/main/paper/main.pdf"
+        }
+      ]
     },
     {
       "id": "workshop",
-      "x": 2720,
+      "x": 1520,
       "sprite": "workshop",
-      "draft": true
+      "kind": "skills",
+      "title": "What I can offer",
+      "summary": "Practical skills I can bring to an energy team, each one shown in work you can open on this street.",
+      "offers": [
+        {
+          "title": "Battery thermal modelling",
+          "detail": "Build and validate thermal models of cells and packs, and compare cooling designs: air, cold plate, PCM and liquid.",
+          "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on commercial cells."
+        },
+        {
+          "title": "Energy-system and storage optimisation",
+          "detail": "Size grid connections, batteries, generators and cooling, or schedule flexible loads, with linear and mixed-integer optimisation.",
+          "proof": "The Kao Harlow study (an hour-by-hour PyPSA model over a year, cross-checked in Pyomo); the Agile Flex Optimiser (a 40% lower bill on real Agile prices)."
+        },
+        {
+          "title": "Engineering software other people can use",
+          "detail": "Turn a model into a tested tool: command line, library, API and web app, with continuous integration.",
+          "proof": "PackTherm: 300+ tests in CI, built with Python, FastAPI, React, Docker and GitHub Actions."
+        },
+        {
+          "title": "Techno-economic assessment",
+          "detail": "Work out what a design costs and earns: CAPEX, LCOE, NPV and payback, and what extra capacity is worth.",
+          "proof": "A 100 MW floating PV plant with a 100 MW / 400 MWh battery in SAM; in the Kao Harlow study, extra grid capacity valued at £157k per MW-year."
+        },
+        {
+          "title": "Simulation: CFD and modal analysis",
+          "detail": "Set up simulations and check them, with mesh-independence studies and modal analysis for resonance risk.",
+          "proof": "A vertical-axis wind turbine blade (NACA 0015) in ANSYS Fluent."
+        },
+        {
+          "title": "Lab work on thermal materials",
+          "detail": "Prepare and characterise phase-change materials.",
+          "proof": "An encapsulated palmitic-acid PCM, characterised by DSC, TGA, FESEM, FTIR and XRD (Best Paper Award, ICRIDME 2024)."
+        },
+        {
+          "title": "Checking my own numbers",
+          "detail": "Verify results before anyone relies on them: convergence and energy-balance checks, blind validation, and cross-checks between models.",
+          "proof": "Thesis energy-balance error as low as 0.0007%; the Kao Harlow PyPSA and Pyomo models agree to 0.0%."
+        }
+      ],
+      "results": [],
+      "tools": [],
+      "links": [
+        {
+          "label": "CV (PDF)",
+          "url": "cv/Karthik_Rohit_Kosuru_CV.pdf"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/omlettehead22"
+        }
+      ],
+      "labels": {
+        "offers": "Practical skills",
+        "links": "More"
+      }
     },
     {
       "id": "publications",
-      "x": 3040,
+      "x": 1840,
       "sprite": "library",
       "kind": "publications",
       "title": "Publications",
@@ -221,67 +275,8 @@
       ]
     },
     {
-      "id": "energy-plant",
-      "x": 3380,
-      "sprite": "energy_plant",
-      "draft": true
-    },
-    {
-      "id": "electrical-lab",
-      "x": 3740,
-      "sprite": "electrical_lab",
-      "draft": true
-    },
-    {
-      "id": "kao-harlow",
-      "x": 4090,
-      "sprite": "data_centre",
-      "title": "Kao Data Harlow grid study",
-      "role": "Independent case study from public data",
-      "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
-      "results": [
-        "On its dated 43.5 MVA supply the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
-        "Phase 3 (about 71 MW of IT) needs 72.5–79 MVA: more than the campus circuits' 46 MVA N-1 capacity and the room left at Harlow West Grid. That is a grid problem, not a storage problem.",
-        "At full nameplate, one more MW of grid capacity saves Phase 2 £157k a year by removing the battery: roughly the most worth paying for each extra MW. Modelled hour by hour over a full year on 20 years of weather, and cross-checked in Pyomo to 0.0%."
-      ],
-      "tools": [
-        "Python",
-        "PyPSA",
-        "Pyomo",
-        "HiGHS"
-      ],
-      "links": [
-        {
-          "label": "Code on GitHub",
-          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study"
-        },
-        {
-          "label": "Paper (PDF)",
-          "url": "https://github.com/omlettehead22/Kao-Harlow-Grid-Study/blob/main/paper/main.pdf"
-        }
-      ]
-    },
-    {
-      "id": "analytics-hub",
-      "x": 4420,
-      "sprite": "analytics_hub",
-      "draft": true
-    },
-    {
-      "id": "warehouse",
-      "x": 4790,
-      "sprite": "warehouse",
-      "draft": true
-    },
-    {
-      "id": "ev-hub",
-      "x": 5180,
-      "sprite": "ev_hub",
-      "draft": true
-    },
-    {
       "id": "story",
-      "x": 5530,
+      "x": 2093,
       "sprite": "cafe",
       "kind": "story",
       "title": "My story and CV",
@@ -319,7 +314,7 @@
     },
     {
       "id": "contact",
-      "x": 5850,
+      "x": 2413,
       "sprite": "post_office",
       "kind": "contact",
       "title": "Get in touch",
@@ -347,6 +342,66 @@
       "labels": {
         "links": "Contact"
       }
+    },
+    {
+      "id": "pcm-lab",
+      "x": 2728,
+      "sprite": "pcm_lab",
+      "draft": true
+    },
+    {
+      "id": "cold-station",
+      "x": 3048,
+      "sprite": "cold_station",
+      "draft": true
+    },
+    {
+      "id": "hydrogen-plant",
+      "x": 3368,
+      "sprite": "hydrogen_plant",
+      "draft": true
+    },
+    {
+      "id": "control-room",
+      "x": 3688,
+      "sprite": "control_room",
+      "draft": true
+    },
+    {
+      "id": "sim-centre",
+      "x": 4008,
+      "sprite": "sim_centre",
+      "draft": true
+    },
+    {
+      "id": "energy-plant",
+      "x": 4344,
+      "sprite": "energy_plant",
+      "draft": true
+    },
+    {
+      "id": "electrical-lab",
+      "x": 4704,
+      "sprite": "electrical_lab",
+      "draft": true
+    },
+    {
+      "id": "analytics-hub",
+      "x": 5060,
+      "sprite": "analytics_hub",
+      "draft": true
+    },
+    {
+      "id": "warehouse",
+      "x": 5430,
+      "sprite": "warehouse",
+      "draft": true
+    },
+    {
+      "id": "ev-hub",
+      "x": 5820,
+      "sprite": "ev_hub",
+      "draft": true
     }
   ]
 }

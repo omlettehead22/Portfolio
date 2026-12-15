@@ -105,6 +105,11 @@ h3 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (max-width: 360px) {
+  .topbar {
+    padding: 0 0.4rem;
+  }
+}
 @media (max-width: 560px) {
   .game-page .brand {
     display: none;
@@ -167,7 +172,7 @@ h3 {
   top: 6px;
   left: 50%;
   translate: -50% 0;
-  width: min(64%, 290px);
+  width: min(88%, 360px);
   padding: 2px 8px;
   border-radius: 999px;
   background: rgb(11 22 51 / 0.72); /* stays readable over the daytime sky */
@@ -515,11 +520,12 @@ body:not(.touch) .touch-only {
   display: none !important;
 }
 
-/* long and short labels for the top-bar buttons */
+/* long and short labels for the top-bar buttons: the bar holds five buttons
+   and the name, so below 900px the short ones */
 .btn .short {
   display: none;
 }
-@media (max-width: 480px) {
+@media (max-width: 900px) {
   .btn .long {
     display: none;
   }
@@ -571,6 +577,53 @@ body:not(.touch) .touch-only {
 }
 .bubble.hint::after {
   border-top-color: var(--teal);
+}
+
+/* "Go to" in the minimap strip: the one part of it that takes a tap */
+.mm-goto {
+  pointer-events: auto;
+  min-height: 24px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--glow);
+  border-radius: 999px;
+  background: var(--night);
+  color: var(--glow);
+  font: inherit;
+  cursor: pointer;
+}
+.mm-goto:hover {
+  background: var(--panel);
+}
+.mm-goto:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+
+/* the project window's "Copy link" */
+.pm-share {
+  margin: 1rem 0 0;
+}
+#pm-copy-lbl {
+  overflow-wrap: anywhere;
+}
+
+/* the Go to menu: one button per building, in street order */
+#goto {
+  width: min(22rem, calc(100vw - 1.5rem));
+}
+.card ul.goto-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.card ul.goto-list li + li {
+  margin-top: 0;
+}
+.goto-list .btn {
+  width: 100%;
+  justify-content: flex-start;
 }
 
 /* the About hall on the minimap */
@@ -1153,6 +1206,30 @@ dialog .card h2 {
 .card ul.chips li {
   border-color: var(--ink-soft);
 }
+/* practical skills: the skill, what it means for a team, and the work that shows it */
+ul.offers {
+  padding: 0;
+  list-style: none;
+}
+ul.offers li + li {
+  margin-top: 0.75rem;
+}
+ul.offers strong,
+ul.offers .detail,
+ul.offers .proof {
+  display: block;
+}
+ul.offers strong {
+  font: 600 0.95rem var(--mono);
+}
+ul.offers .proof {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.card ul.offers .proof {
+  color: var(--ink-soft);
+}
 .card :focus-visible {
   outline-color: var(--ink-warm);
 }
@@ -1203,12 +1280,27 @@ dialog .card h2 {
 .ico {
   flex: none;
 }
-@media (max-width: 480px) {
-  /* the top bar is tight on a phone: icons only where a short label would not fit */
-  #about-open .lbl,
+/* the top bar is tight on a narrow screen: icons only where a short label would
+   not fit. The label stays for screen readers (it names the button), just unseen. */
+@media (max-width: 900px) {
   #sound-toggle .lbl,
   #pause-toggle .lbl {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 480px) {
+  #about-open .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

@@ -5,7 +5,7 @@
 
 const $ = (id) => document.getElementById(id);
 
-const LABELS = { results: "Key results", tools: "Tools used", links: "Links" };
+const LABELS = { offers: "Practical skills", results: "Key results", tools: "Tools used", links: "Links" };
 
 // The picture at the top of the window: a category tile for a project (by its
 // building), a piece of equipment for the other buildings, a hard hat for a
@@ -17,7 +17,7 @@ const ART = {
   pcm_lab: "tile_flask",
   hydrogen_plant: "tile_flame",
   cold_station: "tile_snow",
-  workshop: "tile_gear",
+  workshop: "toolbox", // what I can offer
   sim_centre: "tile_chip",
   library: "tile_star",
   home_base: "bulb",
@@ -39,6 +39,7 @@ const shown = (s) => Boolean(s) && (import.meta.env.DEV || !isTodo(s));
 const DRAFT = {
   title: "Coming soon",
   summary: "This building is waiting for its project. Check back later.",
+  offers: [],
   results: [],
   tools: [],
   links: [],
@@ -88,6 +89,7 @@ export function setupModal({ onOpen, onClose }) {
     // with every field still a TODO (left out of the built site), say so rather than show an empty window
     const empty =
       !shown(project.summary) &&
+      !(project.offers ?? []).some((o) => shown(o.title)) &&
       !(project.results ?? []).some(shown) &&
       !(project.tools ?? []).some(shown) &&
       !(project.links ?? []).some(isReal);
@@ -97,6 +99,26 @@ export function setupModal({ onOpen, onClose }) {
     $("pm-role").textContent = project.role ?? "";
     $("pm-role").hidden = !shown(project.role);
     for (const key of Object.keys(LABELS)) $(`pm-h-${key}`).textContent = project.labels?.[key] ?? LABELS[key];
+    // a practical skill: what it is, what it means for a team, and the work that shows it
+    fillList($("pm-offers"), (project.offers ?? []).filter((o) => shown(o.title)), (offer) => {
+      const box = document.createDocumentFragment();
+      const title = document.createElement("strong");
+      title.textContent = offer.title;
+      box.append(title);
+      if (shown(offer.detail)) {
+        const detail = document.createElement("span");
+        detail.className = "detail";
+        detail.textContent = offer.detail;
+        box.append(detail);
+      }
+      if (shown(offer.proof)) {
+        const proof = document.createElement("span");
+        proof.className = "proof";
+        proof.textContent = `Shown in: ${offer.proof}`;
+        box.append(proof);
+      }
+      return box;
+    });
     fillList($("pm-results"), (project.results ?? []).filter(shown), (text) => text);
     fillList($("pm-tools"), (project.tools ?? []).filter(shown), (text) => text);
     fillList($("pm-links"), (project.links ?? []).filter(isReal), (link) => {
@@ -112,6 +134,8 @@ export function setupModal({ onOpen, onClose }) {
       }
       return a;
     });
+    // a building still waiting for its project has no link worth sharing
+    $("pm-copy").parentElement.hidden = Boolean(entry.draft);
     dialog.showModal();
     dialog.querySelector(".card").scrollTop = 0;
     onOpen(entry);
