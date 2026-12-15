@@ -244,6 +244,15 @@
       </article>
     </dialog>
 
+    <dialog id="agile" class="game-dialog" aria-labelledby="ag-title">
+      <article class="card">
+        <button class="close" id="ag-close" type="button" aria-label="Close"><img src="/assets/ui/close.png" width="36" height="36" alt="" /></button>
+        <p class="ag-kicker" id="ag-kicker"></p>
+        <h2 id="ag-title">Beat the optimiser</h2>
+        <div id="ag-body"></div>
+      </article>
+    </dialog>
+
     <dialog id="project-modal" aria-labelledby="pm-title">
       <article class="card">
         <button class="close" id="pm-close" type="button" aria-label="Close"><img src="/assets/ui/close.png" width="36" height="36" alt="" /></button>
@@ -251,6 +260,7 @@
         <h2 id="pm-title"></h2>
         <p class="role" id="pm-role" hidden></p>
         <p class="lede" id="pm-summary"></p>
+        <p class="pm-play" id="pm-play-row" hidden><button class="btn primary" id="pm-play" type="button"></button></p>
         <h3 id="pm-h-offers">Practical skills</h3>
         <ul class="offers" id="pm-offers"></ul>
         <h3 id="pm-h-results">Key results</h3>

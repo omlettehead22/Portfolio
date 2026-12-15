@@ -1568,3 +1568,457 @@ ul.links a:hover {
   display: flex;
   gap: 4px;
 }
+
+/* --- Beat the optimiser (src/ui/agilegame.js) ------------------------------------ */
+#agile {
+  width: min(58rem, calc(100vw - 1.5rem));
+}
+.ag-kicker {
+  margin: 0 0 0.2rem;
+  font: 700 0.72rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-teal);
+}
+.ag-text {
+  margin: 0 0 0.6rem;
+  max-width: 46rem;
+}
+.ag-source,
+.ag-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.ag-actions,
+.ag-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.ag-grow {
+  flex: 1;
+}
+.ag-hint {
+  font: 700 0.8rem var(--mono);
+  color: var(--ink-soft);
+}
+.ag-bill {
+  font: 700 0.9rem var(--mono);
+  color: var(--ink-warm);
+}
+.ag-bill.big {
+  font-size: 1.6rem;
+}
+/* the price bars: a row of half-hours above and below a zero line; scrolls sideways on a phone */
+.ag-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+/* the bars share the window's width, down to a tappable minimum, then scroll */
+.ag-chart {
+  display: flex;
+  gap: 3px;
+}
+.ag-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 14px;
+  min-width: 14px;
+}
+.touch .ag-col {
+  flex-basis: 20px;
+  min-width: 20px;
+}
+.ag-bar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+button.ag-bar {
+  cursor: pointer;
+}
+/* each bar: the region above the zero line (bars grow up to it), the line, the region below */
+.ag-bar .top,
+.ag-bar .bot {
+  display: flex;
+  flex-direction: column;
+}
+.ag-bar .top {
+  height: var(--above);
+  justify-content: flex-end;
+}
+.ag-bar .bot {
+  height: var(--below);
+}
+.ag-bar .zero {
+  height: 2px;
+  background: var(--ink-soft);
+}
+.ag-bar .up,
+.ag-bar .down {
+  display: block;
+  flex: none;
+  background: #465466;
+}
+.ag-bar.neg .down {
+  background: #7fb3b8;
+}
+.ag-bar.on .up,
+.ag-bar.on .down {
+  background: #f6a94a;
+  outline: 2px solid var(--ink-warm);
+}
+.ag-bar.best:not(.on) .up,
+.ag-bar.best:not(.on) .down {
+  background: #2f8f9a;
+}
+.ag-bar.now .up,
+.ag-bar.now .down {
+  background: var(--ink);
+}
+button.ag-bar:focus-visible {
+  outline: 2px solid var(--ink-warm);
+  outline-offset: 2px;
+}
+.ag-tick {
+  display: flex;
+  height: 1rem;
+  font: 0.62rem var(--mono);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: visible;
+}
+/* the meter: kWh in the car */
+.ag-progress {
+  margin-top: 0.75rem;
+}
+.ag-meter-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font: 700 0.85rem var(--mono);
+}
+.ag-meter-bar {
+  height: 14px;
+  margin-top: 0.3rem;
+  border: 2px solid var(--ink);
+  background: #d9cdb0;
+}
+.ag-meter-bar span {
+  display: block;
+  height: 100%;
+  background: #f6a94a;
+}
+/* the tutorial */
+.ag-step {
+  min-height: 12rem;
+}
+.ag-visual {
+  margin-top: 0.75rem;
+  overflow-x: auto;
+}
+.ag-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0.75rem 0 0;
+}
+.ag-dots span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+}
+.ag-dots span.on {
+  background: var(--ink);
+}
+.ag-compare {
+  padding: 0;
+  list-style: none;
+  max-width: 30rem;
+}
+.ag-compare li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+.ag-compare b,
+.ag-bills b {
+  font-family: var(--mono);
+}
+.paid {
+  color: var(--ink-teal);
+}
+/* bills: paying extends right of the zero line, being paid extends left */
+.ag-bills {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1rem;
+}
+.ag-billrow {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) 1fr 5.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ag-billrow.you .ag-billname span {
+  font-weight: 700;
+}
+.ag-billname {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.ag-billname small {
+  color: var(--ink-soft);
+}
+.ag-billbar {
+  position: relative;
+  height: 20px;
+  border-left: 0;
+}
+.ag-billbar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  bottom: -6px;
+  border-left: 2px solid var(--ink);
+}
+.ag-billbar span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.ag-billbar .pay {
+  left: 50%;
+  background: #c96a2b;
+}
+.ag-billbar .paid {
+  right: 50%;
+  background: #2f8f9a;
+}
+.ag-billrow b {
+  text-align: right;
+  font-size: 1.05rem;
+}
+.ag-billaxis {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) 1fr 1fr 5.5rem;
+  gap: 0.75rem;
+  font: 0.65rem var(--mono);
+  color: var(--ink-soft);
+}
+.ag-billaxis span:first-child {
+  grid-column: 2;
+}
+.ag-billaxis span:last-child {
+  text-align: right;
+}
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  border: 1px solid var(--ink);
+}
+.key.on {
+  background: #f6a94a;
+}
+.key.best {
+  background: #2f8f9a;
+}
+.key.opt {
+  background: var(--ink-teal);
+}
+.key.you {
+  background: #c96a2b;
+}
+.ag-unlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--ink);
+  background: #efe0bd;
+}
+.ag-unlock img {
+  image-rendering: pixelated;
+}
+.ag-unlock div {
+  flex: 1 1 16rem;
+}
+.ag-unlock p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.ag-unlock .ag-unlock-title {
+  font: 700 0.95rem var(--mono);
+  color: var(--ink-warm);
+}
+/* level 2: a whole day of half-hours, with rows for the car and the battery */
+.ag-grid2 {
+  display: flex;
+  gap: 6px;
+  min-width: max-content;
+}
+.ag-rowlabels {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 5.5rem;
+  font: 700 0.7rem var(--mono);
+}
+.ag-rowlabels span {
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+.ag-rowlabels .price {
+  height: calc(var(--above) + var(--below) + 2px); /* as tall as the bars */
+}
+.ag-rowlabels .soc {
+  height: 36px;
+}
+.ag-cols2 {
+  display: flex;
+  gap: 2px;
+}
+.ag-col2 {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 16px;
+}
+.ag-cell {
+  height: 24px;
+  padding: 0;
+  border: 1px solid #c9b88f;
+  background: #e7dabb;
+  font: 700 0.7rem var(--mono);
+  color: #fff;
+  cursor: pointer;
+}
+.ag-cell.away {
+  border: 0;
+  background: repeating-linear-gradient(135deg, #d9cdb0 0 3px, #efe4c8 3px 6px);
+  cursor: default;
+}
+.ag-cell.car.on {
+  background: #f6a94a;
+  border-color: var(--ink-warm);
+}
+.ag-cell.bat.charge {
+  background: #2f8f9a;
+  border-color: var(--ink-teal);
+}
+.ag-cell.bat.power {
+  background: #c96a2b;
+  border-color: var(--ink-warm);
+}
+.ag-cell:focus-visible {
+  outline: 2px solid var(--ink-warm);
+  outline-offset: 1px;
+}
+.ag-soc {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 36px;
+  background: #efe4c8;
+}
+.ag-soc span {
+  display: block;
+  background: #2f8f9a;
+}
+.ag-status {
+  font: 700 0.85rem var(--mono);
+}
+.ag-status .good {
+  color: var(--ink-teal);
+}
+.ag-status .warn {
+  color: var(--ink-warm);
+}
+.ag-h3 {
+  margin: 0.5rem 0 0.3rem;
+}
+.ag-socchart svg rect {
+  fill: #efe4c8;
+}
+.ag-socchart polyline {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.ag-socchart .opt {
+  stroke: var(--ink-teal);
+}
+.ag-socchart .you {
+  stroke: #c96a2b;
+  stroke-dasharray: 6 4;
+}
+.ag-socchart text {
+  font: 9px var(--mono);
+  fill: var(--ink-soft);
+  text-anchor: middle;
+}
+.pm-play {
+  margin: 0.75rem 0 0;
+}
+
+/* a chart wider than the window says so: a shadow on the side with more, and a line under it */
+.ag-scroll.more {
+  box-shadow: inset -14px 0 10px -10px rgba(20, 24, 54, 0.45);
+}
+.ag-swipe {
+  display: none;
+  margin: 0.2rem 0 0;
+  font: 0.75rem var(--mono);
+  color: var(--ink-warm);
+}
+.ag-scroll.more + .ag-swipe {
+  display: block;
+}
+.ag-socchart svg {
+  display: block;
+  width: 100%;
+  max-width: 510px;
+  height: auto;
+}
+.ag-meter-row b:last-child,
+.ag-meter-row span:last-child {
+  white-space: nowrap;
+}
+/* on a narrow window each bill's name sits over its bar */
+@media (max-width: 560px) {
+  .ag-billrow {
+    grid-template-columns: 1fr 5rem;
+    row-gap: 0.2rem;
+  }
+  .ag-billname {
+    grid-column: 1 / -1;
+  }
+  .ag-billaxis {
+    grid-template-columns: 1fr 1fr 5rem;
+  }
+  .ag-billaxis span:first-child {
+    grid-column: 1;
+  }
+}
+/* the last label ends at the chart's edge instead of widening it */
+.ag-col:last-child .ag-tick {
+  justify-content: flex-end;
+}
+.list-page .play {
+  margin: 0.75rem 0 0.25rem;
+}

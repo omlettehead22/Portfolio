@@ -57,7 +57,7 @@ function fillList(ul, items, render) {
   );
 }
 
-export function setupModal({ onOpen, onClose }) {
+export function setupModal({ onOpen, onClose, onGame }) {
   const dialog = $("project-modal");
 
   $("pm-close").addEventListener("click", () => dialog.close());
@@ -134,6 +134,13 @@ export function setupModal({ onOpen, onClose }) {
       }
       return a;
     });
+    // a project with a minigame: a button to play it (src/ui/agilegame.js)
+    const game = !entry.draft && entry.game;
+    $("pm-play-row").hidden = !game;
+    if (game) {
+      $("pm-play").textContent = game.label;
+      $("pm-play").onclick = () => onGame?.(game.id);
+    }
     // a building still waiting for its project has no link worth sharing
     $("pm-copy").parentElement.hidden = Boolean(entry.draft);
     dialog.showModal();

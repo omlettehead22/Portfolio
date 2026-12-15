@@ -9,6 +9,8 @@
 // Nothing is made up: if a source can't be reached, its value is null and the
 // board says so. Refreshed every half-hour while the page is open.
 
+import { londonTime } from "./games/agile.js";
+
 const CI = "https://api.carbonintensity.org.uk";
 const OCTOPUS = "https://api.octopus.energy/v1";
 export const AGILE_REGION = { code: "C", name: "London" };
@@ -79,6 +81,38 @@ async function agile() {
     region: AGILE_REGION.name,
     product: code,
   };
+}
+
+// The night for "Beat the optimiser" (src/ui/agilegame.js): the Agile prices from
+// 18:00 to 07:30 London time. Tonight's once Octopus has published them (around
+// 16:00, for the next day), otherwise last night's. Throws if they can't be had;
+// the game then uses the real night bundled with it, and says so.
+export async function agileNight(now = new Date()) {
+  const code = await agileProduct();
+  const tariff = `E-1R-${code}-${AGILE_REGION.code}`;
+  const from = new Date(now.getTime() - 40 * 3600e3);
+  const to = new Date(now.getTime() + 40 * 3600e3);
+  const rates = (
+    await json(
+      `${OCTOPUS}/products/${code}/electricity-tariffs/${tariff}/standard-unit-rates/?period_from=${from.toISOString()}&period_to=${to.toISOString()}&page_size=250`
+    )
+  ).results;
+  if (!rates?.length) throw new Error("no Agile prices");
+  const at = new Map(rates.map((r) => [new Date(r.valid_from).getTime(), r.value_inc_vat]));
+  const hhmm = (ms) => londonTime(new Date(ms).toISOString());
+  // nights that start at 18:00 London time, latest first, no later than today's
+  const starts = [...at.keys()].filter((ms) => hhmm(ms) === "18:00" && ms <= now.getTime() + 12 * 3600e3).sort((a, b) => b - a);
+  for (const start of starts) {
+    const slots = [];
+    let ms = start;
+    while (slots.length < 30 && at.has(ms) && !(slots.length && hhmm(ms) === "07:30")) {
+      slots.push({ from: new Date(ms).toISOString(), price: at.get(ms) });
+      ms += 30 * 60e3;
+    }
+    // complete: it reached 07:30 without a gap
+    if (hhmm(ms) === "07:30" && slots.length >= 25) return { slots, product: code, region: AGILE_REGION.name };
+  }
+  throw new Error("no complete night of Agile prices yet");
 }
 
 const settle = (p) => p.then((v) => v, () => null);

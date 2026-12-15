@@ -7,6 +7,7 @@ import { setupBook } from "./ui/book.js";
 import { setupTouch } from "./ui/touch.js";
 import { fitGame } from "./scale.js";
 import { setupHud } from "./ui/hud.js";
+import { setupAgileGame } from "./ui/agilegame.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -189,7 +190,34 @@ const modalCallbacks = {
     focusGame();
   },
 };
-const openModal = setupModal(modalCallbacks);
+const openModal = setupModal({ ...modalCallbacks, onGame: (id) => playGame(id) });
+
+// --- minigames -------------------------------------------------------------------
+// Beat the optimiser (src/ui/agilegame.js), from the Agile Flex window or a link to #beat-the-optimiser.
+const GAMES = ["beat-the-optimiser"];
+const openAgileGame = setupAgileGame({
+  onOpen() {
+    ui.modal = true;
+    touch.release();
+    setAddress("#beat-the-optimiser");
+    play("open");
+  },
+  onClose() {
+    ui.modal = false;
+    setAddress("");
+    play("close");
+    focusGame();
+  },
+});
+// From the project window: once it has closed, so its close doesn't count as the game's.
+function playGame(id) {
+  if (!GAMES.includes(id)) return;
+  const pm = $("project-modal");
+  if (pm.open) {
+    pm.addEventListener("close", () => openAgileGame(), { once: true });
+    pm.close();
+  } else openAgileGame();
+}
 
 // Copy a link straight to this building's window (the address bar is hidden on most phones).
 const copyBtn = $("pm-copy");
@@ -303,7 +331,10 @@ function linkedPlace() {
 const setAddress = (hash) => history.replaceState(history.state, "", location.pathname + location.search + hash);
 addEventListener("hashchange", () => {
   const id = linkedPlace();
-  if (id && game && !ui.intro && !ui.modal) game.events.emit("go-to", id);
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  if (!game || ui.intro || ui.modal) return;
+  if (id) game.events.emit("go-to", id);
+  else if (GAMES.includes(wanted)) playGame(wanted);
 });
 
 function showLoadError(message) {
@@ -366,11 +397,16 @@ async function boot() {
     startBtn.disabled = false;
     startBtn.textContent = store.get(STORAGE.position, null) === null ? "Start" : "Continue";
     startBtn.focus({ preventScroll: true });
-    // arrived by a link to one building: straight there
+    // arrived by a link to one building: straight there; to a minigame: by its building, playing
     const linked = linkedPlace();
+    const wanted = decodeURIComponent(location.hash.slice(1));
     if (linked) {
       startGame({ fresh: false });
       game.events.emit("go-to", linked);
+    } else if (GAMES.includes(wanted)) {
+      startGame({ fresh: false });
+      game.events.emit("go-to", "agile-flex", { open: false });
+      playGame(wanted);
     }
   });
 

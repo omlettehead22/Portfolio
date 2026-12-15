@@ -55,6 +55,7 @@ function section(p, frames, base, labels = {}) {
           <h2>${esc(p.title)}</h2>
           ${isTodo(p.role) ? "" : `<p class="role">${esc(p.role)}</p>`}
           ${shown(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
+          ${p.game ? `<p class="play"><a class="btn primary" href="${base}#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
           ${offers(p.offers, labels.offers)}
           ${(p.results ?? []).some(shown) ? `<h3>${esc(labels.results ?? "Key results")}</h3>` : ""}
           ${listed(p.results, esc)}
