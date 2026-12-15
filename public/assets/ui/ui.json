@@ -258,5 +258,9 @@
  "bubble_tail": [
   8,
   8
+ ],
+ "eq_ev_charger": [
+  42,
+  76
  ]
 }

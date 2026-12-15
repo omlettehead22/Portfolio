@@ -1580,7 +1580,26 @@ def ui():
         Image.fromarray(arr).save(folder / f"{name}.png", optimize=True)
         sizes[name] = [int(arr.shape[1]), int(arr.shape[0])]
         print(f"ui {name:16s} {arr.shape[1]}x{arr.shape[0]}")
+    window_equipment(folder, sizes)
     (folder / "ui.json").write_text(json.dumps(sizes, indent=1) + "\n")
+
+
+# Pieces of street equipment the project window shows (ART in src/ui/modal.js),
+# copied pixel for pixel out of the equipment atlas as eq_<name>.png. Runs
+# after the equipment step, which writes that atlas.
+WINDOW_EQUIPMENT = ["ev_charger"]
+
+
+def window_equipment(folder=OUT / "ui", sizes=None):
+    frames = json.loads((OUT / "equipment.json").read_text())["frames"]
+    atlas = Image.open(OUT / "equipment.png").convert("RGBA")
+    for name in WINDOW_EQUIPMENT:
+        f = frames[name]["frame"]
+        piece = atlas.crop((f["x"], f["y"], f["x"] + f["w"], f["y"] + f["h"]))
+        piece.save(folder / f"eq_{name}.png", optimize=True)
+        if sizes is not None:
+            sizes[f"eq_{name}"] = [f["w"], f["h"]]
+        print(f"ui eq_{name:13s} {f['w']}x{f['h']}")
 
 
 # --- street equipment ------------------------------------------------------------
@@ -1631,7 +1650,7 @@ if __name__ == "__main__":
     import sys
 
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters, ui, equipment)}
+    steps = {f.__name__: f for f in (buildings, props, turbines, character, background, books, npcs, hoardings, critters, equipment, ui)}  # equipment before ui: ui copies pieces out of its atlas
     # a step's name runs just that step: python3 tools/process_assets.py books
     for step in sys.argv[1:] or steps:
         steps[step]()

@@ -8,11 +8,12 @@ const $ = (id) => document.getElementById(id);
 const LABELS = { offers: "Practical skills", results: "Key results", tools: "Tools used", links: "Links" };
 
 // The picture at the top of the window: a category tile for a project (by its
-// building), a piece of equipment for the other buildings, a hard hat for a
-// building still waiting for its project. From public/assets/ui.
+// building, or a piece of street equipment at 1x, eq_*), a piece of equipment
+// for the other buildings, a hard hat for a building still waiting for its
+// project. From public/assets/ui.
 const ART = {
   battery_lab: "tile_battery",
-  wind_solar_hub: "tile_wind",
+  wind_solar_hub: "eq_ev_charger", // Agile Flex: when to charge the car
   data_centre: "tile_chip",
   pcm_lab: "tile_flask",
   hydrogen_plant: "tile_flame",
@@ -84,7 +85,7 @@ export function setupModal({ onOpen, onClose, onGame }) {
     art.hidden = !name;
     if (name) {
       art.src = `${import.meta.env.BASE_URL}assets/ui/${name}.png`;
-      art.className = `pm-art ${name.startsWith("tile_") ? "tile" : "item"}`;
+      art.className = `pm-art ${/^(tile|eq)_/.test(name) ? "tile" : "item"}`;
     }
     // with every field still a TODO (left out of the built site), say so rather than show an empty window
     const empty =
