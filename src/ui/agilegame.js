@@ -17,25 +17,10 @@ import {
 import { store } from "../state.js";
 import { STORAGE } from "../config.js";
 import { play } from "../audio.js";
+import { h, calm } from "./gamekit.js";
 
 const BASE = import.meta.env.BASE_URL;
 const $ = (id) => document.getElementById(id);
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// h("p", { class: "x", onclick }, "text", child…): a small element builder
-function h(tag, attrs = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === false || v == null) continue;
-    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-    else if (k === "style") el.style.cssText = v;
-    else if (k === "html") el.innerHTML = v; // only ever our own fixed strings
-    else el.setAttribute(k, v === true ? "" : v);
-  }
-  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
-  return el;
-}
-
 const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "long" });
 const nightName = (slots) => {
   const a = new Date(slots[0].from);

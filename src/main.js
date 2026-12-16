@@ -8,6 +8,7 @@ import { setupTouch } from "./ui/touch.js";
 import { fitGame } from "./scale.js";
 import { setupHud } from "./ui/hud.js";
 import { setupAgileGame } from "./ui/agilegame.js";
+import { setupPackGame } from "./ui/packgame.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -193,13 +194,13 @@ const modalCallbacks = {
 const openModal = setupModal({ ...modalCallbacks, onGame: (id) => playGame(id) });
 
 // --- minigames -------------------------------------------------------------------
-// Beat the optimiser (src/ui/agilegame.js), from the Agile Flex window or a link to #beat-the-optimiser.
-const GAMES = ["beat-the-optimiser"];
-const openAgileGame = setupAgileGame({
+// Each from its building's window or a link to its own #id: Beat the optimiser
+// (src/ui/agilegame.js) at Agile Flex, Keep the pack cool (src/ui/packgame.js) at PackTherm.
+const gameCallbacks = (id) => ({
   onOpen() {
     ui.modal = true;
     touch.release();
-    setAddress("#beat-the-optimiser");
+    setAddress(`#${id}`);
     play("open");
   },
   onClose() {
@@ -209,14 +210,19 @@ const openAgileGame = setupAgileGame({
     focusGame();
   },
 });
+const GAME_INFO = {
+  "beat-the-optimiser": { building: "agile-flex", open: setupAgileGame(gameCallbacks("beat-the-optimiser")) },
+  "keep-the-pack-cool": { building: "packtherm", open: setupPackGame(gameCallbacks("keep-the-pack-cool")) },
+};
+const GAMES = Object.keys(GAME_INFO);
 // From the project window: once it has closed, so its close doesn't count as the game's.
 function playGame(id) {
   if (!GAMES.includes(id)) return;
   const pm = $("project-modal");
   if (pm.open) {
-    pm.addEventListener("close", () => openAgileGame(), { once: true });
+    pm.addEventListener("close", () => GAME_INFO[id].open(), { once: true });
     pm.close();
-  } else openAgileGame();
+  } else GAME_INFO[id].open();
 }
 
 // Copy a link straight to this building's window (the address bar is hidden on most phones).
@@ -405,7 +411,7 @@ async function boot() {
       game.events.emit("go-to", linked);
     } else if (GAMES.includes(wanted)) {
       startGame({ fresh: false });
-      game.events.emit("go-to", "agile-flex", { open: false });
+      game.events.emit("go-to", GAME_INFO[wanted].building, { open: false });
       playGame(wanted);
     }
   });

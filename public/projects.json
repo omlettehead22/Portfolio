@@ -62,6 +62,7 @@
       "x": 480,
       "sprite": "battery_lab",
       "title": "PackTherm",
+      "game": { "id": "keep-the-pack-cool", "label": "Play: Keep the pack cool" },
       "role": "Grown from my MSc thesis model (MATLAB) into a Python tool and a web app that runs in the browser",
       "summary": "PackTherm helps a battery engineer choose how to cool a battery pack, of cylindrical, pouch or prismatic cells: air, a cold plate, a side ribbon or fin plates, with or without phase-change material or a chiller. Give it a cell, a duty and your limits; it simulates every combination in a packed module and shows which designs pass, what they add in mass and what they cost to run, in under a minute in fast mode.",
       "results": [
