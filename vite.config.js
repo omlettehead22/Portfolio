@@ -89,6 +89,7 @@ function publications(entry, frames, base, owner) {
               ${isTodo(p.summary) ? "" : `<p>${esc(p.summary)}</p>`}
               ${findings.length ? `<ul>${list(findings, esc)}</ul>` : ""}
               ${isTodo(p.doi) ? "" : `<p class="pub-doi">DOI <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a></p>`}
+              ${p.game ? `<p class="play"><a class="btn primary" href="${base}#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
             </li>`;
   };
   return `

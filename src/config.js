@@ -524,6 +524,7 @@ export const STORAGE = {
   kit: "portfolio.kit", // pieces of the lab kit found
   agile: "portfolio.agile", // Beat the optimiser: tutorials seen, level 2 unlocked, best level 2 score
   pack: "portfolio.pack", // Keep the pack cool: tutorial seen, prizes won
+  melt: "portfolio.melt", // Melt timing: tutorial seen, best stars per gadget
   save: "portfolio.save", // which SAVE_VERSION the saved progress belongs to
 };
 

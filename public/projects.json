@@ -245,6 +245,7 @@
           "publisher": "Springer, Singapore",
           "year": "2026",
           "doi": "10.1007/978-981-95-8868-8_9",
+      "game": { "id": "melt-timing", "label": "Play: Melt timing" },
           "url": "https://link.springer.com/chapter/10.1007/978-981-95-8868-8_9",
           "summary": "Palmitic acid, a phase change material, sealed inside calcium alginate shells by in-situ gelation of sodium alginate with calcium chloride, then characterised with FESEM, EDX, FTIR, XRD, DSC and TGA.",
           "findings": [

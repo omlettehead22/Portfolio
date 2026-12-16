@@ -9,6 +9,7 @@ import { fitGame } from "./scale.js";
 import { setupHud } from "./ui/hud.js";
 import { setupAgileGame } from "./ui/agilegame.js";
 import { setupPackGame } from "./ui/packgame.js";
+import { setupMeltGame } from "./ui/meltgame.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -195,7 +196,8 @@ const openModal = setupModal({ ...modalCallbacks, onGame: (id) => playGame(id) }
 
 // --- minigames -------------------------------------------------------------------
 // Each from its building's window or a link to its own #id: Beat the optimiser
-// (src/ui/agilegame.js) at Agile Flex, Keep the pack cool (src/ui/packgame.js) at PackTherm.
+// (src/ui/agilegame.js) at Agile Flex, Keep the pack cool (src/ui/packgame.js) at PackTherm,
+// Melt timing (src/ui/meltgame.js) from the microbeads paper in the library.
 const gameCallbacks = (id) => ({
   onOpen() {
     ui.modal = true;
@@ -213,13 +215,14 @@ const gameCallbacks = (id) => ({
 const GAME_INFO = {
   "beat-the-optimiser": { building: "agile-flex", open: setupAgileGame(gameCallbacks("beat-the-optimiser")) },
   "keep-the-pack-cool": { building: "packtherm", open: setupPackGame(gameCallbacks("keep-the-pack-cool")) },
+  "melt-timing": { building: "publications", open: setupMeltGame(gameCallbacks("melt-timing")) },
 };
 const GAMES = Object.keys(GAME_INFO);
-// From the project window: once it has closed, so its close doesn't count as the game's.
+// From the project window or the library book: once it has closed, so its close doesn't count as the game's.
 function playGame(id) {
   if (!GAMES.includes(id)) return;
-  const pm = $("project-modal");
-  if (pm.open) {
+  const pm = [$("project-modal"), $("book")].find((d) => d.open);
+  if (pm) {
     pm.addEventListener("close", () => GAME_INFO[id].open(), { once: true });
     pm.close();
   } else GAME_INFO[id].open();
@@ -243,6 +246,7 @@ copyBtn.addEventListener("click", async () => {
 // The owner's name is filled in once projects.json has loaded.
 const site = { owner: "" };
 const openBook = setupBook({
+  onGame: (id) => playGame(id),
   onOpen: (entry) => modalCallbacks.onOpen(entry),
   onClose: () => modalCallbacks.onClose(),
   get owner() {

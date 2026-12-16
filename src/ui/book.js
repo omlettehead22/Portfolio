@@ -89,6 +89,7 @@ export function setupBook(opts) {
   const prev = $("bk-prev");
   const next = $("bk-next");
   const count = $("bk-count");
+  const playBtn = $("bk-play");
   let papers = [];
   let at = 0;
   let turning = null; // the page turn in progress: { finish() }
@@ -138,6 +139,13 @@ export function setupBook(opts) {
   function fill(i) {
     at = i;
     page.replaceChildren(...renderPaper(papers[i], opts.owner ?? ""));
+    // a paper with a minigame offers it under the page, where it can't scroll out of sight
+    const game = papers[i].game;
+    playBtn.parentElement.hidden = !game;
+    if (game) {
+      playBtn.textContent = game.label;
+      playBtn.onclick = () => opts.onGame?.(game.id);
+    }
     count.textContent = `Page ${i + 1} of ${papers.length}`;
     prev.disabled = i === 0;
     next.disabled = i === papers.length - 1;
