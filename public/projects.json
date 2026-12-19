@@ -175,7 +175,7 @@
         {
           "title": "Battery thermal modelling",
           "detail": "Build and validate thermal models of cells and packs, and compare cooling designs: air, cold plate, PCM and liquid.",
-          "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on commercial cells."
+          "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on a commercial cell."
         },
         {
           "title": "Energy-system and storage optimisation",
