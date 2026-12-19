@@ -10,6 +10,7 @@ import { setupHud } from "./ui/hud.js";
 import { setupAgileGame } from "./ui/agilegame.js";
 import { setupPackGame } from "./ui/packgame.js";
 import { setupMeltGame } from "./ui/meltgame.js";
+import { BASE } from "./base.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -37,7 +38,7 @@ const visited = new Set(store.get(STORAGE.visited, []));
 const focusGame = () => game?.canvas?.focus({ preventScroll: true });
 
 // the interface art (public/assets/ui, cut by tools/process_assets.py "ui")
-const UI_ART = `${import.meta.env.BASE_URL}assets/ui/`;
+const UI_ART = `${BASE}assets/ui/`;
 // set a button's label and swap its icon, keeping both
 function label(id, text, icon) {
   $(`${id}-lbl`).textContent = text;

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { BASE } from "../base.js";
 import { ASSETS, CHARACTER_FRAMES as F, TUNING as T } from "../config.js";
 
 // Loads every asset and projects.json, reporting progress to the loading bar.
@@ -8,7 +9,7 @@ export default class Preload extends Phaser.Scene {
   }
 
   preload() {
-    const base = import.meta.env.BASE_URL;
+    const base = BASE;
     const failed = [];
 
     this.load.on("progress", (p) => this.game.events.emit("load-progress", p));

@@ -20,7 +20,7 @@ import { STORAGE } from "../config.js";
 import { play } from "../audio.js";
 import { h, calm } from "./gamekit.js";
 
-const BASE = import.meta.env.BASE_URL;
+import { BASE } from "../base.js";
 const $ = (id) => document.getElementById(id);
 const PACKTHERM = "https://omlettehead22.github.io/PackTherm/";
 

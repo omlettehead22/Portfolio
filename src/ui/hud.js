@@ -1,5 +1,6 @@
 import { isFrozen } from "../state.js";
 import { START_HINT } from "../config.js";
+import { BASE } from "../base.js";
 
 // Everything drawn over or under the game that follows it frame by frame: the
 // "Press E" prompt, an NPC's speech bubble, the how-to-walk hint, the minimap
@@ -123,7 +124,7 @@ export function setupHud(game, { onOpen }) {
     if (call) {
       const art = call.alert ? "bubble_alert.png" : "bubble_dots.png";
       if (art !== beckonArt) {
-        beckonEl.src = `${import.meta.env.BASE_URL}assets/ui/${art}`;
+        beckonEl.src = `${BASE}assets/ui/${art}`;
         beckonArt = art;
         beckon.measure();
       }
