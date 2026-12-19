@@ -55,7 +55,7 @@ function section(p, frames, base, labels = {}) {
           <h2>${esc(p.title)}</h2>
           ${isTodo(p.role) ? "" : `<p class="role">${esc(p.role)}</p>`}
           ${shown(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
-          ${p.game ? `<p class="play"><a class="btn primary" href="${base}#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
+          ${p.game ? `<p class="play"><a class="btn primary" href="${base}play/#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
           ${offers(p.offers, labels.offers)}
           ${(p.results ?? []).some(shown) ? `<h3>${esc(labels.results ?? "Key results")}</h3>` : ""}
           ${listed(p.results, esc)}
@@ -89,7 +89,7 @@ function publications(entry, frames, base, owner) {
               ${isTodo(p.summary) ? "" : `<p>${esc(p.summary)}</p>`}
               ${findings.length ? `<ul>${list(findings, esc)}</ul>` : ""}
               ${isTodo(p.doi) ? "" : `<p class="pub-doi">DOI <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a></p>`}
-              ${p.game ? `<p class="play"><a class="btn primary" href="${base}#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
+              ${p.game ? `<p class="play"><a class="btn primary" href="${base}play/#${esc(p.game.id)}">${esc(p.game.label)}</a></p>` : ""}
             </li>`;
   };
   return `
@@ -102,6 +102,114 @@ function publications(entry, frames, base, owner) {
           </ol>
         </div>
       </article>`;
+}
+
+// --- the landing page (index.html) --------------------------------------------------
+// The plain, quick overview a recruiter sees first; the game is at play/.
+const href = (u, base) => (/^(https?:|mailto:)/.test(u) ? u : base + u);
+const real = (items) => (items ?? []).filter((x) => !isTodo(x));
+const gameLabel = (g) => g.label.replace(/^Play:\s*/, "");
+
+// Each project's headline number, and the paper's award, as a datasheet table.
+function landingFigures(projects) {
+  const rows = [];
+  for (const p of projects) {
+    if (p.draft) continue;
+    if (p.figure && !p.kind) rows.push({ ...p.figure, from: p.title, to: `#work-${p.id}` });
+    for (const paper of p.papers ?? []) if (paper.figure) rows.push({ ...paper.figure, from: "Microbeads chapter", to: "#papers" });
+  }
+  if (!rows.length) return "";
+  return `<table class="figures">
+          <caption>Key figures from the work below</caption>
+          <thead><tr><th scope="col">Figure</th><th scope="col">What it is</th><th scope="col">From</th></tr></thead>
+          <tbody>${rows
+            .map((r) => `
+            <tr><th scope="row">${esc(r.value)}</th><td>${esc(r.label)}</td><td><a href="${r.to}">${esc(r.from)}</a></td></tr>`)
+            .join("")}
+          </tbody>
+        </table>`;
+}
+
+function landingWork(projects, base) {
+  return projects
+    .filter((p) => !p.draft && !p.kind)
+    .map((p) => {
+      const links = (p.links ?? []).filter((l) => !isTodo(l.url));
+      return `
+        <article class="work" id="work-${esc(p.id)}">
+          <div class="work-head">
+            <h3>${esc(p.title)}</h3>
+            ${p.figure ? `<p class="work-figure"><b>${esc(p.figure.value)}</b> ${esc(p.figure.label)}</p>` : ""}
+            ${links.length ? `<ul class="work-links">${list(links, (l) => `<a href="${esc(href(l.url, base))}">${esc(l.label)}</a>`)}</ul>` : ""}
+          </div>
+          <div class="work-body">
+            ${shown(p.summary) ? `<p>${esc(p.summary)}</p>` : ""}
+            ${real(p.results).length ? `<ul class="results">${list(real(p.results), esc)}</ul>` : ""}
+            ${real(p.tools).length ? `<p class="built">Built with ${real(p.tools).map(esc).join(", ")}.</p>` : ""}
+            ${p.game ? `<p class="work-game"><a href="${base}play/#${esc(p.game.id)}">Try it as a minigame: ${esc(gameLabel(p.game))}</a></p>` : ""}
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+function landingOffers(skills) {
+  const items = (skills?.offers ?? []).filter((o) => shown(o.title));
+  if (!items.length) return "";
+  return `${shown(skills.summary) ? `<p class="section-lede">${esc(skills.summary)}</p>` : ""}
+        <dl class="offers">${items
+          .map((o) => `
+          <div><dt>${esc(o.title)}</dt>${shown(o.detail) ? `<dd>${esc(o.detail)}</dd>` : ""}${shown(o.proof) ? `<dd class="proof">Shown in: ${esc(o.proof)}</dd>` : ""}</div>`)
+          .join("")}
+        </dl>`;
+}
+
+function landingTools(...entries) {
+  const seen = new Set();
+  const tools = entries.flatMap((e) => real(e?.tools)).filter((t) => !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
+  return `<ul class="tools">${list(tools, esc)}</ul>`;
+}
+
+function landingPubs(entry, base, owner) {
+  if (!entry) return "";
+  const paper = (p) => {
+    const authors = real(p.authors).map((a) => (a === owner ? `<strong>${esc(a)}</strong>` : esc(a))).join(", ");
+    const venue = [p.venue, p.publisher].filter((v) => !isTodo(v)).map(esc).join(". ");
+    return `
+          <li>
+            <h3>${isTodo(p.url) ? esc(p.title) : `<a href="${esc(p.url)}">${esc(p.title)}</a>`}</h3>
+            ${authors ? `<p class="authors">${authors}</p>` : ""}
+            <p class="venue">${[p.type, venue, isTodo(p.year) ? "" : esc(p.year)].filter(Boolean).join(". ")}.</p>
+            ${isTodo(p.doi) ? "" : `<p class="doi">DOI <a href="https://doi.org/${esc(p.doi)}">${esc(p.doi)}</a></p>`}
+            ${p.game ? `<p class="work-game"><a href="${base}play/#${esc(p.game.id)}">Try it as a minigame: ${esc(gameLabel(p.game))}</a></p>` : ""}
+          </li>`;
+  };
+  return `<ol class="pubs">${entry.papers.map(paper).join("")}
+        </ol>`;
+}
+
+function landingBackground(story, about) {
+  return `${shown(story?.summary) ? `<p class="section-lede">${esc(story.summary)}</p>` : ""}
+        <div class="bg-cols">
+          ${real(story?.results).length ? `<div><h3 class="minor">Milestones</h3><ol class="milestones">${list(real(story.results), esc)}</ol></div>` : ""}
+          ${real(about?.results).length ? `<div><h3 class="minor">Highlights</h3><ul class="highlights">${list(real(about.results), esc)}</ul></div>` : ""}
+        </div>`;
+}
+
+const contactLabel = (l) => (/^CV\b/.test(l.label) ? "Download CV" : /^Email/.test(l.label) ? "Email me" : l.label);
+function contactButtons(links, base) {
+  return (links ?? [])
+    .filter((l) => !isTodo(l.url))
+    .map((l, i) => `<a class="button${i === 0 ? " primary" : ""}" href="${esc(href(l.url, base))}"${/^CV\b/.test(l.label) ? ' target="_blank" rel="noopener"' : ""}>${esc(contactLabel(l))}</a>`)
+    .join("\n          ");
+}
+
+function landingContact(contact, base) {
+  if (!contact) return "";
+  const email = (contact.links ?? []).find((l) => l.url.startsWith("mailto:"));
+  return `${shown(contact.summary) ? `<p class="section-lede">${esc(contact.summary)}</p>` : ""}
+        ${email ? `<p class="email"><a href="${esc(email.url)}">${esc(email.url.replace(/^mailto:/, ""))}</a></p>` : ""}
+        <p class="actions">${contactButtons(contact.links, base)}</p>`;
 }
 
 // Link-preview tags, so a link pasted into LinkedIn, Slack or a message shows
@@ -125,7 +233,7 @@ function previewTags(site, title, path) {
 }
 
 // Fills the {{…}} placeholders in the HTML pages from public/projects.json, so
-// the list page is plain HTML and the game and the list always show the same
+// the landing page is plain HTML and it and the game always show the same
 // content. Also adds the link-preview tags to every page.
 function projectsHtml() {
   let base = "/";
@@ -140,12 +248,13 @@ function projectsHtml() {
       handler(html, ctx) {
         const { site, about, projects } = JSON.parse(readFileSync(dataFile, "utf8"));
         const { frames } = JSON.parse(readFileSync(atlasFile, "utf8"));
-        const page = ctx.path.split("/").pop() || "index.html";
+        const path = ctx.path.replace(/^\//, "").replace(/index\.html$/, ""); // "", "play/", "projects.html"…
         const articles = projects
           .filter((p) => !p.draft && !p.kind) // buildings still waiting for a project are left off the list
           .map((p) => section(p, frames, base))
           .join("\n");
         const skills = projects.find((p) => p.kind === "skills");
+        const story = projects.find((p) => p.kind === "story");
         const title = html.match(/<title>(.*?)<\/title>/)?.[1] ?? site.owner;
         // the CV link from About; with none filled in yet, the top bar's CV button is left out
         const cv = about?.links?.find((l) => /^CV\b/.test(l.label) && !isTodo(l.url))?.url;
@@ -160,13 +269,31 @@ function projectsHtml() {
             .replaceAll("{{github}}", esc(site.github))
             .replaceAll("{{base}}", base)
             .replaceAll("{{role}}", isTodo(about?.role) ? "" : esc(about.role));
-        return filled(html)
+        const gameIds = ["about", ...projects.map((p) => p.id), ...projects.flatMap((p) => [p.game?.id, ...(p.papers ?? []).map((x) => x.game?.id)]).filter(Boolean)];
+        const out = filled(html)
           .replace("{{about}}", about ? section(about, frames, base, about.labels) : "")
           .replace("{{skills}}", skills ? section(skills, frames, base, skills.labels) : "")
           .replace("{{projects}}", articles)
           .replace("{{publications}}", publications(projects.find((p) => p.kind === "publications"), frames, base, site.owner))
           .replace("{{thumb}}", thumbnail("library", frames, base))
-          .replace("</head>", `${previewTags(site, filled(title), page === "index.html" ? "" : page)}</head>`);
+          .replace("{{figures}}", landingFigures(projects))
+          .replace("{{work}}", landingWork(projects, base))
+          .replace("{{offers}}", landingOffers(skills))
+          .replace("{{tools}}", landingTools(about, story))
+          .replace("{{pubs}}", landingPubs(projects.find((p) => p.kind === "publications"), base, site.owner))
+          .replace("{{background}}", landingBackground(story, about))
+          .replace("{{contact}}", landingContact(projects.find((p) => p.kind === "contact"), base))
+          .replace("{{contact_buttons}}", contactButtons(about?.links, base))
+          .replaceAll("{{about_summary}}", esc(about?.summary ?? site.tagline))
+          .replace("{{game_ids}}", JSON.stringify(gameIds))
+          .replace("{{year}}", String(new Date().getFullYear()))
+          .replace("</head>", `${previewTags(site, filled(title), path)}</head>`);
+        // the landing page sends any address naming a building or game to play/, so its own anchors mustn't
+        if (path === "") {
+          const clash = [...out.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => gameIds.includes(id));
+          if (clash.length) throw new Error(`index.html: ids ${clash.join(", ")} are also building or game ids, which open the game`);
+        }
+        return out;
       },
     },
     configureServer(server) {
@@ -212,7 +339,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: resolve(root, "index.html"),
+        landing: resolve(root, "index.html"), // the landing page
+        main: resolve(root, "play/index.html"), // the game: its code stays main-*.js, which play/index.html's retry and check.html look for
         projects: resolve(root, "projects.html"),
         notFound: resolve(root, "404.html"), // GitHub Pages shows this for any missing page
       },

@@ -1,0 +1,539 @@
+/* The landing page (index.html): the quick, plain overview, styled like an
+   engineering datasheet. One family, Archivo (SIL Open Font License, bundled from
+   @fontsource-variable/archivo): narrow and heavy for headings, normal for text. */
+@import "@fontsource-variable/archivo/standard.css";
+
+:root {
+  --paper: #ffffff;
+  --ink: #0b1633;
+  --graphite: #4a5466;
+  --rule: #d7dce4;
+  --band: #f2f5f8;
+  --teal: #1d6978;
+  --amber: #f6a94a;
+  --measure: 40rem;
+  --page: 70rem;
+  --gap: clamp(1.25rem, 3vw, 2.5rem);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* written out, not as the font shorthand: the minifier folds a percentage
+     font-stretch into the shorthand, where it isn't allowed, and drops the rule */
+  font-family: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-stretch: 72%;
+  font-weight: 760;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--ink);
+  color: #fff;
+  z-index: 10;
+}
+.skip:focus {
+  left: 0.5rem;
+}
+
+/* --- the bar ------------------------------------------------------------------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem var(--gap);
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--rule);
+  backdrop-filter: blur(6px);
+}
+.bar-name {
+  color: var(--ink);
+  text-decoration: none;
+  font-stretch: 72%;
+  font-weight: 760;
+  font-size: 1.15rem;
+}
+.bar nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.bar nav a:not(.button) {
+  color: var(--graphite);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.bar nav a:not(.button):hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.bar nav .bar-game {
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--amber);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--band);
+}
+.button.primary {
+  background: var(--ink);
+  color: #fff;
+}
+.button.primary:hover {
+  background: #1c2b55;
+}
+
+main {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--gap);
+}
+
+/* --- the hero: who, and the figures ---------------------------------------------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  gap: var(--gap) calc(var(--gap) * 1.5);
+  align-items: start;
+  padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem);
+}
+.hero h1 {
+  font-size: clamp(2.9rem, 7.5vw, 5.4rem);
+  font-stretch: 64%;
+  font-weight: 800;
+  line-height: 0.92;
+  max-width: 9ch;
+}
+.summary {
+  max-width: var(--measure);
+  margin: 1.4rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.seeking {
+  max-width: var(--measure);
+  margin: 0.9rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--teal);
+  color: var(--graphite);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+}
+
+/* the datasheet: framed, ruled, numbers in the narrow heavy cut */
+.figures {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.figures caption {
+  caption-side: top;
+  padding: 0 0 0.5rem;
+  text-align: left;
+  color: var(--graphite);
+  font-size: 0.85rem;
+}
+.figures thead th {
+  padding: 0.45rem 0.75rem;
+  background: var(--band);
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--graphite);
+  font-weight: 500;
+  font-size: 0.8rem;
+  text-align: left;
+}
+.figures tbody th,
+.figures td {
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+.figures tbody tr:first-child > * {
+  border-top: 0;
+}
+.figures tbody th {
+  font-stretch: 68%;
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.figures td:last-child {
+  width: 8.5rem;
+  font-size: 0.85rem;
+}
+
+/* --- the game: the one dark band, the street's night ------------------------------ */
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--gap);
+  margin: 0 0 clamp(2.5rem, 6vw, 4.5rem);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--ink);
+  color: #e9edf5;
+  border-radius: 4px;
+}
+.game-shot {
+  display: block;
+  line-height: 0;
+}
+.game-shot img {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.game h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  color: #fff;
+}
+.game p {
+  max-width: 34rem;
+  margin: 0.8rem 0 0;
+}
+.game-small {
+  color: #aeb7c8;
+  font-size: 0.92rem;
+}
+.button.game-button {
+  margin-top: 0.4rem;
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--ink);
+}
+.button.game-button:hover {
+  background: #ffbd66;
+}
+
+/* --- sections -------------------------------------------------------------------- */
+main > section:not(.hero) {
+  padding: clamp(2rem, 5vw, 3.5rem) 0;
+  border-top: 1.5px solid var(--ink);
+}
+h2.section {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  margin-bottom: 1.4rem;
+}
+.section-lede {
+  max-width: var(--measure);
+  margin: -0.4rem 0 1.6rem;
+  color: var(--graphite);
+  font-size: 1.08rem;
+}
+h3.minor {
+  margin: 2rem 0 0.7rem;
+  font-size: 1.15rem;
+}
+
+/* work: the project's name, number and links on the left; the account on the right */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 0.75rem var(--gap);
+  padding: 1.8rem 0;
+  border-top: 1px solid var(--rule);
+}
+.work:first-of-type {
+  border-top: 0;
+  padding-top: 0.4rem;
+}
+.work h3 {
+  font-size: 1.65rem;
+}
+.work-figure {
+  margin: 0.8rem 0 0;
+  color: var(--graphite);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.work-figure b {
+  display: block;
+  color: var(--ink);
+  font-stretch: 68%;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+.work-links {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+.work-links li {
+  margin: 0.25rem 0;
+}
+.work-body p {
+  max-width: var(--measure);
+  margin: 0 0 0.8rem;
+}
+.results {
+  max-width: var(--measure);
+  margin: 0 0 0.9rem;
+  padding-left: 1.1rem;
+}
+.results li {
+  margin: 0 0 0.5rem;
+}
+.results li::marker {
+  color: var(--teal);
+}
+.work-body .built {
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+.work-game {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}
+.work-game a {
+  color: var(--ink);
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 3px;
+}
+
+/* skills */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.6rem var(--gap);
+  margin: 0;
+}
+.offers dt {
+  font-weight: 700;
+}
+.offers dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.97rem;
+}
+.offers dd.proof {
+  color: var(--graphite);
+  font-size: 0.88rem;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0;
+  max-width: 52rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--graphite);
+}
+.tools li:not(:last-child)::after {
+  content: ",";
+  margin-right: 0.45em;
+}
+
+/* publications */
+.pubs {
+  max-width: 48rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pubs li {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--rule);
+}
+.pubs li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.pubs h3 {
+  font-size: 1.3rem;
+  font-stretch: 80%;
+  line-height: 1.2;
+}
+.pubs h3 a {
+  color: var(--ink);
+}
+.pubs p {
+  margin: 0.35rem 0 0;
+}
+.pubs .authors,
+.pubs .doi {
+  font-size: 0.92rem;
+}
+.pubs .venue {
+  color: var(--graphite);
+  font-size: 0.92rem;
+}
+
+/* background */
+.bg-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0 var(--gap);
+}
+.bg-cols h3.minor {
+  margin-top: 0;
+}
+.milestones,
+.highlights {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.milestones li,
+.highlights li {
+  margin: 0 0 0.55rem;
+}
+
+/* contact */
+.email {
+  margin: 0;
+  font-stretch: 72%;
+  font-weight: 760;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+.email a {
+  color: var(--ink);
+  text-decoration-color: var(--teal);
+}
+
+.foot {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 1.5rem var(--gap) 2.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+.foot p {
+  margin: 0;
+}
+
+/* --- narrower windows ------------------------------------------------------------ */
+@media (max-width: 960px) {
+  .hero,
+  .game {
+    grid-template-columns: 1fr;
+  }
+  .hero h1 {
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .bar nav a:not(.button):not(.bar-game) {
+    display: none;
+  }
+  .work {
+    grid-template-columns: 1fr;
+  }
+  /* the datasheet as stacked rows */
+  .figures thead {
+    display: none;
+  }
+  .figures caption {
+    display: block;
+    padding: 0.6rem 0.75rem 0;
+  }
+  .bar-name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .bar nav {
+    gap: 0.25rem 0.9rem;
+  }
+  .figures,
+  .figures tbody,
+  .figures tr,
+  .figures tbody th,
+  .figures td {
+    display: block;
+  }
+  .figures tr {
+    padding: 0.75rem;
+    border-top: 1px solid var(--rule);
+  }
+  .figures tbody tr:first-child {
+    border-top: 0;
+  }
+  .figures tbody th,
+  .figures td {
+    padding: 0;
+    border: 0;
+  }
+  .figures td {
+    margin-top: 0.3rem;
+  }
+  .figures td:last-child {
+    white-space: normal;
+  }
+}
+@media (max-width: 420px) {
+  .bar nav .bar-game {
+    display: none; /* the game card is just below */
+  }
+}

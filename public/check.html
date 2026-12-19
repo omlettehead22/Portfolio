@@ -75,9 +75,9 @@
           verdict.textContent = "Checking…";
           verdict.className = "";
           var results = [];
-          var page = check("./", "text/html");
+          var page = check("play/", "text/html");
           // the file names change with every release: read them from the live page
-          fetch("./", { cache: "no-store" })
+          fetch("play/", { cache: "no-store" })
             .then(function (r) { return r.text(); })
             .then(function (html) {
               var files = [];
