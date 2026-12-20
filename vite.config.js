@@ -156,7 +156,8 @@ function landingWork(projects, base) {
 function landingOffers(skills) {
   const items = (skills?.offers ?? []).filter((o) => shown(o.title));
   if (!items.length) return "";
-  return `${shown(skills.summary) ? `<p class="section-lede">${esc(skills.summary)}</p>` : ""}
+  // the game's own lede speaks of "this street"; here the proof is the work above
+  return `<p class="section-lede">Practical skills I can bring to an energy team, each one shown in the work above.</p>
         <dl class="offers">${items
           .map((o) => `
           <div><dt>${esc(o.title)}</dt>${shown(o.detail) ? `<dd>${esc(o.detail)}</dd>` : ""}${shown(o.proof) ? `<dd class="proof">Shown in: ${esc(o.proof)}</dd>` : ""}</div>`)
@@ -202,6 +203,18 @@ function contactButtons(links, base) {
     .filter((l) => !isTodo(l.url))
     .map((l, i) => `<a class="button${i === 0 ? " primary" : ""}" href="${esc(href(l.url, base))}"${/^CV\b/.test(l.label) ? ' target="_blank" rel="noopener"' : ""}>${esc(contactLabel(l))}</a>`)
     .join("\n          ");
+}
+
+// The sidebar's links (everything but the CV, which has its own button) and its copy-email button.
+function sideLinks(links, base) {
+  return (links ?? [])
+    .filter((l) => !isTodo(l.url) && !/^CV\b/.test(l.label))
+    .map((l) => `<a href="${esc(href(l.url, base))}">${esc(l.label)}</a>`)
+    .join("\n            ");
+}
+function copyEmail(links) {
+  const email = (links ?? []).find((l) => l.url.startsWith("mailto:"));
+  return email ? `<button class="button" type="button" data-copy-email="${esc(email.url.replace(/^mailto:/, ""))}">Copy email</button>` : "";
 }
 
 function landingContact(contact, base) {
@@ -284,6 +297,10 @@ function projectsHtml() {
           .replace("{{background}}", landingBackground(story, about))
           .replace("{{contact}}", landingContact(projects.find((p) => p.kind === "contact"), base))
           .replace("{{contact_buttons}}", contactButtons(about?.links, base))
+          .replaceAll("{{headline}}", esc(about?.headline ?? ""))
+          .replace("{{facts}}", real(about?.facts).length ? `<ul class="side-facts">${list(real(about.facts), esc)}</ul>` : "")
+          .replace("{{side_links}}", sideLinks(about?.links, base))
+          .replace("{{copy_email}}", copyEmail(about?.links))
           .replaceAll("{{about_summary}}", esc(about?.summary ?? site.tagline))
           .replace("{{game_ids}}", JSON.stringify(gameIds))
           .replace("{{year}}", String(new Date().getFullYear()))

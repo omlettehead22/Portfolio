@@ -27,70 +27,104 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to the content</a>
-    <header class="bar">
-      <a class="bar-name" href="#top">{{owner}}</a>
-      <nav aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#skills">Skills</a>
-        <a href="#papers">Publications</a>
-        <a href="#get-in-touch">Contact</a>
-        <a class="bar-game" href="{{base}}play/">The game</a>
-        <a class="button primary" href="{{cv}}" target="_blank" rel="noopener" data-cv>Download CV</a>
-      </nav>
-    </header>
-
-    <main id="main">
-      <!-- Filled in from public/projects.json when the site is built (see vite.config.js). -->
-      <section class="hero" id="top" aria-labelledby="name">
-        <div class="intro">
-          <h1 id="name">{{owner}}</h1>
-          <p class="summary">{{about_summary}}</p>
-          <p class="seeking">{{role}}</p>
-          <p class="actions">{{contact_buttons}}</p>
+    <div class="layout">
+      <!-- Who I am and how to reach me: stays in view beside the content on a wide screen,
+           comes first on a narrow one. Filled in from public/projects.json. -->
+      <aside class="side" aria-label="Profile">
+        <div class="side-top">
+          <a class="avatar" href="{{base}}play/" title="The scientist from the portfolio game"><span class="sprite" aria-hidden="true"></span><span class="visually-hidden">Play the portfolio game</span></a>
+          <p class="side-name">{{owner}}</p>
+          {{facts}}
         </div>
-        {{figures}}
-      </section>
-
-      <aside class="game" aria-labelledby="game-title">
-        <a class="game-shot" href="{{base}}play/" tabindex="-1" aria-hidden="true"><img src="/og.png" width="1200" height="630" alt="" loading="lazy" /></a>
-        <div class="game-text">
-          <h2 id="game-title">The same work, as a game</h2>
-          <p>I'm driven about energy, and I like making things people actually want to use. So I also built this portfolio as a pixel-art street you can walk along: each building opens one of the projects below, and three minigames let you try the models for yourself.</p>
-          <p class="game-small">Optional, and a few minutes long. Works on a phone too.</p>
-          <p><a class="button game-button" href="{{base}}play/">Play the portfolio game</a></p>
+        <div class="side-bottom">
+          <p class="side-links">{{side_links}}</p>
+          <p class="side-actions">
+            <a class="button primary" href="{{cv}}" target="_blank" rel="noopener" data-cv>Download CV</a>
+            {{copy_email}}
+          </p>
+          <p class="copied" role="status" aria-live="polite"></p>
         </div>
       </aside>
 
-      <section id="work" aria-labelledby="work-title">
-        <h2 id="work-title" class="section">Selected work</h2>
-        {{work}}
-      </section>
+      <div class="content">
+        <header class="bar">
+          <nav aria-label="Sections">
+            <a href="#about-me">About</a>
+            <a href="#work">Work</a>
+            <a href="#skills">Skills</a>
+            <a href="#papers">Publications</a>
+            <a href="#get-in-touch">Contact</a>
+          </nav>
+          <a class="bar-game" href="{{base}}play/">The game</a>
+        </header>
 
-      <section id="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title" class="section">What I can offer</h2>
-        {{offers}}
-        <h3 class="minor">Tools</h3>
-        {{tools}}
-      </section>
+        <main id="main">
+          <section class="hero" id="about-me" aria-labelledby="name">
+            <h1 id="name">{{headline}}</h1>
+            <p class="summary">{{about_summary}}</p>
+            {{figures}}
+          </section>
 
-      <section id="papers" aria-labelledby="pubs-title">
-        <h2 id="pubs-title" class="section">Publications</h2>
-        {{pubs}}
-      </section>
+          <aside class="game" aria-labelledby="game-title">
+            <a class="game-shot" href="{{base}}play/" tabindex="-1" aria-hidden="true"><img src="/og.png" width="1200" height="630" alt="" loading="lazy" /></a>
+            <div class="game-text">
+              <h2 id="game-title">The same work, as a game</h2>
+              <p>I'm driven about energy, and I like making things people actually want to use. So I also built this portfolio as a pixel-art street you can walk along: each building opens one of the projects below, and three minigames let you try the models for yourself.</p>
+              <p class="game-small">Optional, and a few minutes long. Works on a phone too.</p>
+              <p><a class="button game-button" href="{{base}}play/">Play the portfolio game</a></p>
+            </div>
+          </aside>
 
-      <section id="background" aria-labelledby="bg-title">
-        <h2 id="bg-title" class="section">Background</h2>
-        {{background}}
-      </section>
+          <section id="work" aria-labelledby="work-title">
+            <h2 id="work-title" class="section">Selected work</h2>
+            {{work}}
+          </section>
 
-      <section id="get-in-touch" aria-labelledby="contact-title">
-        <h2 id="contact-title" class="section">Contact</h2>
-        {{contact}}
-      </section>
-    </main>
+          <section id="skills" aria-labelledby="skills-title">
+            <h2 id="skills-title" class="section">What I can offer</h2>
+            {{offers}}
+            <h3 class="minor">Tools</h3>
+            {{tools}}
+          </section>
 
-    <footer class="foot">
-      <p>{{owner}}, {{year}}. This site is also <a href="{{base}}play/">a game</a>; its source is on <a href="{{github}}/Portfolio">GitHub</a>.</p>
-    </footer>
+          <section id="papers" aria-labelledby="pubs-title">
+            <h2 id="pubs-title" class="section">Publications</h2>
+            {{pubs}}
+          </section>
+
+          <section id="background" aria-labelledby="bg-title">
+            <h2 id="bg-title" class="section">Background</h2>
+            {{background}}
+          </section>
+
+          <section id="get-in-touch" aria-labelledby="contact-title">
+            <h2 id="contact-title" class="section">Contact</h2>
+            {{contact}}
+          </section>
+        </main>
+
+        <footer class="foot">
+          <p>{{owner}}, {{year}}. This site is also <a href="{{base}}play/">a game</a>; its source is on <a href="{{github}}/Portfolio">GitHub</a>.</p>
+        </footer>
+      </div>
+    </div>
+    <script>
+      // "Copy email": the address to the clipboard, and say so
+      (function () {
+        var b = document.querySelector("[data-copy-email]");
+        var out = document.querySelector(".copied");
+        if (!b || !out) return;
+        b.addEventListener("click", function () {
+          var address = b.getAttribute("data-copy-email");
+          var done = function (ok) {
+            out.textContent = ok ? "Email address copied: " + address : address;
+            clearTimeout(b._t);
+            b._t = setTimeout(function () { out.textContent = ""; }, 4000);
+          };
+          if (navigator.clipboard) navigator.clipboard.writeText(address).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        });
+      })();
+    </script>
   </body>
 </html>

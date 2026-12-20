@@ -11,8 +11,13 @@
   --band: #f2f5f8;
   --teal: #1d6978;
   --amber: #f6a94a;
+  --amber-hover: #ffbd66;
+  --ink-hover: #1c2b55;
+  --on-ink: #ffffff;
+  --on-ink-text: #e9edf5;
+  --on-ink-muted: #aeb7c8;
+  --bar: rgba(255, 255, 255, 0.94);
   --measure: 40rem;
-  --page: 70rem;
   --gap: clamp(1.25rem, 3vw, 2.5rem);
   color-scheme: light;
 }
@@ -73,14 +78,104 @@ h3 {
   top: 0.5rem;
   padding: 0.5rem 0.8rem;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   z-index: 10;
 }
 .skip:focus {
   left: 0.5rem;
 }
 
-/* --- the bar ------------------------------------------------------------------- */
+/* --- the layout: a sticky profile beside the content ---------------------------- */
+.layout {
+  display: grid;
+  grid-template-columns: 19.5rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 1.75rem 1.75rem;
+  border-right: 1.5px solid var(--ink);
+}
+/* the scientist from the game, at a whole-number scale, on the street's night */
+.avatar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 104px;
+  height: 128px;
+  background: var(--ink);
+  border-radius: 3px;
+}
+.avatar .sprite {
+  display: block;
+  width: 96px;
+  height: 120px;
+  background: url("/assets/character.png") -24px -24px / 2448px 144px no-repeat;
+  image-rendering: pixelated;
+}
+.side-name {
+  margin: 1.1rem 0 0;
+  font-stretch: 68%;
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.side-facts {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.side-facts li {
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--rule);
+}
+.side-facts li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.side-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+}
+.side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+.side-actions .button.primary {
+  flex: 1 1 auto;
+  text-align: center;
+}
+.copied {
+  min-height: 1.3em;
+  margin: 0.5rem 0 0;
+  color: var(--teal);
+  font-size: 0.85rem;
+}
+
+.content {
+  min-width: 0;
+}
 .bar {
   position: sticky;
   top: 0;
@@ -89,35 +184,26 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.6rem var(--gap);
-  background: rgba(255, 255, 255, 0.94);
+  padding: 0.85rem var(--gap);
+  background: var(--bar);
   border-bottom: 1px solid var(--rule);
   backdrop-filter: blur(6px);
 }
-.bar-name {
-  color: var(--ink);
-  text-decoration: none;
-  font-stretch: 72%;
-  font-weight: 760;
-  font-size: 1.15rem;
-}
 .bar nav {
   display: flex;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 0.25rem 1.4rem;
 }
-.bar nav a:not(.button) {
+.bar a {
   color: var(--graphite);
   text-decoration: none;
   font-size: 0.95rem;
 }
-.bar nav a:not(.button):hover {
+.bar a:hover {
   color: var(--ink);
   text-decoration: underline;
 }
-.bar nav .bar-game {
+.bar .bar-game {
   color: var(--ink);
   box-shadow: inset 0 -3px 0 var(--amber);
 }
@@ -139,56 +225,38 @@ h3 {
 }
 .button.primary {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 .button.primary:hover {
-  background: #1c2b55;
+  background: var(--ink-hover);
 }
 
 main {
-  max-width: var(--page);
-  margin: 0 auto;
+  max-width: 58rem;
   padding: 0 var(--gap);
 }
 
-/* --- the hero: who, and the figures ---------------------------------------------- */
+/* --- the opening: what I do, and the figures ------------------------------------- */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-  gap: var(--gap) calc(var(--gap) * 1.5);
-  align-items: start;
-  padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2rem, 5vw, 3rem);
 }
 .hero h1 {
-  font-size: clamp(2.9rem, 7.5vw, 5.4rem);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
   font-stretch: 64%;
   font-weight: 800;
-  line-height: 0.92;
-  max-width: 9ch;
+  line-height: 0.95;
 }
 .summary {
   max-width: var(--measure);
-  margin: 1.4rem 0 0;
+  margin: 1.2rem 0 2rem;
   font-size: 1.2rem;
   line-height: 1.5;
-}
-.seeking {
-  max-width: var(--measure);
-  margin: 0.9rem 0 0;
-  padding-left: 0.8rem;
-  border-left: 3px solid var(--teal);
-  color: var(--graphite);
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.6rem 0 0;
 }
 
 /* the datasheet: framed, ruled, numbers in the narrow heavy cut */
 .figures {
   width: 100%;
+  max-width: 48rem;
   border-collapse: collapse;
   border: 1.5px solid var(--ink);
   font-size: 0.92rem;
@@ -236,13 +304,13 @@ main {
 /* --- the game: the one dark band, the street's night ------------------------------ */
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   align-items: center;
   gap: var(--gap);
   margin: 0 0 clamp(2.5rem, 6vw, 4.5rem);
   padding: clamp(1rem, 2.5vw, 1.5rem);
   background: var(--ink);
-  color: #e9edf5;
+  color: var(--on-ink-text);
   border-radius: 4px;
 }
 .game-shot {
@@ -256,14 +324,14 @@ main {
 }
 .game h2 {
   font-size: clamp(1.6rem, 3.2vw, 2.2rem);
-  color: #fff;
+  color: var(--on-ink);
 }
 .game p {
   max-width: 34rem;
   margin: 0.8rem 0 0;
 }
 .game-small {
-  color: #aeb7c8;
+  color: var(--on-ink-muted);
   font-size: 0.92rem;
 }
 .button.game-button {
@@ -273,7 +341,7 @@ main {
   color: var(--ink);
 }
 .button.game-button:hover {
-  background: #ffbd66;
+  background: var(--amber-hover);
 }
 
 /* --- sections -------------------------------------------------------------------- */
@@ -463,8 +531,7 @@ h3.minor {
 }
 
 .foot {
-  max-width: var(--page);
-  margin: 0 auto;
+  max-width: 58rem;
   padding: 1.5rem var(--gap) 2.5rem;
   border-top: 1px solid var(--rule);
   color: var(--graphite);
@@ -474,22 +541,45 @@ h3.minor {
   margin: 0;
 }
 
-/* --- narrower windows ------------------------------------------------------------ */
-@media (max-width: 960px) {
-  .hero,
-  .game {
+/* --- narrower windows: the profile comes first, then the content ------------------ */
+@media (max-width: 980px) {
+  .layout {
     grid-template-columns: 1fr;
   }
-  .hero h1 {
-    max-width: none;
+  .side {
+    position: static;
+    height: auto;
+    overflow: visible;
+    gap: 1.2rem;
+    padding: 1.5rem var(--gap);
+    border-right: 0;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .side-top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.2rem;
+    align-items: start;
+  }
+  .side-top .avatar {
+    grid-row: span 2;
+  }
+  .side-top .side-name {
+    margin-top: 0.2rem;
+  }
+  .side-facts {
+    margin-top: 0.6rem;
+  }
+  .side-actions .button.primary {
+    flex: 0 1 auto;
   }
 }
 @media (max-width: 760px) {
-  .bar nav a:not(.button):not(.bar-game) {
-    display: none;
-  }
   .work {
     grid-template-columns: 1fr;
+  }
+  .bar nav a:nth-child(n + 4) {
+    display: none;
   }
   /* the datasheet as stacked rows */
   .figures thead {
@@ -498,13 +588,6 @@ h3.minor {
   .figures caption {
     display: block;
     padding: 0.6rem 0.75rem 0;
-  }
-  .bar-name {
-    font-size: 1.05rem;
-    white-space: nowrap;
-  }
-  .bar nav {
-    gap: 0.25rem 0.9rem;
   }
   .figures,
   .figures tbody,
@@ -529,11 +612,24 @@ h3.minor {
     margin-top: 0.3rem;
   }
   .figures td:last-child {
-    white-space: normal;
+    width: auto;
   }
 }
 @media (max-width: 420px) {
-  .bar nav .bar-game {
-    display: none; /* the game card is just below */
+  .avatar {
+    width: 78px;
+    height: 96px;
   }
+  .avatar .sprite {
+    width: 64px;
+    height: 80px;
+    background-position: -16px -16px;
+    background-size: 1632px 96px;
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0;
 }
