@@ -10,6 +10,7 @@
 // With reduced motion the book opens and turns without animating.
 
 import { play } from "../audio.js";
+import { BASE } from "../base.js";
 
 const $ = (id) => document.getElementById(id);
 const known = (s) => Boolean(s) && !/^\s*TODO/i.test(String(s));
@@ -96,7 +97,7 @@ export function setupBook(opts) {
 
   // Sprite paths come from the page's base, made absolute: a relative url() in a
   // custom property is read against the stylesheet's folder, not the page's.
-  const art = (name) => new URL(`${import.meta.env.BASE_URL}assets/book/${name}.png`, document.baseURI).href;
+  const art = (name) => new URL(`${BASE}assets/book/${name}.png`, document.baseURI).href;
   book.style.setProperty("--spread", `url(${art("spread")})`);
   book.style.setProperty("--paper", `url(${art("paper")})`);
   cover.style.backgroundImage = `url(${art("cover")})`;

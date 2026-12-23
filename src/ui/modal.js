@@ -3,6 +3,8 @@
 // A native <dialog> opened with showModal() keeps keyboard focus inside it and
 // closes on Esc without extra code.
 
+import { BASE } from "../base.js";
+
 const $ = (id) => document.getElementById(id);
 
 const LABELS = { offers: "Practical skills", results: "Key results", tools: "Tools used", links: "Links" };
@@ -84,7 +86,7 @@ export function setupModal({ onOpen, onClose, onGame }) {
     const name = artFor(entry);
     art.hidden = !name;
     if (name) {
-      art.src = `${import.meta.env.BASE_URL}assets/ui/${name}.png`;
+      art.src = `${BASE}assets/ui/${name}.png`;
       art.className = `pm-art ${/^(tile|eq)_/.test(name) ? "tile" : "item"}`;
     }
     // with every field still a TODO (left out of the built site), say so rather than show an empty window
@@ -126,7 +128,7 @@ export function setupModal({ onOpen, onClose, onGame }) {
       const a = document.createElement("a");
       a.href = link.url;
       const icon = new Image(20, 20);
-      icon.src = `${import.meta.env.BASE_URL}assets/ui/link.png`;
+      icon.src = `${BASE}assets/ui/link.png`;
       icon.alt = "";
       a.append(icon, link.label);
       if (!link.url.startsWith("mailto:")) {

@@ -20,7 +20,7 @@ import { STORAGE } from "../config.js";
 import { play } from "../audio.js";
 import { h, calm } from "./gamekit.js";
 
-const BASE = import.meta.env.BASE_URL;
+import { BASE } from "../base.js";
 const $ = (id) => document.getElementById(id);
 const PACKTHERM = "https://omlettehead22.github.io/PackTherm/";
 
@@ -345,13 +345,13 @@ export function setupPackGame({ onOpen, onClose }) {
     if (v === "fragile") {
       heading("Keep the pack cool · result", "It passes, but only just");
       return show(line,
-        para("It passes with new cells. But PackTherm checks every design again as an aged pack, with each cell's resistance at its datasheet's maximum plus 20 % for ageing, and then ",
+        para("It passes with new cells. But PackTherm checks the best trade-offs again as an aged pack, with each cell's resistance at its datasheet's maximum plus 20 % for ageing, and then ",
           design.T_peak_worst_C != null ? ["its hottest cell reaches ", b(degC(design.T_peak_worst_C)), "."] : "it fails.",
           " A design that only passes while the cells are new isn't one to build, so it can't win a prize."),
         h("p", { class: "pk-tip" }, b("Tip: "), "a little more cooling gives it the margin."),
         stats(design), again);
     }
-    // passes, new and aged: where it sits among the others, and how far from each prize
+    // passes (and, if PackTherm re-checked it, aged too): where it sits among the others, and how far from each prize
     heading("Keep the pack cool · result", "It passes");
     const light = pickDesign(d, "lightest"), energy = pickDesign(d, "energy");
     const near = [];
@@ -359,7 +359,9 @@ export function setupPackGame({ onOpen, onClose }) {
     else near.push(`The lightest design that passes adds only ${massPct(light.mass_pct)}.`);
     near.push(`The one that uses least energy needs just ${energyPct(energy.energy_pct)}.`);
     show(line,
-      para("It passes with new cells and again as an aged pack. It just isn't the best at either thing."),
+      para(design.T_peak_worst_C != null
+        ? "It passes with new cells and again as an aged pack. It just isn't the best at either thing."
+        : "It passes with new cells. PackTherm checks only the best trade-offs again as an aged pack, and this isn't one of them."),
       stats(design),
       h("h3", { class: "ag-h3" }, "Every design that passes"),
       chart(tradeChart(d, design), "trade"),
@@ -384,11 +386,11 @@ export function setupPackGame({ onOpen, onClose }) {
       ? h("div", { class: "pk-prize light" },
           h("img", { src: `${BASE}assets/ui/tile_wind.png`, alt: "", width: 66, height: 68 }),
           h("div", {}, h("p", { class: "pk-prize-title" }, `${massPct(design.mass_pct)} added: nothing lighter passes`),
-            h("p", {}, `Of the ${passing(d).length} designs that pass with new and aged cells, this adds the least to the pack's mass, so the car keeps the most of its range.`)))
+            h("p", {}, `Of the ${passing(d).length} designs that pass, leaving out those that fail with aged cells, this adds the least to the pack's mass, so the car keeps the most of its range.`)))
       : h("div", { class: "pk-prize energy" },
           h("img", { src: `${BASE}assets/ui/tile_battery.png`, alt: "", width: 66, height: 67 }),
           h("div", {}, h("p", { class: "pk-prize-title" }, `${energyPct(design.energy_pct)} of the energy: nothing that passes uses less`),
-            h("p", {}, `Of the ${passing(d).length} designs that pass with new and aged cells, this spends the least on pumps, fans and chillers, so more of the battery goes on driving.`)));
+            h("p", {}, `Of the ${passing(d).length} designs that pass, leaving out those that fail with aged cells, this spends the least on pumps, fans and chillers, so more of the battery goes on driving.`)));
     const catchLine = prize === "lightest"
       ? ["The catch: its fans use ", b(energyPct(design.energy_pct)), " of the energy moved, about ", b(`${Math.round(ratio)} times`), " the design that uses least."]
       : ["The catch: its hardware, coolant and wax add ", b(massPct(design.mass_pct)), " to the pack's mass, about ", b(`${Math.round(ratio)} times`), " the lightest design that passes."];

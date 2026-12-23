@@ -52,7 +52,8 @@ export function find(data, choice) {
 export const choiceOf = (d) => ({ topology: d.topology, flow: d.flow, filler: d.filler, chiller: d.chiller });
 
 // fail: breaks a limit; fragile: passes, but not once the cells have aged (PackTherm's
-// re-check at worst-case resistance); pass: passes both, as PackTherm's picks must.
+// re-check at worst-case resistance); pass: passes, and didn't fail that re-check
+// (PackTherm runs it only on the trade-off front; T_peak_worst_C is null for the rest).
 export function verdict(d) {
   if (!d.feasible) return "fail";
   return d.robust ? "pass" : "fragile";

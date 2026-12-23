@@ -11,6 +11,9 @@
     "sprite": "home_base",
     "title": "About me",
     "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
+      "headline": "Battery and energy engineer",
+    "facts": ["Based in the UK", "Open to roles in Europe and the US", "MSc Renewable Energy, Cranfield University"],
+    "intro": "I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "summary": "Mechanical engineer with an MSc in Renewable Energy from Cranfield University. I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "results": [
       "MSc thesis on hybrid PCM battery thermal management, selected for Cranfield's Masters Thesis Archive",
@@ -62,6 +65,7 @@
       "x": 480,
       "sprite": "battery_lab",
       "title": "PackTherm",
+      "figure": { "value": "0.65 K", "label": "median temperature error over 48 blind tests on a commercial cell" },
       "game": { "id": "keep-the-pack-cool", "label": "Play: Keep the pack cool" },
       "role": "Grown from my MSc thesis model (MATLAB) into a Python tool and a web app that runs in the browser",
       "summary": "PackTherm helps a battery engineer choose how to cool a battery pack, of cylindrical, pouch or prismatic cells: air, a cold plate, a side ribbon or fin plates, with or without phase-change material or a chiller. Give it a cell, a duty and your limits; it simulates every combination in a packed module and shows which designs pass, what they add in mass and what they cost to run, in under a minute in fast mode.",
@@ -104,6 +108,7 @@
       "x": 800,
       "sprite": "wind_solar_hub",
       "title": "Agile Flex Optimiser",
+      "figure": { "value": "−40 %", "label": "on a household's annual electricity bill, on 12 months of real Agile prices" },
       "summary": "An optimiser that schedules a household's EV charging and home battery against 12 months of real Octopus Agile prices.",
       "results": [
         "Annual electricity bill cut from £3,591 to £2,142 (−40 %) against charging on arrival with no battery.",
@@ -137,6 +142,7 @@
       "x": 1200,
       "sprite": "data_centre",
       "title": "Kao Data Harlow grid study",
+      "figure": { "value": "34.7 MW", "label": "of IT load the campus can run on its 43.5 MVA supply, with no storage" },
       "role": "Independent case study from public data",
       "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
       "results": [
@@ -172,7 +178,7 @@
         {
           "title": "Battery thermal modelling",
           "detail": "Build and validate thermal models of cells and packs, and compare cooling designs: air, cold plate, PCM and liquid.",
-          "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on commercial cells."
+          "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on a commercial cell."
         },
         {
           "title": "Energy-system and storage optimisation",
@@ -246,6 +252,7 @@
           "year": "2026",
           "doi": "10.1007/978-981-95-8868-8_9",
       "game": { "id": "melt-timing", "label": "Play: Melt timing" },
+      "figure": { "value": "Best Paper", "label": "award at ICRIDME 2024, for the microbeads chapter" },
           "url": "https://link.springer.com/chapter/10.1007/978-981-95-8868-8_9",
           "summary": "Palmitic acid, a phase change material, sealed inside calcium alginate shells by in-situ gelation of sodium alginate with calcium chloride, then characterised with FESEM, EDX, FTIR, XRD, DSC and TGA.",
           "findings": [
