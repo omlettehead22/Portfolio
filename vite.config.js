@@ -189,10 +189,19 @@ function landingPubs(entry, base, owner) {
         </ol>`;
 }
 
+// A milestone as a step of the timeline: "Title, detail (year)", the detail and year optional.
+function milestone(text) {
+  const [, body, year] = text.match(/^(.*?)(?:\s*\((\d{4})\))?$/);
+  const [title, ...rest] = body.split(", ");
+  const detail = rest.join(", ");
+  return `<span class="dot">${icon(/^(BE|BSc|MSc|MEng|PhD)\b/.test(title) ? "cap" : "paper")}</span>
+              <div class="step">${year ? `<time datetime="${year}">${year}</time>` : ""}<p class="step-title">${esc(title)}</p>${detail ? `<p>${esc(detail[0].toUpperCase() + detail.slice(1))}</p>` : ""}</div>`;
+}
+
 function landingBackground(story, about) {
   // story.summary is in the About section
   return `<div class="bg-cols">
-          ${real(story?.results).length ? `<div><h3 class="minor">Milestones</h3><ol class="milestones">${list(real(story.results), esc)}</ol></div>` : ""}
+          ${real(story?.results).length ? `<div><h3 class="minor">Milestones</h3><ol class="timeline">${list(real(story.results), milestone)}</ol></div>` : ""}
           ${real(about?.results).length ? `<div><h3 class="minor">Highlights</h3><ul class="highlights">${list(real(about.results), esc)}</ul></div>` : ""}
         </div>`;
 }
@@ -219,6 +228,7 @@ const ICONS = {
   chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.1-17.1 1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+  paper: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
   user: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.7V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.7"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   gamepad: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/>',

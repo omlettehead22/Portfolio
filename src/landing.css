@@ -392,7 +392,7 @@ main > .hero {
 .hero-art svg {
   display: block;
 }
-.hero-art .badge rect:first-child {
+.orbiter rect:first-child {
   fill: var(--paper);
 }
 .hero-art .fill {
@@ -406,6 +406,65 @@ main > .hero {
   height: 120px;
   background-position: -24px -24px;
   background-size: 2448px 144px;
+}
+.hero-art .sprite {
+  z-index: 2;
+}
+/* Orbiting circles, after Magic UI's component of that name (21st.dev, id 1411), on this
+   drawing's two tilted orbits. Each path starts at its left end and goes over the top first,
+   so for the first half the badge is behind the scientist and for the second in front.
+   --at is where on the orbit it starts, and where it stays with reduce motion. */
+.orbiter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: block;
+  offset-rotate: 0deg;
+  offset-distance: calc(var(--at) * 100%);
+  animation: orbit var(--lap) linear calc(var(--at) * var(--lap) * -1) infinite;
+}
+.orbiter.battery,
+.orbiter.sun {
+  --lap: 44s;
+  offset-path: path("M17.19 150.36A146 42 -12 0 1 302.81 89.64A146 42 -12 0 1 17.19 150.36Z");
+}
+.orbiter.battery {
+  --at: 0.04;
+}
+.orbiter.sun {
+  --at: 0.54;
+}
+.orbiter.bolt {
+  --lap: 44s; /* the same lap as the others, so they never meet */
+  --at: 0.67;
+  offset-path: path("M47.78 83.54A118 62 18 0 1 272.22 156.46A118 62 18 0 1 47.78 83.54Z");
+}
+@keyframes orbit {
+  0% {
+    offset-distance: 0%;
+    z-index: 1;
+  }
+  49.99% {
+    z-index: 1;
+  }
+  50% {
+    z-index: 3;
+  }
+  100% {
+    offset-distance: 100%;
+    z-index: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbiter {
+    animation: none;
+  }
+}
+@supports not (offset-path: path("M0 0L1 1")) {
+  .orbiter {
+    display: none;
+  }
 }
 .hero h1 {
   font-size: clamp(2.2rem, 4.4vw, 2.9rem);
@@ -657,24 +716,105 @@ h3.minor {
 .bg-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0 2.5rem;
+  gap: 2rem 2.5rem;
 }
 .bg-cols h3.minor {
   margin-top: 0;
 }
-.milestones,
 .highlights {
   margin: 0;
   padding-left: 1.1rem;
   font-size: 0.925rem;
 }
-.milestones li,
 .highlights li {
   margin-bottom: 0.6rem;
 }
-.milestones li::marker,
 .highlights li::marker {
   color: var(--accent);
+}
+
+/* Timeline, after karaUI's component of that name (21st.dev, id 50298). The script in
+   index.html adds .animate, then .shown to each step, and sets --drawn from the scroll. */
+.timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.925rem;
+}
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: 15.5px;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 1px;
+  background: var(--rule);
+}
+.timeline::after {
+  background: var(--accent);
+  transform: scaleY(var(--drawn, 1));
+  transform-origin: top;
+}
+.timeline li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.timeline li:last-child {
+  margin-bottom: 0;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.step {
+  padding-top: 0.2rem;
+  line-height: 1.5;
+}
+.step time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.step p {
+  margin: 0;
+}
+.step .step-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+.timeline.animate::after {
+  transition: transform 0.15s linear;
+}
+.timeline.animate .dot {
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.timeline.animate .step {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.45s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.timeline.animate .shown .dot,
+.timeline.animate .shown .step {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .timeline.animate .dot,
+  .timeline.animate .step {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .email {
