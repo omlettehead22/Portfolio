@@ -12,7 +12,8 @@
     "title": "About me",
     "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
       "headline": "Battery and energy engineer",
-      "facts": ["Looking for entry-level roles in battery and energy storage and energy-systems modelling", "Based in the UK; open to Europe and the US", "MSc Renewable Energy, Cranfield University"],
+    "facts": ["Based in the UK", "Open to roles in Europe and the US", "MSc Renewable Energy, Cranfield University"],
+    "intro": "I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "summary": "Mechanical engineer with an MSc in Renewable Energy from Cranfield University. I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "results": [
       "MSc thesis on hybrid PCM battery thermal management, selected for Cranfield's Masters Thesis Archive",

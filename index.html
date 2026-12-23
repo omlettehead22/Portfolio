@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{owner}} · Battery and energy engineer</title>
+    <title>{{owner}}, battery and energy engineer</title>
     <meta name="description" content="{{about_summary}}" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#faf6f1" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <!-- Links shared before the game moved to /play/ (#packtherm, #beat-the-optimiser,
          ?time=night…) still open the game. So this page's own anchors (#work, #papers…)
@@ -22,6 +23,13 @@
         forward();
         addEventListener("hashchange", forward);
       })();
+      // Light or dark: the visitor's own choice if they made one here, else their system's.
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem("kr-theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
     </script>
     <link rel="stylesheet" href="/src/landing.css" />
   </head>
@@ -33,13 +41,17 @@
       <aside class="side" aria-label="Profile">
         <div class="side-top">
           <a class="avatar" href="{{base}}play/" title="The scientist from the portfolio game"><span class="sprite" aria-hidden="true"></span><span class="visually-hidden">Play the portfolio game</span></a>
-          <p class="side-name">{{owner}}</p>
+          <div class="side-who">
+            <p class="side-name">{{owner}}</p>
+            <p class="side-role">{{headline}}</p>
+          </div>
+          <p class="side-bio">{{bio}}</p>
           {{facts}}
         </div>
         <div class="side-bottom">
           <p class="side-links">{{side_links}}</p>
           <p class="side-actions">
-            <a class="button primary" href="{{cv}}" target="_blank" rel="noopener" data-cv>Download CV</a>
+            <a class="button primary" href="{{cv}}" target="_blank" rel="noopener" data-cv>{{icon:download}}Download CV</a>
             {{copy_email}}
           </p>
           <p class="copied" role="status" aria-live="polite"></p>
@@ -48,20 +60,50 @@
 
       <div class="content">
         <header class="bar">
+          <a class="bar-home" href="#about-me" title="Back to the top">{{icon:user}}<span class="visually-hidden">Back to the top</span></a>
           <nav aria-label="Sections">
-            <a href="#about-me">About</a>
+            <a href="#who-i-am">About</a>
             <a href="#work">Work</a>
             <a href="#skills">Skills</a>
             <a href="#papers">Publications</a>
-            <a href="#get-in-touch">Contact</a>
+            <a href="{{base}}play/">The game</a>
           </nav>
-          <a class="bar-game" href="{{base}}play/">The game</a>
+          <div class="bar-end">
+            <button class="theme" type="button" aria-label="Dark theme" aria-pressed="false">{{icon:moon}}{{icon:sun}}</button>
+            <a class="button primary small" href="#get-in-touch">{{icon:chat}}Contact me</a>
+          </div>
         </header>
 
         <main id="main">
           <section class="hero" id="about-me" aria-labelledby="name">
+            <!-- The game's scientist in a line drawing of what the work is about -->
+            <div class="hero-art" aria-hidden="true">
+              <svg viewBox="0 0 320 220" width="320" height="220" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="160" cy="120" rx="146" ry="42" transform="rotate(-12 160 120)" />
+                <ellipse cx="160" cy="120" rx="118" ry="62" transform="rotate(18 160 120)" />
+                <g class="badge"><rect x="16" y="64" width="34" height="26" rx="6" /><rect x="23" y="71" width="17" height="12" rx="2" /><path d="M43 75v4" /><rect class="fill" x="25.5" y="73.5" width="4" height="7" rx="0.5" stroke="none" /><rect class="fill" x="31" y="73.5" width="4" height="7" rx="0.5" stroke="none" /></g>
+                <g class="badge"><rect x="258" y="30" width="28" height="28" rx="6" /><path class="fill" d="M274 35l-8 11h6l-2 8 8-11h-6z" stroke="none" /></g>
+                <g class="badge"><rect x="274" y="138" width="30" height="30" rx="6" /><circle cx="289" cy="153" r="4.5" /><path d="M289 143.5v2M289 160.5v2M279.5 153h2M296.5 153h2M282.3 146.3l1.4 1.4M294.3 158.3l1.4 1.4M282.3 159.7l1.4-1.4M294.3 147.7l1.4-1.4" /></g>
+                <g><path d="M44 206l1.5-40h-3z" /><circle cx="44" cy="164" r="2.4" /><path class="fill" stroke="none" d="M44 161.6c-1.8-6-1.6-13 0-19.6 1.2 6.6 1.4 13.6 0 19.6zM46.1 165.2c4.7 4.3 9.5 9.5 12.9 15.4-5.4-4.3-10.3-9.2-12.9-15.4zM41.9 165.2c-2.6 6.2-7.5 11.1-12.9 15.4 3.4-5.9 8.2-11.1 12.9-15.4z" /></g>
+                <path class="fill" d="M238 190c-2.5-2.6-6.5 0-4.2 3.2l4.2 4.3 4.2-4.3c2.3-3.2-1.7-5.8-4.2-3.2z" stroke="none" />
+                <path class="fill" d="M226 14l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" stroke="none" />
+                <path class="fill" d="M98 200l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" stroke="none" />
+                <circle class="fill" cx="70" cy="128" r="2.5" stroke="none" /><circle class="fill" cx="250" cy="92" r="2.5" stroke="none" /><circle class="fill" cx="196" cy="178" r="2.5" stroke="none" />
+              </svg>
+              <span class="sprite"></span>
+            </div>
             <h1 id="name">{{headline}}</h1>
-            <p class="summary">{{about_summary}}</p>
+            <p class="intro">{{intro}}</p>
+            <p class="hero-actions">
+              <a class="pill" href="#work">See my work{{icon:arrow}}</a>
+              <a class="hero-game" href="{{base}}play/">{{icon:gamepad}}Or walk through it as a game</a>
+            </p>
+          </section>
+
+          <section id="who-i-am" aria-labelledby="about-title">
+            <h2 id="about-title">About</h2>
+            {{about_rest}}
+            {{story_summary}}
             {{figures}}
           </section>
 
@@ -71,34 +113,34 @@
               <h2 id="game-title">The same work, as a game</h2>
               <p>I'm driven about energy, and I like making things people actually want to use. So I also built this portfolio as a pixel-art street you can walk along: each building opens one of the projects below, and three minigames let you try the models for yourself.</p>
               <p class="game-small">Optional, and a few minutes long. Works on a phone too.</p>
-              <p><a class="button game-button" href="{{base}}play/">Play the portfolio game</a></p>
+              <p><a class="button primary" href="{{base}}play/">{{icon:gamepad}}Play the portfolio game</a></p>
             </div>
           </aside>
 
           <section id="work" aria-labelledby="work-title">
-            <h2 id="work-title" class="section">Selected work</h2>
+            <h2 id="work-title">Selected work</h2>
             {{work}}
           </section>
 
           <section id="skills" aria-labelledby="skills-title">
-            <h2 id="skills-title" class="section">What I can offer</h2>
+            <h2 id="skills-title">What I can offer</h2>
             {{offers}}
-            <h3 class="minor">Tools</h3>
+            <h3 class="minor">Tools and methods</h3>
             {{tools}}
           </section>
 
           <section id="papers" aria-labelledby="pubs-title">
-            <h2 id="pubs-title" class="section">Publications</h2>
+            <h2 id="pubs-title">Publications</h2>
             {{pubs}}
           </section>
 
           <section id="background" aria-labelledby="bg-title">
-            <h2 id="bg-title" class="section">Background</h2>
+            <h2 id="bg-title">Background</h2>
             {{background}}
           </section>
 
           <section id="get-in-touch" aria-labelledby="contact-title">
-            <h2 id="contact-title" class="section">Contact</h2>
+            <h2 id="contact-title">Contact</h2>
             {{contact}}
           </section>
         </main>
@@ -123,6 +165,24 @@
           };
           if (navigator.clipboard) navigator.clipboard.writeText(address).then(function () { done(true); }, function () { done(false); });
           else done(false);
+        });
+      })();
+      // The theme switch: remembered on this browser if it can be
+      (function () {
+        var root = document.documentElement;
+        var b = document.querySelector(".theme");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function show() {
+          var dark = root.getAttribute("data-theme") === "dark";
+          b.setAttribute("aria-pressed", String(dark));
+          meta.setAttribute("content", dark ? "#141110" : "#faf6f1");
+        }
+        show();
+        b.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("kr-theme", next); } catch (e) {}
+          show();
         });
       })();
     </script>
