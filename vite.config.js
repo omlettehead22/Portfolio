@@ -194,7 +194,7 @@ function milestone(text) {
   const [, body, year] = text.match(/^(.*?)(?:\s*\((\d{4})\))?$/);
   const [title, ...rest] = body.split(", ");
   const detail = rest.join(", ");
-  return `<span class="dot">${icon(/^(BE|BSc|MSc|MEng|PhD)\b/.test(title) ? "cap" : "paper")}</span>
+  return `<span class="dot">${icon(/^(BE|BSc|MSc|MEng|PhD)\b/.test(title) ? "cap" : /\b(Intern|Assistant|Engineer)\b/.test(title) ? "briefcase" : "paper")}</span>
               <div class="step">${year ? `<time datetime="${year}">${year}</time>` : ""}<p class="step-title">${esc(title)}</p>${detail ? `<p>${esc(detail[0].toUpperCase() + detail.slice(1))}</p>` : ""}</div>`;
 }
 
@@ -341,7 +341,7 @@ function projectsHtml() {
           .replace("{{contact}}", landingContact(projects.find((p) => p.kind === "contact"), base))
           .replace("{{contact_buttons}}", contactButtons(about?.links, base))
           .replaceAll("{{headline}}", esc(about?.headline ?? ""))
-          .replace("{{facts}}", sideFacts(about?.facts))
+          .replace("{{facts}}", sideFacts([about?.facts?.[0], about?.workRights, ...(about?.facts ?? []).slice(1)].filter(Boolean)))
           .replace("{{bio}}", shown(about?.role) ? esc(about.role) : "")
           .replace("{{intro}}", esc(shown(about?.intro) ? about.intro : about?.summary ?? site.tagline))
           // About's summary less the sentence the hero already shows

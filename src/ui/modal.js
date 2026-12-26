@@ -99,7 +99,7 @@ export function setupModal({ onOpen, onClose, onGame }) {
     const summary = shown(project.summary) ? project.summary : empty ? "More here soon." : "";
     $("pm-summary").textContent = summary;
     $("pm-summary").hidden = !summary;
-    $("pm-role").textContent = project.role ?? "";
+    $("pm-role").textContent = [project.role, shown(project.workRights) && `${project.workRights}.`].filter(Boolean).join(" ");
     $("pm-role").hidden = !shown(project.role);
     for (const key of Object.keys(LABELS)) $(`pm-h-${key}`).textContent = project.labels?.[key] ?? LABELS[key];
     // a practical skill: what it is, what it means for a team, and the work that shows it
