@@ -6,15 +6,17 @@
 @import "@fontsource-variable/source-serif-4/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 
-/* The palette: black, deep teal #0b4352, teal #157a7a, olive green #8b9a34. The rest are
-   tints of these. Olive is for shapes, and for buttons with black text: as text on a light
-   page it is too faint to read. */
+/* The palette: black, deep teal #0b4352, teal #157a7a, olive green #8b9a34, and
+   orange #fa932c for the two buttons that matter most (Download CV, Play the portfolio game).
+   The rest are tints of these. Olive is for shapes only: as text on a light page it is too
+   faint to read. */
 :root {
   --black: #000000;
   --deep: #0b4352;
   --teal: #157a7a;
   --olive: #8b9a34;
-  --olive-hover: #a3b34a;
+  --orange: #fa932c;
+  --orange-hover: #ffab57;
   --white: #ffffff;
 }
 :root,
@@ -59,9 +61,9 @@
 }
 .side,
 .game {
-  --button: var(--olive);
+  --button: var(--orange);
   --button-ink: var(--black);
-  --button-hover: var(--olive-hover);
+  --button-hover: var(--orange-hover);
 }
 :root {
   --serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
