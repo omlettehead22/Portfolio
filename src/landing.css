@@ -1,45 +1,67 @@
 /* The landing page (index.html), after 21st.dev's "Developer Portfolio Template with
-   Sticky Sidebar" (kedhareswer, MIT): warm paper, serif headings, a sticky profile
+   Sticky Sidebar" (kedhareswer, MIT): serif headings, a sticky profile
    sidebar, a centred hero with a line drawing, and a light/dark switch.
    Type: Source Serif 4 for headings and figures, Inter for text (both SIL Open Font
    License, bundled from @fontsource-variable). */
 @import "@fontsource-variable/source-serif-4/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 
+/* The palette: navy #0f1c38, deep teal #0b4352, teal #157a7a, orange #fa932c. The rest are
+   tints of these. Orange is for shapes, and for buttons with navy text: as text on a light
+   page it is too faint to read. */
+:root {
+  --navy: #0f1c38;
+  --deep: #0b4352;
+  --teal: #157a7a;
+  --orange: #fa932c;
+  --orange-hover: #ffab57;
+  --white: #ffffff;
+}
 :root,
 [data-theme="light"] {
-  --paper: #faf6f1;
-  --raised: #fffdfa;
-  --ink: #1d1410;
-  --text: #4a403a;
-  --muted: #7a706a;
-  --rule: #e7dfd5;
-  --chip: #eee7de;
-  --chip-hover: #e5ddd2;
-  --tile: #ece3d6;
-  --accent: #e3553e;
-  --link: #a93b27;
-  --on-ink: #faf6f1;
-  --ink-hover: #3a2c25;
-  --bar: rgba(250, 246, 241, 0.92);
+  --paper: #f8fbfb;
+  --side-paper: var(--navy);
+  --ink: var(--navy);
+  --text: #37455c;
+  --muted: #5b687c;
+  --rule: #d8e3e5;
+  --chip: #e3eeee;
+  --chip-hover: #d2e4e4;
+  --accent: var(--orange);
+  --link: var(--teal);
+  --focus: var(--teal);
+  --button: var(--teal);
+  --button-ink: var(--white);
+  --button-hover: var(--deep);
+  --dot: var(--deep);
+  --bar: rgba(248, 251, 251, 0.94);
   color-scheme: light;
 }
+/* on a dark ground: the dark theme, and the sidebar and the game band in both */
+[data-theme="dark"],
+.side,
+.game {
+  --ink: var(--white);
+  --text: #d0dbe4;
+  --muted: #a9b9c6;
+  --rule: rgba(255, 255, 255, 0.16);
+  --chip: rgba(255, 255, 255, 0.12);
+  --chip-hover: rgba(255, 255, 255, 0.2);
+  --link: #7fd0cb;
+  --focus: var(--orange);
+}
 [data-theme="dark"] {
-  --paper: #141110;
-  --raised: #1c1816;
-  --ink: #f4ede5;
-  --text: #cdc3ba;
-  --muted: #9c928a;
-  --rule: #2e2825;
-  --chip: #262120;
-  --chip-hover: #322b29;
-  --tile: #2a2320;
-  --accent: #f0735c;
-  --link: #f39a85;
-  --on-ink: #141110;
-  --ink-hover: #ffffff;
-  --bar: rgba(20, 17, 16, 0.92);
+  --paper: var(--navy);
+  --side-paper: var(--deep);
+  --dot: var(--teal);
+  --bar: rgba(15, 28, 56, 0.94);
   color-scheme: dark;
+}
+.side,
+.game {
+  --button: var(--orange);
+  --button-ink: var(--navy);
+  --button-hover: var(--orange-hover);
 }
 :root {
   --serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
@@ -97,7 +119,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -114,8 +136,8 @@ a:hover {
   top: -4rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--navy);
+  color: var(--white);
 }
 .skip:focus {
   top: 1rem;
@@ -155,7 +177,8 @@ a:hover {
   justify-content: space-between;
   gap: 2rem;
   padding: 2.25rem 1.75rem 1.75rem;
-  border-right: 1px solid var(--rule);
+  background: var(--side-paper);
+  color: var(--text);
 }
 
 .avatar {
@@ -164,7 +187,7 @@ a:hover {
   width: 6rem;
   height: 6rem;
   overflow: hidden;
-  background: var(--tile);
+  background: var(--teal);
   border-radius: 3px;
 }
 .avatar .sprite {
@@ -274,12 +297,12 @@ a:hover {
   color: var(--ink);
 }
 .button.primary {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--button);
+  color: var(--button-ink);
 }
 .button.primary:hover {
-  background: var(--ink-hover);
-  color: var(--on-ink);
+  background: var(--button-hover);
+  color: var(--button-ink);
 }
 .button.square {
   width: 2.75rem;
@@ -312,7 +335,7 @@ a:hover {
 .bar-home {
   display: inline-flex;
   justify-self: start;
-  color: var(--accent);
+  color: var(--link);
 }
 .bar-home .icon {
   width: 1.5rem;
@@ -387,7 +410,7 @@ main > .hero {
   width: 320px;
   height: 220px;
   margin: 0 auto 1.75rem;
-  color: var(--accent);
+  color: var(--link);
 }
 .hero-art svg {
   display: block;
@@ -396,7 +419,7 @@ main > .hero {
   fill: var(--paper);
 }
 .hero-art .fill {
-  fill: currentColor;
+  fill: var(--accent);
 }
 .hero-art .sprite {
   position: absolute;
@@ -556,6 +579,12 @@ main > .hero {
 
 /* --- the game ---------------------------------------------------------------------- */
 main > .game {
+  margin: 0.5rem 0 3.5rem;
+  padding: 1.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--deep);
+  color: var(--text);
   display: grid;
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   gap: 1.75rem;
@@ -610,7 +639,7 @@ h3.minor {
   font-size: 0.875rem;
 }
 .work-figure b {
-  color: var(--accent);
+  color: var(--link);
   font-family: var(--serif);
   font-size: 1.15rem;
   font-weight: 500;
@@ -774,8 +803,8 @@ h3.minor {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--dot);
+  color: var(--white);
 }
 .step {
   padding-top: 0.2rem;
@@ -867,8 +896,6 @@ h3.minor {
     overflow: visible;
     gap: 1.5rem;
     padding: 1.75rem var(--pad);
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
   }
   .side-top {
     display: grid;
