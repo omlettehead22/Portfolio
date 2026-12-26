@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{owner}}, battery and energy engineer</title>
     <meta name="description" content="{{about_summary}}" />
-    <meta name="theme-color" content="#0f1c38" />
+    <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <!-- Links shared before the game moved to /play/ (#packtherm, #beat-the-optimiser,
@@ -200,7 +200,7 @@
         function show() {
           var dark = root.getAttribute("data-theme") === "dark";
           b.setAttribute("aria-pressed", String(dark));
-          meta.setAttribute("content", dark ? "#0b4352" : "#0f1c38");
+          meta.setAttribute("content", dark ? "#0b4352" : "#000000");
         }
         show();
         b.addEventListener("click", function () {

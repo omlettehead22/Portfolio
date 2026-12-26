@@ -6,28 +6,28 @@
 @import "@fontsource-variable/source-serif-4/wght.css";
 @import "@fontsource-variable/inter/wght.css";
 
-/* The palette: navy #0f1c38, deep teal #0b4352, teal #157a7a, orange #fa932c. The rest are
-   tints of these. Orange is for shapes, and for buttons with navy text: as text on a light
+/* The palette: black, deep teal #0b4352, teal #157a7a, olive green #8b9a34. The rest are
+   tints of these. Olive is for shapes, and for buttons with black text: as text on a light
    page it is too faint to read. */
 :root {
-  --navy: #0f1c38;
+  --black: #000000;
   --deep: #0b4352;
   --teal: #157a7a;
-  --orange: #fa932c;
-  --orange-hover: #ffab57;
+  --olive: #8b9a34;
+  --olive-hover: #a3b34a;
   --white: #ffffff;
 }
 :root,
 [data-theme="light"] {
   --paper: #f8fbfb;
-  --side-paper: var(--navy);
-  --ink: var(--navy);
-  --text: #37455c;
-  --muted: #5b687c;
+  --side-paper: var(--black);
+  --ink: var(--black);
+  --text: #3c4646;
+  --muted: #5c6969;
   --rule: #d8e3e5;
   --chip: #e3eeee;
   --chip-hover: #d2e4e4;
-  --accent: var(--orange);
+  --accent: var(--olive);
   --link: var(--teal);
   --focus: var(--teal);
   --button: var(--teal);
@@ -42,26 +42,26 @@
 .side,
 .game {
   --ink: var(--white);
-  --text: #d0dbe4;
-  --muted: #a9b9c6;
+  --text: #d5dddd;
+  --muted: #adbaba;
   --rule: rgba(255, 255, 255, 0.16);
   --chip: rgba(255, 255, 255, 0.12);
   --chip-hover: rgba(255, 255, 255, 0.2);
   --link: #7fd0cb;
-  --focus: var(--orange);
+  --focus: var(--olive);
 }
 [data-theme="dark"] {
-  --paper: var(--navy);
+  --paper: var(--black);
   --side-paper: var(--deep);
   --dot: var(--teal);
-  --bar: rgba(15, 28, 56, 0.94);
+  --bar: rgba(0, 0, 0, 0.94);
   color-scheme: dark;
 }
 .side,
 .game {
-  --button: var(--orange);
-  --button-ink: var(--navy);
-  --button-hover: var(--orange-hover);
+  --button: var(--olive);
+  --button-ink: var(--black);
+  --button-hover: var(--olive-hover);
 }
 :root {
   --serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
@@ -136,7 +136,7 @@ a:hover {
   top: -4rem;
   z-index: 10;
   padding: 0.5rem 1rem;
-  background: var(--navy);
+  background: var(--black);
   color: var(--white);
 }
 .skip:focus {
