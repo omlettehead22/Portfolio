@@ -10,9 +10,9 @@
     "x": 110,
     "sprite": "home_base",
     "title": "About me",
-    "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
+    "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.", "workRights": "UK Graduate visa until 23 December 2028: no sponsorship needed",
       "headline": "Battery and energy engineer",
-    "facts": ["Based in the UK", "UK Graduate visa until 23 December 2028: no sponsorship needed", "Open to roles in Europe and the US", "MSc Renewable Energy, Cranfield University"],
+    "facts": ["Based in the UK", "Open to roles in Europe and the US", "MSc Renewable Energy, Cranfield University"],
     "intro": "I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "summary": "Mechanical engineer with an MSc in Renewable Energy from Cranfield University. I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "results": [
@@ -293,12 +293,14 @@
       "sprite": "cafe",
       "kind": "story",
       "title": "My story and CV",
-      "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.",
+      "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.", "workRights": "UK Graduate visa until 23 December 2028: no sponsorship needed",
       "summary": "An energy-management elective in my third year at BITS Pilani led to a project on thermal energy storage in micro-beads, which became my first conference paper. That took me to Cranfield for an MSc in Renewable Energy, and towards battery and energy storage, where I want to build things that make clean energy work.",
       "results": [
+        "Summer Intern, I-Care Foundation: built the front-end UI and content system for an online learning platform used by 200+ students and educators (2022)",
         "BE (Hons) Mechanical Engineering, BITS Pilani Hyderabad (2024)",
         "First conference paper, on micro-bead thermal storage",
-        "MSc Renewable Energy, Cranfield University, with merit (2026)"
+        "MSc Renewable Energy, Cranfield University, with merit (2026)",
+        "Store Operations Customer Assistant (seasonal), Marks & Spencer, London: deliveries, stock and helping customers during peak Christmas trading (2026)"
       ],
       "tools": [
         "Python (NumPy, SciPy, pandas)",
@@ -331,7 +333,7 @@
       "sprite": "post_office",
       "kind": "contact",
       "title": "Get in touch",
-      "summary": "Hiring for energy storage, flexibility or energy-systems roles? I'd love to hear from you.",
+      "summary": "Hiring for energy storage, flexibility or energy-systems roles? I'd love to hear from you. I have a UK Graduate visa until 23 December 2028, so no sponsorship is needed.",
       "results": [],
       "tools": [],
       "links": [
