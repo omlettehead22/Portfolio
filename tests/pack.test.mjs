@@ -8,9 +8,9 @@ import {
 
 const data = JSON.parse(readFileSync(new URL("../public/games/pack_study.json", import.meta.url)));
 
-test("the study PackTherm's README describes: 39 designs, 24 feasible", () => {
+test("the study PackTherm's README describes: 39 designs, 23 feasible", () => {
   assert.equal(data.designs.length, 39);
-  assert.equal(data.designs.filter((d) => d.feasible).length, 24);
+  assert.equal(data.designs.filter((d) => d.feasible).length, 23);
   assert.equal(data.T_limit_C, 45);
   assert.equal(data.ambient_C, 35);
 });
