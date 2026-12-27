@@ -40,7 +40,7 @@
            comes first on a narrow one. Filled in from public/projects.json. -->
       <aside class="side" aria-label="Profile">
         <div class="side-top">
-          <a class="avatar" href="{{base}}play/" title="The scientist from the portfolio game"><span class="sprite" aria-hidden="true"></span><span class="visually-hidden">Play the portfolio game</span></a>
+          <span class="monogram" aria-hidden="true">KR</span>
           <div class="side-who">
             <p class="side-name">{{owner}}</p>
             <p class="side-role">{{headline}}</p>
@@ -76,17 +76,16 @@
 
         <main id="main">
           <section class="hero" id="about-me" aria-labelledby="name">
-            <!-- The game's scientist in a line drawing of what the work is about -->
+            <!-- A line drawing of what the work is about: battery cells on a cold plate, and the energy around them -->
             <div class="hero-art" aria-hidden="true">
               <svg viewBox="0 0 320 220" width="320" height="220" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <ellipse cx="160" cy="120" rx="146" ry="42" transform="rotate(-12 160 120)" />
                 <ellipse cx="160" cy="120" rx="118" ry="62" transform="rotate(18 160 120)" />
                 <g><path d="M44 206l1.5-40h-3z" /><circle cx="44" cy="164" r="2.4" /><path class="fill" stroke="none" d="M44 161.6c-1.8-6-1.6-13 0-19.6 1.2 6.6 1.4 13.6 0 19.6zM46.1 165.2c4.7 4.3 9.5 9.5 12.9 15.4-5.4-4.3-10.3-9.2-12.9-15.4zM41.9 165.2c-2.6 6.2-7.5 11.1-12.9 15.4 3.4-5.9 8.2-11.1 12.9-15.4z" /></g>
-                <path class="fill" d="M268 200c-2.5-2.6-6.5 0-4.2 3.2l4.2 4.3 4.2-4.3c2.3-3.2-1.7-5.8-4.2-3.2z" stroke="none" />
                 <path class="fill" d="M226 14l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" stroke="none" />
                 <path class="fill" d="M98 200l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" stroke="none" />
               </svg>
-              <span class="sprite"></span>
+              <svg class="hero-core" viewBox="0 0 96 120" width="96" height="120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect class="body" x="3" y="96" width="90" height="17" rx="4" /><path class="coolant" d="M10 104.5h76" /><path class="body" d="M8 28.4V91.6a13.0 4.4 0 0 0 26 0V28.4" /><path class="charge" d="M11.5 56.8V90.6a9.5 3.4 0 0 0 19.0 0V56.8a9.5 3.4 0 0 1 -19.0 0z" /><ellipse class="body" cx="21.0" cy="28.4" rx="13.0" ry="4.4" /><path class="body" d="M16.0 27.9v-4a5 1.8 0 0 1 10 0v4a5 1.8 0 0 1 -10 0z" /><path class="body" d="M62 28.4V91.6a13.0 4.4 0 0 0 26 0V28.4" /><path class="charge" d="M65.5 56.8V90.6a9.5 3.4 0 0 0 19.0 0V56.8a9.5 3.4 0 0 1 -19.0 0z" /><ellipse class="body" cx="75.0" cy="28.4" rx="13.0" ry="4.4" /><path class="body" d="M70.0 27.9v-4a5 1.8 0 0 1 10 0v4a5 1.8 0 0 1 -10 0z" /><path class="body" d="M33 23.1V94.9a15.0 5.1 0 0 0 30 0V23.1" /><path class="charge" d="M36.5 41.0V93.9a11.5 4.1 0 0 0 23.0 0V41.0a11.5 4.1 0 0 1 -23.0 0z" /><ellipse class="body" cx="48.0" cy="23.1" rx="15.0" ry="5.1" /><path class="body" d="M43.0 22.6v-4a5 1.8 0 0 1 10 0v4a5 1.8 0 0 1 -10 0z" /></svg>
               <!-- each rides one of the two orbits: src/landing.css, "orbiting circles" -->
               <span class="orbiter battery"><svg viewBox="15 63 36 28" width="36" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="64" width="34" height="26" rx="6" /><rect x="23" y="71" width="17" height="12" rx="2" /><path d="M43 75v4" /><rect class="fill" x="25.5" y="73.5" width="4" height="7" rx="0.5" stroke="none" /><rect class="fill" x="31" y="73.5" width="4" height="7" rx="0.5" stroke="none" /></svg></span>
               <span class="orbiter bolt"><svg viewBox="257 29 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="258" y="30" width="28" height="28" rx="6" /><path class="fill" d="M274 35l-8 11h6l-2 8 8-11h-6z" stroke="none" /></svg></span>

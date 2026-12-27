@@ -154,14 +154,6 @@ a:hover {
   white-space: nowrap;
 }
 
-/* the game's scientist: the idle frame of character.png at a whole-number scale */
-.sprite {
-  display: block;
-  image-rendering: pixelated;
-  background-image: url("/assets/character.png");
-  background-repeat: no-repeat;
-}
-
 .layout {
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr);
@@ -183,23 +175,17 @@ a:hover {
   color: var(--text);
 }
 
-.avatar {
-  position: relative;
-  display: block;
-  width: 6rem;
-  height: 6rem;
-  overflow: hidden;
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 4px;
   background: var(--teal);
-  border-radius: 3px;
-}
-.avatar .sprite {
-  position: absolute;
-  left: 16px;
-  bottom: 0;
-  width: 64px;
-  height: 80px;
-  background-position: -16px -16px;
-  background-size: 1632px 96px;
+  color: var(--white);
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: 1;
 }
 
 .side-who {
@@ -423,21 +409,27 @@ main > .hero {
 .hero-art .fill {
   fill: var(--accent);
 }
-.hero-art .sprite {
+.hero-core {
   position: absolute;
   left: 112px;
-  top: 46px;
-  width: 96px;
-  height: 120px;
-  background-position: -24px -24px;
-  background-size: 2448px 144px;
-}
-.hero-art .sprite {
+  top: 56px;
   z-index: 2;
+}
+.hero-core .body {
+  fill: var(--paper);
+}
+.hero-core .charge {
+  fill: var(--accent);
+  stroke: none;
+}
+.hero-core .coolant {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 5 7;
 }
 /* Orbiting circles, after Magic UI's component of that name (21st.dev, id 1411), on this
    drawing's two tilted orbits. Each path starts at its left end and goes over the top first,
-   so for the first half the badge is behind the scientist and for the second in front.
+   so for the first half the badge is behind the cells and for the second in front.
    --at is where on the orbit it starts, and where it stays with reduce motion. */
 .orbiter {
   position: absolute;
@@ -970,12 +962,5 @@ h3.minor {
 @media (max-width: 380px) {
   :root {
     --pad: 1rem;
-  }
-  .avatar {
-    width: 5rem;
-    height: 5rem;
-  }
-  .avatar .sprite {
-    left: 8px;
   }
 }
