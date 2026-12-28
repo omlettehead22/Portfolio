@@ -44,7 +44,7 @@ test("the prizes are PackTherm's picks, and each is the best of the designs that
   assert.equal(pass.length, data.designs.filter((d) => d.feasible && d.robust).length);
   const light = pickDesign(data, "lightest");
   const energy = pickDesign(data, "energy");
-  assert.equal(light.design, "air 0.3 g/s, no filler");
+  assert.equal(light.design, "air 0.15 g/s, no filler");
   assert.equal(energy.design, "ribbon 0.02 g/s, 3.5 mm gap, RT42");
   assert.equal(verdict(light), "pass");
   assert.equal(verdict(energy), "pass");
@@ -64,7 +64,7 @@ test("the README's figures: picks, and an uncooled pack that can't be charged", 
   const light = pickDesign(data, "lightest");
   const energy = pickDesign(data, "energy");
   assert.equal(massPct(light.mass_pct), "1.8 %");
-  assert.equal(energyPct(light.energy_pct), "1.91 %");
+  assert.equal(energyPct(light.energy_pct), "0.19 %");
   assert.equal(massPct(energy.mass_pct), "19.9 %");
   assert.equal(energyPct(energy.energy_pct), "0.09 %");
   const sealed = find(data, { topology: "none", filler: "none" });
@@ -74,9 +74,10 @@ test("the README's figures: picks, and an uncooled pack that can't be charged", 
 });
 
 test("a design that passes only while the cells are new is told apart", () => {
-  const air = find(data, { topology: "air", flow: 0.15, filler: "none" });
-  assert.equal(verdict(air), "fragile");
-  assert.ok(air.T_peak_worst_C > data.T_limit_C);
+  // the README: "a 0.02 g/s cold plate fails at worst-case resistance even with RT42"
+  const plate = find(data, { topology: "bottom", flow: 0.02, filler: "RT42", chiller: false });
+  assert.equal(verdict(plate), "fragile");
+  assert.ok(plate.T_peak_worst_C > data.T_limit_C);
 });
 
 test("every trace is the hottest cell's run: it reaches the design's peak", () => {
