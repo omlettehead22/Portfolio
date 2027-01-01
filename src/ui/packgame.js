@@ -238,7 +238,7 @@ export function setupPackGame({ onOpen, onClose }) {
       ribbon: "A thin channel of coolant winds along the cells' sides.",
     }[choice.topology];
     show(
-      para(`A 61 kWh pack drives at 130 km/h from 90 % to 10 % charge on a ${d.ambient_C} °C day, then rapid-charges to 80 %. To pass, its hottest cell must stay under ${d.T_limit_C} °C, no cell may run more than 5 K hotter in one part than another, the charger must be able to charge it, and it must be ready to go again (cooled down, any wax frozen) within 3 hours.`),
+      para(`A 61 kWh pack drives at 130 km/h from 90% to 10% charge on a ${d.ambient_C} °C day, then rapid-charges to 80%. To pass, its hottest cell must stay under ${d.T_limit_C} °C, no cell may run more than 5 K hotter in one part than another, the charger must be able to charge it, and it must be ready to go again (cooled down, any wax frozen) within 3 hours.`),
       group("Cooling", COOLING.map((c) => seg(c.name, choice.topology === c.id, () => pickTo({ topology: c.id }, `[data-cool="${c.id}"]`), false, { "data-cool": c.id })), coolNote),
       group("Flow per cell",
         o.flows.length ? o.flows.map((f) => seg(`${f} g/s`, choice.flow === f, () => pickTo({ flow: f }, `[data-flow="${f}"]`), false, { "data-flow": f })) : [seg("None", true, null, true)],
@@ -345,7 +345,7 @@ export function setupPackGame({ onOpen, onClose }) {
     if (v === "fragile") {
       heading("Keep the pack cool · result", "It passes, but only just");
       return show(line,
-        para("It passes with new cells. But PackTherm checks the best trade-offs again as an aged pack, with each cell's resistance at its datasheet's maximum plus 20 % for ageing, and then ",
+        para("It passes with new cells. But PackTherm checks the best trade-offs again as an aged pack, with each cell's resistance at its datasheet's maximum plus 20% for ageing, and then ",
           design.T_peak_worst_C != null ? ["its hottest cell reaches ", b(degC(design.T_peak_worst_C)), "."] : "it fails.",
           " A design that only passes while the cells are new isn't one to build, so it can't win a prize."),
         h("p", { class: "pk-tip" }, b("Tip: "), "a little more cooling gives it the margin."),

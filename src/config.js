@@ -34,7 +34,7 @@ export const VIEW = {
 };
 
 export const WORLD = {
-  width: 6120,  // the finished buildings first (to x = 2600), then those still being fitted out: about thirteen screens
+  width: 6120,  // the finished buildings first (to x = 2850), then those still being fitted out: about thirteen screens
   groundY: 238, // y of the surface the player walks on
   startX: 170,  // where a first-time visitor appears (outside the welcome hall, by its door)
   skyRows: 66,  // height of the sky above the horizon line in the background art
@@ -260,16 +260,12 @@ export const SCENERY = [
   { x: 2513, atlas: "equipment", sprite: "picnic_table_s" },
   { x: 2553, sprite: "pine", scale: 2, back: true },
   { x: 2593, sprite: "lamp", scale: 2, glow: true },
-  // --- still being fitted out --------------------------------------------------
-  // the PCM lab: a sign and a cone
-  { x: 2658, atlas: "equipment", sprite: "gravel_s" }, // the PCM lab's building site
-  { x: 2694, atlas: "hoardings", sprite: "sign" },
-  { x: 2800, atlas: "hoardings", sprite: "cone" },
-  // a small turbine on the lawn
+  // the EV hub (Cabin Comfort), then a small turbine on the lawn
   { x: 2824, sprite: "flowers" },
   { x: 2848, turbine: "small", scale: 2, back: true },
   { x: 2898, sprite: "lamp", scale: 2, glow: true },
   { x: 2933, sprite: "bush" },
+  // --- still being fitted out --------------------------------------------------
   // the cold store, and a substation by the hydrogen plant
   { x: 3012, atlas: "hoardings", sprite: "cone" },
   { x: 3098, atlas: "equipment", sprite: "heat_pump_s" }, // the cold store's heat pump
@@ -320,9 +316,11 @@ export const SCENERY = [
   { x: 5631, sprite: "lamp", scale: 2, glow: true },
   { x: 5670, sprite: "crates", platform: [[0, 28, 43], [10, 0, 23]] },
   { x: 5710, atlas: "equipment", sprite: "wrapped_pallet_s" },
-  { x: 5930, atlas: "hoardings", sprite: "cone" }, // the EV hub
+  { x: 5750, atlas: "equipment", sprite: "gravel_s" }, // the PCM lab's building site, a sign and a cone
+  { x: 5786, atlas: "hoardings", sprite: "sign" },
+  { x: 5892, atlas: "hoardings", sprite: "cone" },
   { x: 5960, atlas: "equipment", sprite: "inverter_s" },
-  { x: 6040, atlas: "equipment", sprite: "bess" }, // a battery container beside the chargers
+  { x: 6040, atlas: "equipment", sprite: "bess" }, // a battery container at the street's end
   { x: 6001, sprite: "flowers" },
 ];
 
@@ -363,7 +361,7 @@ export const NPCS = [
     walk: { from: 2658, to: 2808, speed: 15 },
     play: [0, 1, 2, 3, 4, 5],
     fps: 4.5,
-    say: "Back down the street, at the solar hut: the Agile Flex Optimiser. It plans EV and home-battery charging around real Octopus Agile prices.",
+    say: "Cold out? Heating an electric car's cabin costs real miles. Cabin Comfort, here at the EV hub, works out how many, and how many reusing the air gives back.",
   },
   {
     // his sheet has no real walk (the feet hardly move between frames), so he
@@ -434,7 +432,7 @@ export const NPCS = [
   // gesture (pointing the way, holding out a cup, typing), and that gesture
   // while they talk to you
   {
-    x: 2628,
+    x: 2876,
     sheet: "guide",
     play: [[0, 2600], [2, 1500]],
     talkFrame: 2,

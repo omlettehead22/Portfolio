@@ -342,7 +342,8 @@ function projectsHtml() {
           .replace("{{contact_buttons}}", contactButtons(about?.links, base))
           .replaceAll("{{headline}}", esc(about?.headline ?? ""))
           .replace("{{facts}}", sideFacts([about?.facts?.[0], about?.workRights, ...(about?.facts ?? []).slice(1)].filter(Boolean)))
-          .replace("{{bio}}", shown(about?.role) ? esc(about.role) : "")
+          // the first sentence: where I am and where I could go are in the facts below it
+          .replace("{{bio}}", shown(about?.role) ? esc(about.role.match(/^.*?\.(?=\s|$)/)?.[0] ?? about.role) : "")
           .replace("{{intro}}", esc(shown(about?.intro) ? about.intro : about?.summary ?? site.tagline))
           // About's summary less the sentence the hero already shows
           .replace("{{about_rest}}", ((t) => (t ? `<p>${esc(t)}</p>` : ""))(shown(about?.summary) ? about.summary.replace(shown(about?.intro) ? about.intro : "\u0000", "").trim() : ""))
