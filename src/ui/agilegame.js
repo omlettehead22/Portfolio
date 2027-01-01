@@ -184,7 +184,7 @@ export function setupAgileGame({ onOpen, onClose }) {
         title: "What this does in real life",
         body: () => [
           para("Smart chargers and apps already do this: you say when you need the car, and software picks the cheap half-hours for you."),
-          para(`That's what my Agile Flex Optimiser does, over a whole year of real prices and with a home battery as well. It cut the household's bill by 40 % (£3,591 to £2,142) and moved 3,055 kWh out of the 16:00 to 19:00 peak, when the grid is at its busiest. The household's emissions fell by 22 %.`),
+          para(`That's what my Agile Flex Optimiser does, over a whole year of real prices and with a home battery as well. It cut the household's bill by 40% (£3,591 to £2,142) and moved 3,055 kWh out of the 16:00 to 19:00 peak, when the grid is at its busiest. The household's emissions fell by 22%.`),
         ],
       },
     ];
@@ -373,7 +373,7 @@ export function setupAgileGame({ onOpen, onClose }) {
     const ok = carDone && r.endsFull;
     show(
       para("The car still needs 30 kWh by 07:30 (it's out from 07:30 to 18:00). Tap the battery row to cycle each half-hour: ▲ charge, ▼ power the house and car, or idle. The battery starts full and must end full."),
-      h("p", { class: "ag-source" }, `Agile Octopus, London · ${d.label} · the optimiser's typical household · battery 90 % round trip`),
+      h("p", { class: "ag-source" }, `Agile Octopus, London · ${d.label} · the optimiser's typical household · battery 90% round trip`),
       h("div", { class: "ag-scroll" },
         h("div", { class: "ag-grid2", style: `--above:${above}px;--below:${below}px` },
           h("div", { class: "ag-rowlabels" }, h("span", { class: "price" }, "Price"), h("span", {}, "Car"), h("span", {}, "Battery"), h("span", { class: "soc" }, "Battery level")),

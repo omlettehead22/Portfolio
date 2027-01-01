@@ -127,7 +127,8 @@ export function setupModal({ onOpen, onClose, onGame }) {
     fillList($("pm-tools"), (project.tools ?? []).filter(shown), (text) => text);
     fillList($("pm-links"), (project.links ?? []).filter(isReal), (link) => {
       const a = document.createElement("a");
-      a.href = link.url;
+      // the site's own files (cv/…, cabin/…) are beside the landing page, not under play/
+      a.href = new URL(link.url, new URL(BASE, location.href)).href;
       const icon = new Image(20, 20);
       icon.src = `${BASE}assets/ui/link.png`;
       icon.alt = "";

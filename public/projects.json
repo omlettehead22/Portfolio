@@ -71,7 +71,7 @@
       "summary": "PackTherm helps a battery engineer choose how to cool a battery pack, of cylindrical, pouch or prismatic cells: air, a cold plate, a side ribbon or fin plates, with or without phase-change material or a chiller. Give it a cell, a duty and your limits; it simulates every combination in a packed module and shows which designs pass, what they add in mass and what they cost to run, in under a minute in fast mode.",
       "results": [
         "Checked against measured data on eight commercial cells (five cylindrical, three flat): 48 blind tests on a Panasonic 18650 from 25 °C down to −20 °C, to a median surface-temperature error of 0.65 K, and the LG M50's core temperature, measured inside the cell, to 0.7–1.4 K.",
-        "On a 61 kWh LG M50 pack on a 35 °C motorway trip and rapid charge: 39 cooling designs, 23 feasible. No design that wins a pick costs much to run: air at 0.15 g/s uses 0.19 % of the energy moved, the ribbons 0.09–0.14 %. An uncooled pack reaches 56 °C on the motorway alone and then stays too hot to take its charge.",
+        "On a 61 kWh LG M50 pack on a 35 °C motorway trip and rapid charge: 39 cooling designs, 23 feasible. None of the recommended designs costs much to run: air at 0.15 g/s uses 0.19% of the energy moved, and the side ribbons 0.09–0.14%. An uncooled pack reaches 56 °C on the motorway alone and then stays too hot to take its charge.",
         "Fits a cell model to test data: cells fitted from public data and checked on tests they never saw (74 on an LG HG2, to a median voltage error of 27.1 mV; 82 on a Samsung 30T, to 25.6 mV), and a cold-weather fix that took an LFP cell's −12 °C error from about 100 mV to 23–35 mV.",
         "Runs in the visitor's browser (Python in WebAssembly through Pyodide), and as a command-line tool, a Python library and an HTTP API, with over 300 tests in CI."
       ],
@@ -108,12 +108,12 @@
       "x": 800,
       "sprite": "wind_solar_hub",
       "title": "Agile Flex Optimiser",
-      "figure": { "value": "−40 %", "label": "on a household's annual electricity bill, on 12 months of real Agile prices" },
+      "figure": { "value": "−40%", "label": "on a household's annual electricity bill, on 12 months of real Agile prices" },
       "summary": "An optimiser that schedules a household's EV charging and home battery against 12 months of real Octopus Agile prices.",
       "results": [
-        "Annual electricity bill cut from £3,591 to £2,142 (−40 %) against charging on arrival with no battery.",
-        "3,055 kWh moved out of the 16:00–19:00 peak, and emissions down 22 %.",
-        "Keeps 92 % of the saving when it plans on a price forecast instead of the real prices."
+        "Annual electricity bill cut from £3,591 to £2,142 (−40%) against charging on arrival with no battery.",
+        "3,055 kWh moved out of the 16:00–19:00 peak, and emissions down 22%.",
+        "Keeps 92% of the saving when it plans on a price forecast instead of the real prices."
       ],
       "tools": [
         "Python",
@@ -124,7 +124,7 @@
       ],
       "links": [
         {
-          "label": "Off-peak live demo",
+          "label": "Try the live demo (Off-peak)",
           "url": "https://agile-flex-offpeak.onrender.com"
         },
         {
@@ -146,9 +146,9 @@
       "role": "Independent case study from public data",
       "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
       "results": [
-        "On its dated 43.5 MVA supply the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
+        "On its 43.5 MVA supply, the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
         "Phase 3 (about 71 MW of IT) needs 72.5–79 MVA: more than the campus circuits' 46 MVA N-1 capacity and the room left at Harlow West Grid. That is a grid problem, not a storage problem.",
-        "At full nameplate, one more MW of grid capacity saves Phase 2 £157k a year by removing the battery: roughly the most worth paying for each extra MW. Modelled hour by hour over a full year on 20 years of weather, and cross-checked in Pyomo to 0.0%."
+        "At full nameplate load, one more MW of grid capacity would save Phase 2 £157k a year by removing the need for a battery, which is roughly the most it is worth paying for. Modelled hour by hour over a full year, on 20 years of weather, and cross-checked in Pyomo to 0.0%."
       ],
       "tools": [
         "Python",
@@ -363,16 +363,15 @@
       "title": "Cabin Comfort",
       "figure": {
         "value": "119 to 75",
-        "label": "miles of city range at 0 °C once a plain electric heater is on, calculated for a BMW i3-sized battery"
+        "label": "miles of city range when a plain electric heater runs at 0 °C, calculated for a BMW i3-sized battery"
       },
       "role": "Side project, in progress",
-      "summary": "Heating and cooling the cabin eats into an electric car's range. This project works out how much, and how much comes back if the car reuses its cabin air without letting CO2 build up or the windows mist. The model is in Python and is checked against nine real electric cars. It rebuilds my 2024 undergraduate thesis and is still in progress.",
+      "summary": "Heating and cooling the cabin eats into an electric car's range. This project works out how much, and how much comes back if the car reuses its cabin air without letting CO2 build up or the windows mist. The model is in Python and is checked against nine real electric cars. It is a rebuild of my 2024 undergraduate thesis, and still in progress.",
       "results": [
-        "At 0 °C, for a driver alone, heating cuts city range from about 119 miles to 75 with a plain electric heater, or 96 with a heat pump. At 35 °C and sunny, cooling cuts it to about 91.",
-        "Reusing cabin air gives back about 7 of those winter miles with a plain heater, or 4 with a heat pump, with CO2 at or below 1000 ppm and the car working the flap itself. A driver pressing the button every ten minutes gets less.",
-        "Most pass marks were set before seeing the result, and the failures are kept in. Passed: heater energy over 23 cold-start trips (16 % error against a 20 % mark), and the heating saved at 50 % recirculation (15 % calculated, 17 % measured on a Chevrolet Bolt). More have failed than passed so far, such as the heating power of a car the model had not seen, 47 % out.",
-        "An earlier version put the heating saved by full recirculation at 43 %. Two real vehicles measured 25–30 %, so the model was corrected to match them. The direction is solid; the exact percentages are not yet.",
-        "Two one-page tools so far: a planner for how long to leave recirculation on, given CO2 and window misting, and a calculator for what any setting costs in range."
+        "At 0 °C, for a driver alone, heating cuts city range from about 119 miles to 75 with a plain electric heater, or to 96 with a heat pump. At 35 °C and sunny, cooling cuts it to about 91.",
+        "Recirculating cabin air gives back about 7 of those winter miles with a plain heater, or 4 with a heat pump, while CO2 stays at or below 1000 ppm. That takes a car that works the flap by itself; a driver pressing the button every ten minutes gets less.",
+        "Tested against real cars, with most pass marks set beforehand and every failure kept in. More checks have failed than passed so far: heater energy over 23 cold-start trips passed (16% error, 20% allowed), but the heating power of a car the model had not seen was 47% out.",
+        "An earlier version put the heating saved by full recirculation at 43%. Two real vehicles measured 25–30%, so the model was corrected. At 50% recirculation it now gives 15%, against 17% measured on a Chevrolet Bolt. The direction is solid; the exact percentages are not yet."
       ],
       "tools": [
         "Python",
@@ -385,6 +384,14 @@
         "JavaScript"
       ],
       "links": [
+        {
+          "label": "Try the recirculation planner",
+          "url": "cabin/planner.html"
+        },
+        {
+          "label": "Try the range calculator",
+          "url": "cabin/calculator.html"
+        },
         {
           "label": "Data: BMW i3 trips, TU Munich (CC BY 4.0)",
           "url": "https://doi.org/10.21227/6jr9-5235"

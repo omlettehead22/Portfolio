@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cabin comfort calculator</title>
+<meta name="description" content="Interactive calculator showing what heating or cooling a small electric car costs in driving range. Set the weather, passengers, thermostat and share of recirculated air; a cutaway car shows where heat goes, with CO2, comfort and window fogging. Road-sign look, blue for winter and yellow for summer.">
+<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}.back{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:10px;font-weight:600}.back a{color:inherit;display:inline-flex;align-items:center;min-height:32px}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#101418,#f3f4f5);--soft:light-dark(#565e66,#b3bac1);--line:light-dark(#c9ced3,#454b52);--field:#00539f;--on:#fff;--acc:#d8232a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.summer{--field:#ffcf0d;--on:#14120a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:800}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="in back" aria-label="Site"><a href="../#work-cabin-comfort">Back to the portfolio</a><a href="planner.html">How long should I recirculate?</a></nav>
+<style>
+.sign{background:var(--field);color:var(--on);transition:background .25s}
+.sign .in{padding-block:22px 18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;max-width:15em;text-wrap:balance}
+#miles{font-size:clamp(56px,9vw,96px);line-height:.9;font-weight:800}
+.unit{font-size:18px;font-weight:600}
+.sign svg{display:block;width:100%;height:auto;max-height:400px;margin-top:6px}
+svg text{font:600 21px Overpass,Arial,sans-serif;fill:var(--on)}
+@media(max-width:600px){svg text{font-size:35px}}
+#said{font-size:18px;font-weight:600;max-width:62ch;min-height:3em}
+</style>
+<header class="sign"><div class="in">
+ <div class="top"><h1>What does comfort cost your range?</h1>
+  <div><span id="miles">0</span> <span class="unit">miles <span id="where"></span></span></div></div>
+ <svg viewBox="0 0 900 380" role="img" aria-label="Cutaway of a car showing heat flowing through the walls, with fresh air and from the sun">
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs>
+  <path d="M0 338H900" stroke="var(--on)" stroke-width="4"/>
+  <path d="M232 292V212Q236 190 262 184L330 172 404 104Q420 90 446 90H606Q640 90 654 118L684 184Q700 196 700 222V292Z" fill="var(--on)"/>
+  <path id="cab" d="M352 176 414 116Q424 106 442 106H600Q628 106 638 126L664 184V262H352Z"/>
+  <path d="M520 106V262" stroke="var(--on)" stroke-width="8"/>
+  <g id="people"></g>
+  <g fill="var(--on)" stroke="var(--field)" stroke-width="8"><circle cx="318" cy="292" r="44"/><circle cx="616" cy="292" r="44"/></g>
+  <g fill="var(--field)"><circle cx="318" cy="292" r="15"/><circle cx="616" cy="292" r="15"/></g>
+  <g id="flow" fill="none" stroke-linecap="butt"></g>
+ </svg>
+ <p id="said" aria-live="polite"></p>
+</div></header>
+
+<style>
+main{display:block}
+.set{padding-block:28px 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px 40px}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:600;padding:0;display:flex;justify-content:space-between;width:100%}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin-top:6px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;font-weight:600;padding:4px;text-align:center}
+.seg label+label span{border-left:2px solid var(--ink)}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-5px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);cursor:pointer}
+button{font:600 16px Overpass,Arial,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:8px;background:none;color:inherit;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+</style>
+<main>
+<section class="in set" aria-label="Settings">
+ <fieldset><legend>Season</legend><div class="seg">
+  <label><input type="radio" name="season" id="winter" checked><span>Winter, heating</span></label>
+  <label><input type="radio" name="season" id="summer"><span>Summer, cooling</span></label></div></fieldset>
+ <fieldset class="cold"><legend>Heater</legend><div class="seg">
+  <label><input type="radio" name="heater" id="electric" checked><span>Plain electric</span></label>
+  <label><input type="radio" name="heater" id="pump"><span>Heat pump</span></label></div></fieldset>
+ <fieldset><legend>People in the car</legend><div class="seg" id="pp"></div></fieldset>
+ <fieldset><legend>Driving</legend><div class="seg">
+  <label><input type="radio" name="road" id="city" checked><span>City, 20 mph</span></label>
+  <label><input type="radio" name="road" id="open"><span>Open road, 48 mph</span></label></div></fieldset>
+ <div><label class="lab" for="recirc">Air recirculated <output id="recirc-v"></output></label><input type="range" id="recirc" min="0" max="95" step="1"></div>
+ <div><label class="lab" for="out">Outside <output id="out-v"></output></label><input type="range" id="out" step="1"></div>
+ <div><label class="lab" for="set">Thermostat <output id="set-v"></output></label><input type="range" id="set" min="16" max="27" step="0.5"></div>
+ <div class="hot"><label class="lab" for="rh">Outside humidity <output id="rh-v"></output></label><input type="range" id="rh" min="10" max="95" step="5"></div>
+ <div class="hot"><label class="lab" for="sun">Sun <output id="sun-v"></output></label><input type="range" id="sun" min="0" max="1000" step="50"></div>
+ <div class="act"><button type="button" id="best">Recirculate up to the CO2 limit</button><button type="button" id="reset">Reset</button></div>
+</section>
+
+<style>
+.res{border-top:2px solid var(--line);padding-block:30px 36px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px 56px}
+@media(max-width:780px){.res{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+.bar i{display:block;height:44px;background:var(--line);border-radius:0 6px 6px 0;transition:width .2s}
+.bar div{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.bar.you i{background:var(--acc)}
+.note{color:var(--soft);margin-top:12px;max-width:60ch}
+dl{margin:12px 0 0}dl div{border-top:1px solid var(--line);padding:11px 0;display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:4px 14px}
+dt{font-weight:600}dd{margin:0}dd b{font-size:20px;font-weight:800}.bad{color:light-dark(#b3141b,#ff8b86)}
+</style>
+<section class="in res">
+ <div><h2 id="bh"></h2><div id="bars"></div><p class="note" id="span"></p></div>
+ <div><h2>Inside the cabin</h2><dl id="facts"></dl></div>
+</section>
+
+<style>
+.trust{background:var(--field);color:var(--on)}.trust .in{padding-block:30px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px 48px}
+.trust h2{grid-column:1/-1}.trust p{max-width:62ch}.trust strong{font-weight:800}
+</style>
+<section class="trust"><div class="in">
+ <h2>Trust the direction, not the exact number</h2>
+ <p><strong>Calculated, then corrected to real vehicles.</strong> With the air fully recirculated, heating used 25% less in a truck cab and 25% to 30% less in a parked Nissan Leaf. Our own calculation said 43%, so winter savings here are scaled down to match. <strong>Summer savings are scaled down too</strong>, to match a Toyota Prius and a Nissan Leaf. Two vehicles each is thin evidence, and computer studies often claim more.</p>
+ <p><strong>Heat needed.</strong> This page uses 80 W per degree in town and 87 W on the open road, measured on two cars once fully warm. At a steady 65 mph they needed 83 to 97 W.</p>
+ <p><strong>Cold weather is worse than shown.</strong> Against lab tests of a BMW i3 in town, this model used 5% too little energy at 2 °C, 16% at −7 °C and 25% at −18 °C. Cold tyres, battery and air are left out. That car very probably had a heat pump, so expect a bigger gap with a plain heater.</p>
+ <p><strong>Summer was closer.</strong> In a hot lab the cooling estimate was within about a third for seven cars, but missed one of two newer cars by nearly half.</p>
+ <p><strong>What it covers.</strong> A cabin already warm or cool, in a car like a 2014 BMW i3 with a full 18.5 kWh battery and the heater you choose. Comfort is the PMV score, which was made for steady rooms and ignores direct sun on your skin.</p>
+</div></section>
+
+<style>
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px 48px;padding-block:30px 40px}.kinds h2{grid-column:1/-1}.kinds h3{margin:0 0 8px;font-size:20px;font-weight:800}.kinds p{margin:0 0 10px;max-width:60ch}
+</style>
+<section class="in kinds">
+ <h2>Which heater does my car have?</h2>
+ <div><h3>Plain electric</h3><p>Works like a kettle: 1 unit of electricity gives 1 unit of heat, at any temperature.</p>
+ <p>Cars we tested: Ford Focus Electric 2013, Chevrolet Spark EV 2015, Mercedes B-Class Electric 2015 (assumed), Chevrolet Bolt 2020. At −7 °C, about an hour in, they used 88 to 112 W of electricity per degree.</p></div>
+ <div><h3>Heat pump, with electric backup</h3><p>Pulls heat in from outside. We use 2.4 units of heat per unit of electricity at 0 °C, 1.6 at −7 °C, and no gain by −18 °C, where the backup does the work. Real cars vary widely.</p>
+ <p>Cars we tested: Nissan Leaf SV 2013, Kia Soul EV 2015, VW e-Golf 2015, BMW i3 2014, Nissan Leaf Plus 2019. At −7 °C, about an hour in, they used 29 to 72 W of electricity per degree. On some models it was an extra, so check your car's specification.</p></div>
+</section>
+<p class="in" style="padding-block:0 28px;font-size:14px;max-width:90ch">This data is from the Downloadable Dynamometer Database and was generated at the Advanced Mobility Technology Laboratory (AMTL) at Argonne National Laboratory under the funding and guidance of the U.S. Department of Energy (DOE). Driving and heating data also from Steinstraeter, Buberger and Trifonov, TU Munich, CC BY 4.0, doi:10.21227/6jr9-5235.</p>
+</main>
+
+<script id="model">
+// A copy of cabin/current.py. tests/test_v07.py checks that both give the same answers.
+const RHO_CP = 1.2 * 1.006, CO2_PERSON = 18.75 / 3600, WATER = 50 / 3600, WALLS = 36;
+const DRIVE = {city: [155.55576836979498, 19.516443233695348], open: [185.4147735491256, 48.248421445404546]};
+const BATTERY = 18500, WINTER_WALLS = {city: 41, open: 48}, SUMMER_SAVING = .46, WINTER_SAVING = .62;
+// Heat per unit of electricity for a heat pump, by outside temperature. Same numbers as cabin/heaters.py.
+const PUMP_T = [-18, -10, -7, 0], PUMP_LOW = [1, .80, 1.09, 1.53], PUMP_HIGH = [1, 1.93, 2.10, 3.33];
+const PUMP = {low: PUMP_LOW, high: PUMP_HIGH, mid: PUMP_LOW.map((a, i) => (a + PUMP_HIGH[i]) / 2)};
+function heatPerUnit(heater, out, which = 'mid') {
+  if (heater !== 'pump') return 1;
+  const y = PUMP[which], i = PUMP_T.findIndex(t => out < t);
+  return i === 0 ? y[0] : i < 0 ? y[3] : y[i - 1] + (y[i] - y[i - 1]) * (out - PUMP_T[i - 1]) / (PUMP_T[i] - PUMP_T[i - 1]);
+}
+const saturation = T => { const p = 610.94 * Math.exp(17.625 * T / (T + 243.04)); return 622 * p / (101325 - p); };
+const humidity = (T, rh) => { const e = saturation(T), p = rh * e * 101325 / (622 + e); return 622 * p / (101325 - p); };
+const dewPoint = w => { const x = Math.log(w * 101325 / (622 + w) / 610.94); return 243.04 * x / (17.625 - x); };
+const glass = (out, air) => out + (air - out) * 0.16; // measured on a Chevrolet Bolt windscreen
+const freshMax = total => (total - WALLS) / RHO_CP;
+const shareForCO2 = (people, limit = 1000) => Math.max(0, 1 - people * CO2_PERSON / ((limit - 420) * 1e-6) / freshMax(75));
+
+function pmv(ta, tr, vel, rh, met, clo) { // ISO 7730
+  const pa = rh * 10 * Math.exp(16.6536 - 4030.183 / (ta + 235)), icl = .155 * clo, m = met * 58.15;
+  const f = icl <= .078 ? 1 + 1.29 * icl : 1.05 + .645 * icl, hf = 12.1 * Math.sqrt(vel), taa = ta + 273, tra = tr + 273;
+  const p1 = icl * f, p2 = p1 * 3.96, p3 = p1 * 100, p4 = p1 * taa, p5 = 308.7 - .028 * m + p2 * (tra / 100) ** 4;
+  let xn = (taa + (35.5 - ta) / (3.5 * (6.45 * icl + .1))) / 100, xf = xn * 2, hc = hf;
+  for (let i = 0; i < 300 && Math.abs(xn - xf) > 1e-6; i++) {
+    xf = (xf + xn) / 2;
+    hc = Math.max(hf, 2.38 * Math.abs(100 * xf - taa) ** .25);
+    xn = (p5 + p4 * hc - p2 * xf ** 4) / (100 + p3 * hc);
+  }
+  const lost = 3.05e-3 * (5733 - 6.99 * m - pa) + Math.max(0, .42 * (m - 58.15)) + 1.7e-5 * m * (5867 - pa)
+    + .0014 * m * (34 - ta) + 3.96 * f * (xn ** 4 - (tra / 100) ** 4) + f * hc * (100 * xn - 273 - ta);
+  return (.303 * Math.exp(-.036 * m) + .028) * (m - lost);
+}
+
+// s: {summer, out, set, rh, sun, people, recirc (0-1), road}. o: the uncertain inputs.
+function run(s, o = {total: 75, scale: 1, aperture: 1, cop: 2.9}) {
+  s = {...s, recirc: Math.min(s.recirc, 1 - 4 / freshMax(75))}; // 4 L/s always leaks in
+  const aired = freshMax(s.summer ? o.total : 75) * (1 - s.recirc); // sets the CO2
+  const fresh = s.summer ? freshMax(o.total) * (1 - SUMMER_SAVING * s.recirc) : freshMax(75) * (1 - WINTER_SAVING * s.recirc) * (o.scale || 1), dT = s.summer ? s.out - s.set : s.set - s.out;
+  const r = {walls: (s.summer ? WALLS : WINTER_WALLS[s.road] * (o.scale || 1)) * dT, fresh: RHO_CP * fresh * dT, moisture: 0, sun: 0, people: 0};
+  let rhIn = .5;
+  if (s.summer) {
+    const w = fresh * 1.2e-3 * (humidity(s.out, s.rh) - humidity(s.set, .5)) + s.people * WATER;
+    Object.assign(r, {moisture: 2450 * Math.max(w, 0), sun: o.aperture * s.sun, people: 75 * s.people});
+  } else {
+    const w = .8 * saturation(s.out) + s.people * WATER / (aired * 1.2e-3);
+    rhIn = Math.min(w / saturation(s.set), 1);
+    r.people = -75 * (s.people - 1); // the measured loss already includes the driver's warmth
+    r.fog = glass(s.out, s.set) - dewPoint(w);
+  }
+  r.load = r.walls + r.fresh + r.moisture + r.sun + r.people;
+  r.power = Math.max(0, s.summer ? r.load / o.cop : r.load / heatPerUnit(s.heater, s.out, o.pump));
+  r.co2 = 420 + s.people * CO2_PERSON / aired * 1e6;
+  const [wh, mph] = DRIVE[s.road];
+  r.miles = BATTERY / (wh + r.power / mph);
+  r.pmv = pmv(s.set, .7 * s.set + .3 * glass(s.out, s.set), .1, 100 * rhIn, 1.2, s.summer ? .5 : 1);
+  return r;
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), body = document.body;
+$('pp').innerHTML = [1, 2, 3, 4].map(n => `<label><input type="radio" name="people" id="p${n}"><span>${n}</span></label>`).join('');
+const START = {winter: {out: 0, set: 22, rh: 50, sun: 850}, summer: {out: 35, set: 22, rh: 45, sun: 850}};
+const FIRST = {season: 'winter', heater: 'electric', road: 'city', people: 1, recirc: 72, winter: {...START.winter}, summer: {...START.summer}};
+const copy = x => JSON.parse(JSON.stringify(x)), KEY = 'cabin-comfort-1';
+let st = copy(FIRST);
+const deg = x => String(x).replace('-', '−') + ' °C', n0 = x => Math.round(x).toLocaleString('en-GB');
+const feel = p => p < -2.5 ? 'cold' : p < -1.5 ? 'cool' : p < -.5 ? 'slightly cool' : p <= .5 ? 'comfortable' : p <= 1.5 ? 'slightly warm' : p <= 2.5 ? 'warm' : 'hot';
+
+function read() {
+  const was = st.season;
+  st.season = $('summer').checked ? 'summer' : 'winter';
+  if (st.season === was) for (const k of ['out', 'set', 'rh', 'sun']) st[st.season][k] = +$(k).value;
+  st.heater = $('pump').checked ? 'pump' : 'electric';
+  st.road = $('open').checked ? 'open' : 'city';
+  st.people = [1, 2, 3, 4].find(n => $('p' + n).checked) || 1;
+  st.recirc = +$('recirc').value;
+}
+function write() {
+  const s = st[st.season], hot = st.season === 'summer';
+  $(st.season).checked = $(st.heater).checked = $(st.road).checked = $('p' + st.people).checked = true;
+  $('recirc').value = st.recirc;
+  $('out').min = hot ? 18 : -20; $('out').max = hot ? 45 : 15;
+  for (const k of ['out', 'set', 'rh', 'sun']) $(k).value = s[k];
+  body.classList.toggle('summer', hot);
+  document.querySelectorAll('.hot').forEach(e => e.hidden = !hot);
+  document.querySelectorAll('.cold').forEach(e => e.hidden = hot);
+}
+function draw() {
+  const v = st[st.season], hot = st.season === 'summer';
+  const s = {summer: hot, out: v.out, set: v.set, rh: v.rh / 100, sun: v.sun, people: st.people, recirc: st.recirc / 100, road: st.road, heater: st.heater};
+  const you = run(s), all = run({...s, recirc: 0}), off = BATTERY / DRIVE[s.road][0];
+  const lim = hot ? [{total: 40, aperture: .7, cop: 3.5}, {total: 97, aperture: 1.5, cop: 2}] : [{scale: .5, pump: 'high'}, {scale: 1.4, pump: 'low'}];
+  const lh = lim.map(o => run(s, o));
+  $('recirc-v').textContent = st.recirc + '%'; $('out-v').textContent = deg(v.out); $('set-v').textContent = deg(v.set);
+  $('rh-v').textContent = v.rh + '%'; $('sun-v').textContent = v.sun + ' W/m²';
+  $('miles').textContent = n0(you.miles); $('where').textContent = s.road === 'city' ? 'in the city' : 'on the open road';
+
+  const gain = Math.round(you.miles) - Math.round(all.miles);
+  $('said').textContent = (you.power ? `${hot ? 'Cooling' : 'Heating'} takes ${n0(you.power)} W and costs ${n0(off) - n0(you.miles)} of ${n0(off)} miles. ${!hot && st.heater === 'pump' ? `The heat pump turns that into ${n0(you.load)} W of heat. ` : ''}` : 'No cooling is needed here. ')
+    + (st.recirc === 0 ? 'All of the air is fresh.' : gain > 0 ? `Recirculating wins back ${gain} ${gain === 1 ? 'mile' : 'miles'}.` : gain < 0 ? `Recirculating loses ${-gain} ${gain === -1 ? 'mile' : 'miles'}: outside air would cool the cabin for free.` : 'Recirculating makes no real difference here.');
+
+  $('cab').setAttribute('fill', hot ? '#8fd3ea' : '#ff9d7a');
+  $('people').innerHTML = [[430, 1], [574, 1], [474, .82], [618, .82]].slice(0, st.people).map(([x, k]) => `<g transform="translate(${x} 262) scale(${k})" fill="#14181c"><circle cy="-88" r="21"/><path d="M-32 0V-34Q-32-60 0-60T32-34V0Z"/></g>`).join('');
+  const w = x => Math.max(4, Math.min(46, Math.abs(x) / 32)), air = you.fresh + you.moisture;
+  const arrow = (d, x, col) => `<path d="${d}" stroke="${col}" stroke-width="${w(x)}" marker-end="url(#tip)"/>`;
+  const flip = (a, b, x) => (hot ? x >= 0 : x < 0) ? `M${b}L${a}` : `M${a}L${b}`;
+  const col = hot ? '#d8232a' : '#ffb199', t = (x, y, a, l) => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none">${l}</text>`;
+  $('flow').innerHTML = arrow(flip('690 150', '800 150', air), air, col) + t(705, 66, 'start', `Fresh air`) + t(705, 104, 'start', n0(Math.abs(air)) + ' W')
+    + arrow(flip('330 150', '220 150', you.walls), you.walls, col) + t(215, 66, 'end', 'Walls, glass') + t(215, 104, 'end', n0(Math.abs(you.walls)) + ' W')
+    + (hot && you.sun ? arrow('M530 18V72', you.sun, '#d8232a') + t(562, 28, 'start', 'Sun ' + n0(you.sun) + ' W') : '');
+
+  $('bh').textContent = s.road === 'city' ? 'Miles on a full battery, in the city' : 'Miles on a full battery, on the open road';
+  $('bars').innerHTML = [['Climate off', off, ''], ['Not recirculating', all.miles, ''], ['Your setting', you.miles, 'you']].map(([l, m, c]) =>
+    `<div class="bar ${c}"><span>${l}</span><div><i style="width:${74 * m / 125}%"></i>${n0(m)}</div></div>`).join('');
+  $('span').textContent = `Your setting could plausibly be anywhere from ${n0(lh[1].miles)} to ${n0(lh[0].miles)} miles, from ${n0(lh[1].power)} W down to ${n0(lh[0].power)} W.`
+    + (!hot && v.out < 0 ? ' Below freezing, expect the lower end or worse.' : '');
+  if (!hot && you.load > 0) {
+    const [wh, mph] = DRIVE[s.road], [lo, hi] = [14, 30].map(k => k * Math.max(0, v.set - v.out) / (wh + run({...s, heater: 'electric', recirc: 0, people: 1}).power / mph));
+    if (hi >= .5) $('span').textContent += ` That is for a car already warm. Starting cold with a plain heater costs about ${lo.toFixed(1)} to ${hi.toFixed(1)} miles more, once per start.`;
+  }
+
+  const stale = you.co2 > 1000.5, facts = [
+    ['CO2', `<b class="${stale ? 'bad' : ''}">${n0(you.co2)} ppm</b> ${you.co2 > 2000 ? 'Very stale. Let more fresh air in.' : stale ? 'Above the 1,000 ppm limit used here.' : 'Within the 1,000 ppm limit used here.'}`],
+    ['Comfort', `<b>${feel(you.pmv)}</b> PMV ${you.pmv.toFixed(1).replace('-', '−')}, where 0 is just right. Assumes ${hot ? 'summer clothes' : 'indoor winter clothes, no coat'}.`],
+    hot ? ['Moisture', `<b>${n0(you.moisture)} W</b> of the cooling goes on drying the air.`]
+        : ['Windows', you.fog < 0 ? '<b class="bad">Likely to fog</b> The windscreen is colder than the dew point of the cabin air.' : `<b>Clear</b> The windscreen is ${you.fog.toFixed(1)} °C above fogging.`],
+    ['CO2 limit', `With ${st.people} ${st.people === 1 ? 'person' : 'people'} you can recirculate up to <b>${Math.floor(100 * shareForCO2(st.people))}%</b>.`]];
+  $('facts').innerHTML = facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+}
+const go = () => { write(); draw(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+addEventListener('input', () => { read(); go(); });
+$('best').onclick = () => { st.recirc = Math.floor(100 * shareForCO2(st.people)); go(); };
+$('reset').onclick = () => { st = copy(FIRST); go(); };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.winter && o.summer) st = {...st, ...o}; } catch {}
+go();
+self.claude?.hot?.snapshot?.(() => st);
+self.claude?.hot?.ready?.(d => { if (d && d.season) { st = {...st, ...d}; go(); } });
+}
+</script>
+</body>
+</html>
