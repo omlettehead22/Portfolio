@@ -357,10 +357,43 @@
       }
     },
     {
-      "id": "pcm-lab",
+      "id": "cabin-comfort",
       "x": 2728,
-      "sprite": "pcm_lab",
-      "draft": true
+      "sprite": "ev_hub",
+      "title": "Cabin Comfort",
+      "figure": {
+        "value": "119 to 75",
+        "label": "miles of city range at 0 °C once a plain electric heater is on, calculated for a BMW i3-sized battery"
+      },
+      "role": "Side project, in progress",
+      "summary": "Heating and cooling the cabin eats into an electric car's range. This project works out how much, and how much comes back if the car reuses its cabin air without letting CO2 build up or the windows mist. The model is in Python and is checked against nine real electric cars. It rebuilds my 2024 undergraduate thesis and is still in progress.",
+      "results": [
+        "At 0 °C, for a driver alone, heating cuts city range from about 119 miles to 75 with a plain electric heater, or 96 with a heat pump. At 35 °C and sunny, cooling cuts it to about 91.",
+        "Reusing cabin air gives back about 7 of those winter miles with a plain heater, or 4 with a heat pump, with CO2 at or below 1000 ppm and the car working the flap itself. A driver pressing the button every ten minutes gets less.",
+        "Most pass marks were set before seeing the result, and the failures are kept in. Passed: heater energy over 23 cold-start trips (16 % error against a 20 % mark), and the heating saved at 50 % recirculation (15 % calculated, 17 % measured on a Chevrolet Bolt). More have failed than passed so far, such as the heating power of a car the model had not seen, 47 % out.",
+        "An earlier version put the heating saved by full recirculation at 43 %. Two real vehicles measured 25–30 %, so the model was corrected to match them. The direction is solid; the exact percentages are not yet.",
+        "Two one-page tools so far: a planner for how long to leave recirculation on, given CO2 and window misting, and a calculator for what any setting costs in range."
+      ],
+      "tools": [
+        "Python",
+        "NumPy",
+        "SciPy",
+        "pandas",
+        "Numba",
+        "pythermalcomfort",
+        "pytest",
+        "JavaScript"
+      ],
+      "links": [
+        {
+          "label": "Data: BMW i3 trips, TU Munich (CC BY 4.0)",
+          "url": "https://doi.org/10.21227/6jr9-5235"
+        },
+        {
+          "label": "Data: dynamometer tests, Argonne National Laboratory (AMTL), funded by the U.S. DOE",
+          "url": "https://www.anl.gov/taps/downloadable-dynamometer-database"
+        }
+      ]
     },
     {
       "id": "cold-station",
@@ -411,9 +444,9 @@
       "draft": true
     },
     {
-      "id": "ev-hub",
+      "id": "pcm-lab",
       "x": 5820,
-      "sprite": "ev_hub",
+      "sprite": "pcm_lab",
       "draft": true
     }
   ]

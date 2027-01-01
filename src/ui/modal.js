@@ -20,6 +20,7 @@ const ART = {
   pcm_lab: "tile_flask",
   hydrogen_plant: "tile_flame",
   cold_station: "tile_snow",
+  ev_hub: "tile_snow", // Cabin Comfort: heating and cooling a car
   workshop: "toolbox", // what I can offer
   sim_centre: "tile_chip",
   library: "tile_star",
