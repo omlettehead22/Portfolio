@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cabin comfort calculator</title>
-<meta name="description" content="Interactive calculator showing what heating or cooling a small electric car costs in driving range. Set the weather, passengers, thermostat and share of recirculated air; a cutaway car shows where heat goes, with CO2, comfort and window fogging. Road-sign look, blue for winter and yellow for summer.">
-<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}.back{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:10px;font-weight:600}.back a{color:inherit;display:inline-flex;align-items:center;min-height:32px}</style>
+<meta name="description" content="Interactive calculator showing what heating or cooling a small electric car costs in driving range. Set the weather, passengers, thermostat and share of recirculated air; a cutaway car shows where heat goes, with CO₂, comfort and window fogging. Road-sign look, blue for winter and yellow for summer.">
+<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-sub2-400-normal.woff2) format('woff2');unicode-range:U+2082}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-sub2-600-normal.woff2) format('woff2');unicode-range:U+2082}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-sub2-800-normal.woff2) format('woff2');unicode-range:U+2082}.back{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:10px;font-weight:600}.back a{color:inherit;display:inline-flex;align-items:center;min-height:32px}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#101418,#f3f4f5);--soft:light-dark(#565e66,#b3bac1);--line:light-dark(#c9ced3,#454b52);--field:#00539f;--on:#fff;--acc:#d8232a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -82,7 +82,7 @@ button:hover{background:var(--ink);color:var(--bg)}
  <div><label class="lab" for="set">Thermostat <output id="set-v"></output></label><input type="range" id="set" min="16" max="27" step="0.5"></div>
  <div class="hot"><label class="lab" for="rh">Outside humidity <output id="rh-v"></output></label><input type="range" id="rh" min="10" max="95" step="5"></div>
  <div class="hot"><label class="lab" for="sun">Sun <output id="sun-v"></output></label><input type="range" id="sun" min="0" max="1000" step="50"></div>
- <div class="act"><button type="button" id="best">Recirculate up to the CO2 limit</button><button type="button" id="reset">Reset</button></div>
+ <div class="act"><button type="button" id="best">Recirculate up to the CO₂ limit</button><button type="button" id="reset">Reset</button></div>
 </section>
 
 <style>
@@ -165,7 +165,7 @@ function pmv(ta, tr, vel, rh, met, clo) { // ISO 7730
 // s: {summer, out, set, rh, sun, people, recirc (0-1), road}. o: the uncertain inputs.
 function run(s, o = {total: 75, scale: 1, aperture: 1, cop: 2.9}) {
   s = {...s, recirc: Math.min(s.recirc, 1 - 4 / freshMax(75))}; // 4 L/s always leaks in
-  const aired = freshMax(s.summer ? o.total : 75) * (1 - s.recirc); // sets the CO2
+  const aired = freshMax(s.summer ? o.total : 75) * (1 - s.recirc); // sets the CO₂
   const fresh = s.summer ? freshMax(o.total) * (1 - SUMMER_SAVING * s.recirc) : freshMax(75) * (1 - WINTER_SAVING * s.recirc) * (o.scale || 1), dT = s.summer ? s.out - s.set : s.set - s.out;
   const r = {walls: (s.summer ? WALLS : WINTER_WALLS[s.road] * (o.scale || 1)) * dT, fresh: RHO_CP * fresh * dT, moisture: 0, sun: 0, people: 0};
   let rhIn = .5;
@@ -252,11 +252,11 @@ function draw() {
   }
 
   const stale = you.co2 > 1000.5, facts = [
-    ['CO2', `<b class="${stale ? 'bad' : ''}">${n0(you.co2)} ppm</b> ${you.co2 > 2000 ? 'Very stale. Let more fresh air in.' : stale ? 'Above the 1,000 ppm limit used here.' : 'Within the 1,000 ppm limit used here.'}`],
+    ['CO₂', `<b class="${stale ? 'bad' : ''}">${n0(you.co2)} ppm</b> ${you.co2 > 2000 ? 'Very stale. Let more fresh air in.' : stale ? 'Above the 1,000 ppm limit used here.' : 'Within the 1,000 ppm limit used here.'}`],
     ['Comfort', `<b>${feel(you.pmv)}</b> PMV ${you.pmv.toFixed(1).replace('-', '−')}, where 0 is just right. Assumes ${hot ? 'summer clothes' : 'indoor winter clothes, no coat'}.`],
     hot ? ['Moisture', `<b>${n0(you.moisture)} W</b> of the cooling goes on drying the air.`]
         : ['Windows', you.fog < 0 ? '<b class="bad">Likely to fog</b> The windscreen is colder than the dew point of the cabin air.' : `<b>Clear</b> The windscreen is ${you.fog.toFixed(1)} °C above fogging.`],
-    ['CO2 limit', `With ${st.people} ${st.people === 1 ? 'person' : 'people'} you can recirculate up to <b>${Math.floor(100 * shareForCO2(st.people))}%</b>.`]];
+    ['CO₂ limit', `With ${st.people} ${st.people === 1 ? 'person' : 'people'} you can recirculate up to <b>${Math.floor(100 * shareForCO2(st.people))}%</b>.`]];
   $('facts').innerHTML = facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
 const go = () => { write(); draw(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };

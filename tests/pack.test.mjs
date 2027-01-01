@@ -63,10 +63,10 @@ test("the prizes are PackTherm's picks, and each is the best of the designs that
 test("the README's figures: picks, and an uncooled pack that can't be charged", () => {
   const light = pickDesign(data, "lightest");
   const energy = pickDesign(data, "energy");
-  assert.equal(massPct(light.mass_pct), "1.8 %");
-  assert.equal(energyPct(light.energy_pct), "0.19 %");
-  assert.equal(massPct(energy.mass_pct), "19.9 %");
-  assert.equal(energyPct(energy.energy_pct), "0.09 %");
+  assert.equal(massPct(light.mass_pct), "1.8%");
+  assert.equal(energyPct(light.energy_pct), "0.19%");
+  assert.equal(massPct(energy.mass_pct), "19.9%");
+  assert.equal(energyPct(energy.energy_pct), "0.09%");
   const sealed = find(data, { topology: "none", filler: "none" });
   assert.equal(verdict(sealed), "fail");
   assert.ok(reasons(sealed).includes("not charged"));

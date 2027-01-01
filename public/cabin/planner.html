@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recirculation planner</title>
-<meta name="description" content="Interactive planner for an electric car's recirculation button. Set the weather, passengers and heater; it says how many minutes in every ten to recirculate while keeping CO2 and window fogging within limits, and compares driving range across strategies. Road-sign look, blue for heating and yellow for cooling.">
-<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}.back{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:10px;font-weight:600}.back a{color:inherit;display:inline-flex;align-items:center;min-height:32px}</style>
+<meta name="description" content="Interactive planner for an electric car's recirculation button. Set the weather, passengers and heater; it says how many minutes in every ten to recirculate while keeping CO₂ and window fogging within limits, and compares driving range across strategies. Road-sign look, blue for heating and yellow for cooling.">
+<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-sub2-400-normal.woff2) format('woff2');unicode-range:U+2082}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-sub2-600-normal.woff2) format('woff2');unicode-range:U+2082}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-sub2-800-normal.woff2) format('woff2');unicode-range:U+2082}.back{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:10px;font-weight:600}.back a{color:inherit;display:inline-flex;align-items:center;min-height:32px}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#101418,#f3f4f5);--soft:light-dark(#565e66,#b3bac1);--line:light-dark(#c9ced3,#454b52);--field:#00539f;--on:#fff;--acc:#d8232a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -70,7 +70,7 @@ button:hover{background:var(--ink);color:var(--bg)}
  <fieldset><legend>Driving</legend><div class="seg">
   <label><input type="radio" name="road" id="city"><span>City, 20 mph</span></label>
   <label><input type="radio" name="road" id="open"><span>Open road, 48 mph</span></label></div></fieldset>
- <fieldset><legend>CO2 limit</legend><div class="seg">
+ <fieldset><legend>CO₂ limit</legend><div class="seg">
   <label><input type="radio" name="limit" id="l1000"><span>Fresh, 1,000 ppm</span></label>
   <label><input type="radio" name="limit" id="l1500"><span>Relaxed, 1,500 ppm</span></label></div></fieldset>
  <fieldset class="cold"><legend>Heater</legend><div class="seg">
@@ -97,7 +97,7 @@ tr.pick i{background:var(--acc)}
 #read{font-weight:600;min-height:3em;margin-top:6px}
 </style>
 <section class="in res"><h2>What each habit gives you</h2>
- <table><thead><tr><th scope="col">Habit</th><th scope="col">Miles on a full battery</th><th scope="col">Highest CO2</th><th scope="col">Windscreen</th></tr></thead><tbody id="rows"></tbody></table>
+ <table><thead><tr><th scope="col">Habit</th><th scope="col">Miles on a full battery</th><th scope="col">Highest CO₂</th><th scope="col">Windscreen</th></tr></thead><tbody id="rows"></tbody></table>
  <p class="note" id="under"></p></section>
 <section class="in res"><h2>Range against recirculation, and where to stop</h2>
  <div id="plot"></div><p id="read"></p></section>
@@ -110,7 +110,7 @@ tr.pick i{background:var(--acc)}
  <h2>What this is based on</h2>
  <p><strong>Calculated, then corrected to real vehicles.</strong> With the air fully recirculated, heating used 25% less in a truck cab and 25% to 30% less in a parked Nissan Leaf. Our own calculation said 43%, so the miles gained here are scaled down to match. Summer is scaled the same way. Two vehicles each is thin evidence.</p>
  <p><strong>Misting is better founded than it was, not proven.</strong> The windscreen temperature comes from a sensor in a real Chevrolet Bolt, in town and at 65 mph, down to −18 °C. The page keeps it 2 °C above the point where mist forms. Nobody watched for mist in those tests. Side and rear windows can be colder, and wet coats or snow add water it does not count. <strong>In rain, do not recirculate:</strong> wet glass runs much colder than this.</p>
- <p><strong>How it decides.</strong> It takes the most recirculation that keeps CO2 under your limit and the windscreen clear, then finds how many whole minutes in every ten a plain on/off button can stay on. Ten minutes is about as often as a driver would bother. Switching faster stops the air going stale between presses, so an automatic system can recirculate more. If that saves under a tenth of a mile, it says not to bother.</p>
+ <p><strong>How it decides.</strong> It takes the most recirculation that keeps CO₂ under your limit and the windscreen clear, then finds how many whole minutes in every ten a plain on/off button can stay on. Ten minutes is about as often as a driver would bother. Switching faster stops the air going stale between presses, so an automatic system can recirculate more. If that saves under a tenth of a mile, it says not to bother.</p>
  <p><strong>What it assumes.</strong> A cabin already warm or cool, 3,000 litres of air, 32 litres of fresh air a second with recirculation off and 4 still leaking in with it on, in a car like a 2014 BMW i3. A small car with a quiet fan needs shorter spells.</p>
  <p><strong>Heat recovery</strong> means a device that warms the incoming air with the outgoing air. Our figure gets back 69% of that heat, as one did in a truck cab at −7 °C, with fresh air for two people. That works out at 21% less heating energy, close to the 20% a car supplier claims for its own.</p>
 </div></section>
@@ -155,7 +155,7 @@ function pmv(ta, tr, vel, rh, met, clo) { // ISO 7730
 // s: {summer, out, set, rh, sun, people, recirc (0-1), road}. o: the uncertain inputs.
 function run(s, o = {total: 75, scale: 1, aperture: 1, cop: 2.9}) {
   s = {...s, recirc: Math.min(s.recirc, 1 - 4 / freshMax(75))}; // 4 L/s always leaks in
-  const aired = freshMax(s.summer ? o.total : 75) * (1 - s.recirc); // sets the CO2
+  const aired = freshMax(s.summer ? o.total : 75) * (1 - s.recirc); // sets the CO₂
   const fresh = s.summer ? freshMax(o.total) * (1 - SUMMER_SAVING * s.recirc) : freshMax(75) * (1 - WINTER_SAVING * s.recirc) * (o.scale || 1), dT = s.summer ? s.out - s.set : s.set - s.out;
   const r = {walls: (s.summer ? WALLS : WINTER_WALLS[s.road] * (o.scale || 1)) * dT, fresh: RHO_CP * fresh * dT, moisture: 0, sun: 0, people: 0};
   let rhIn = .5;
@@ -232,13 +232,13 @@ function draw() {
   $('big').textContent = p.minutes; $('bigu').textContent = (p.minutes === 1 ? 'minute' : 'minutes') + ' in every 10';
   $('strip').innerHTML = Array.from({length: 10}, (_, i) => `<i class="${i < p.minutes ? 'on' : ''}"></i>`).join('');
   const r0 = Math.round, none = r0(by.none.miles), won = r0(by.button.miles) - none, pct = Math.floor(100 * p.share);
-  const why = p.stop === 'fog' ? 'the windscreen would get close to misting' : 'CO2 would pass your limit';
-  $('said').textContent = !p.enough ? `Leave recirculation off and turn the fan up. With ${st.people} ${st.people === 1 ? 'person' : 'people'}, even with recirculation off, ${p.stop === 'fog' ? 'the windscreen is close to misting' : 'CO2 passes your limit'} at the ordinary fan setting.`
+  const why = p.stop === 'fog' ? 'the windscreen would get close to misting' : 'CO₂ would pass your limit';
+  $('said').textContent = !p.enough ? `Leave recirculation off and turn the fan up. With ${st.people} ${st.people === 1 ? 'person' : 'people'}, even with recirculation off, ${p.stop === 'fog' ? 'the windscreen is close to misting' : 'CO₂ passes your limit'} at the ordinary fan setting.`
     : p.stop === 'no gain' ? 'Leave recirculation off. It would save almost nothing in this weather, so keep the air fresh.'
     : p.minutes ? `${won > 0 ? `That gives ${mi(none + won)} on a full battery instead of ${none}.` : 'That saves less than a mile.'} Any longer and ${why}. A car that switched by itself every minute or so could average close to ${pct}% recirculated and reach about ${r0(by.plan.miles)}.`
     : `Leave the button off: even one minute in ten and ${why}. A car that switched by itself every minute or so could average close to ${pct}% recirculated and reach about ${mi(r0(by.plan.miles))} instead of ${none}.`;
   const names = {none: 'Never recirculate', button: p.minutes ? `This plan: ${p.minutes} ${p.minutes === 1 ? 'minute' : 'minutes'} in every 10` : 'This plan: leave it off', plan: `Automatic switching, about ${pct}%`, full: 'Always recirculate', recovery: 'Never recirculate, with heat recovery'};
-  $('rows').innerHTML = p.options.filter(o => !(o.name === 'none' && !p.minutes) && !(o.name === 'plan' && !p.share)).map(o => `<tr class="${o.name === 'button' ? 'pick' : ''}"><th scope="row">${names[o.name]}</th><td class="m"><div><i style="width:${68 * o.miles / 125}%"></i>${n0(o.miles)}</div></td><td data-l="Highest CO2">${o.co2 > st.limit + .5 ? `<span class="bad">${n0(o.co2)} ppm, over your limit</span>` : n0(o.co2) + ' ppm'}</td><td data-l="Windscreen">${windows(o.fog)}</td></tr>`).join('');
+  $('rows').innerHTML = p.options.filter(o => !(o.name === 'none' && !p.minutes) && !(o.name === 'plan' && !p.share)).map(o => `<tr class="${o.name === 'button' ? 'pick' : ''}"><th scope="row">${names[o.name]}</th><td class="m"><div><i style="width:${68 * o.miles / 125}%"></i>${n0(o.miles)}</div></td><td data-l="Highest CO₂">${o.co2 > st.limit + .5 ? `<span class="bad">${n0(o.co2)} ppm, over your limit</span>` : n0(o.co2) + ' ppm'}</td><td data-l="Windscreen">${windows(o.fog)}</td></tr>`).join('');
   $('under').textContent = `With ${hot ? 'cooling' : 'heating'} off, the same car would do ${mi(n0(p.off))} here.` + (hot ? '' : ' Heat recovery is an extra device most cars do not have.');
   curve = Array.from({length: 89}, (_, i) => { const r = Math.min(i / 100, MOST), a = run({...q, summer: hot, recirc: r}); return {i, miles: a.miles, co2: a.co2, fog: hot ? null : a.fog}; });
   plot();
@@ -253,7 +253,7 @@ function plot() {
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<path d="M${L} ${y(v)}H${W - R}" stroke="var(--line)"/><text class="q" x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${v}</text>`;
   for (const v of [0, 20, 40, 60, 80]) g += `<text class="q" x="${x(v)}" y="${H - B + 22}" text-anchor="middle">${v}%</text>`;
   g += `<text class="q" x="${L - 32}" y="16">Miles</text><text class="q" x="${W - R}" y="${H - 6}" text-anchor="end">Share of the air recirculated</text>`;
-  const label = !now.enough ? 'Too little fresh air' : now.stop === 'no gain' ? 'Not worth it' : now.stop === 'fog' ? 'Windscreen may mist' : now.stop === 'co2' ? 'CO2 too high' : '';
+  const label = !now.enough ? 'Too little fresh air' : now.stop === 'no gain' ? 'Not worth it' : now.stop === 'fog' ? 'Windscreen may mist' : now.stop === 'co2' ? 'CO₂ too high' : '';
   const mid = Math.min((x(s) + x(top)) / 2, W - R - 62);
   g += `<text x="${mid}" y="${T - 10}" text-anchor="middle">${label}</text>`;
   if (safe.length > 1) g += `<path d="${line(safe)}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
@@ -262,7 +262,7 @@ function plot() {
   if (hover !== null) { const c = curve[hover]; g += `<path d="M${x(c.i)} ${T}V${H - B}" stroke="var(--ink)"/><circle cx="${x(Math.min(c.i, top))}" cy="${y(c.miles)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`; }
   $('plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Range rises from ${n0(ys[0])} miles with no recirculation to ${n0(ys[88])} at the most possible. The recommended stopping point is ${Math.floor(s)}%.">${g}</svg>`;
   const c = hover === null ? null : curve[hover];
-  $('read').innerHTML = c ? `${c.i}% recirculated: ${c.miles.toFixed(1)} miles, CO2 ${n0(c.co2)} ppm${c.fog === null ? '' : c.fog < 0 ? ', windscreen likely to mist' : `, windscreen ${c.fog.toFixed(1)} °C above misting`}.`
+  $('read').innerHTML = c ? `${c.i}% recirculated: ${c.miles.toFixed(1)} miles, CO₂ ${n0(c.co2)} ppm${c.fog === null ? '' : c.fog < 0 ? ', windscreen likely to mist' : `, windscreen ${c.fog.toFixed(1)} °C above misting`}.`
     : `The red dot, ${Math.floor(s)}%, is the most this page would recirculate. Point at or tap the chart to read any other setting.`;
   $('plot').onpointermove = $('plot').onpointerdown = e => { const b = $('plot').getBoundingClientRect(); hover = Math.max(0, Math.min(88, Math.round((e.clientX - b.left - L) / (W - L - R) * top))); plot(); };
 }

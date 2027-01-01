@@ -111,6 +111,11 @@ p {
   margin: 0 0 1rem;
 }
 
+sub {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
 a {
   color: var(--link);
   text-underline-offset: 0.18em;

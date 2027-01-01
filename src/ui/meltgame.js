@@ -56,7 +56,7 @@ function jar(grams, melted = 0, max = 40) {
   const n = Math.round(grams / STEP);
   const shown = Math.min(n, max);
   const clear = Math.round(melted * shown);
-  return h("div", { class: "ml-jar", role: "img", "aria-label": `${fmtG(grams)} of beads${melted ? `, ${Math.round(melted * 100)} % melted` : ""}` },
+  return h("div", { class: "ml-jar", role: "img", "aria-label": `${fmtG(grams)} of beads${melted ? `, ${Math.round(melted * 100)}% melted` : ""}` },
     // filled from the bottom up; the top ones melt first
     Array.from({ length: max }, (_, i) => {
       const fromTop = i - (max - shown);

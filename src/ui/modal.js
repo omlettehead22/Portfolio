@@ -3,6 +3,7 @@
 // A native <dialog> opened with showModal() keeps keyboard focus inside it and
 // closes on Esc without extra code.
 
+import { keepUnits } from "../units.js";
 import { BASE } from "../base.js";
 
 const $ = (id) => document.getElementById(id);
@@ -49,13 +50,20 @@ const DRAFT = {
   links: [],
 };
 
+// Text as it should be set: numbers keep their units beside them, and the 2 of CO₂ is a real subscript.
+function rich(text) {
+  return keepUnits(text)
+    .split(/(₂)/)
+    .map((part) => (part === "₂" ? Object.assign(document.createElement("sub"), { textContent: "2" }) : part));
+}
+
 function fillList(ul, items, render) {
   // hide the list and its heading when there is nothing to show
   ul.hidden = ul.previousElementSibling.hidden = items.length === 0;
   ul.replaceChildren(
     ...items.map((item) => {
       const li = document.createElement("li");
-      li.append(render(item));
+      li.append(...[render(item)].flat());
       return li;
     })
   );
@@ -98,7 +106,7 @@ export function setupModal({ onOpen, onClose, onGame }) {
       !(project.tools ?? []).some(shown) &&
       !(project.links ?? []).some(isReal);
     const summary = shown(project.summary) ? project.summary : empty ? "More here soon." : "";
-    $("pm-summary").textContent = summary;
+    $("pm-summary").replaceChildren(...rich(summary));
     $("pm-summary").hidden = !summary;
     $("pm-role").textContent = [project.role, shown(project.workRights) && `${project.workRights}.`].filter(Boolean).join(" ");
     $("pm-role").hidden = !shown(project.role);
@@ -112,18 +120,18 @@ export function setupModal({ onOpen, onClose, onGame }) {
       if (shown(offer.detail)) {
         const detail = document.createElement("span");
         detail.className = "detail";
-        detail.textContent = offer.detail;
+        detail.append(...rich(offer.detail));
         box.append(detail);
       }
       if (shown(offer.proof)) {
         const proof = document.createElement("span");
         proof.className = "proof";
-        proof.textContent = `Shown in: ${offer.proof}`;
+        proof.append(...rich(`Shown in: ${offer.proof}`));
         box.append(proof);
       }
       return box;
     });
-    fillList($("pm-results"), (project.results ?? []).filter(shown), (text) => text);
+    fillList($("pm-results"), (project.results ?? []).filter(shown), (text) => rich(text));
     fillList($("pm-tools"), (project.tools ?? []).filter(shown), (text) => text);
     fillList($("pm-links"), (project.links ?? []).filter(isReal), (link) => {
       const a = document.createElement("a");

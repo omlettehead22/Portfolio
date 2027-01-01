@@ -17,7 +17,7 @@
     "summary": "Mechanical engineer with an MSc in Renewable Energy from Cranfield University. I work on battery thermal management, energy storage and energy-systems modelling, and I build open tools in Python and MATLAB to test ideas against real data.",
     "results": [
       "MSc thesis on hybrid PCM battery thermal management, selected for Cranfield's Masters Thesis Archive",
-      "Book chapter published by Springer, on phase-change microbeads for thermal energy storage (Best Paper Award, ICRIDME 2024)",
+      "Conference paper on phase-change microbeads for thermal energy storage, published by Springer (Best Paper Award, ICRIDME 2024)",
       "Co-author of a solid-oxide electrolysis paper in the International Journal of Hydrogen Energy"
     ],
     "tools": [
@@ -33,7 +33,7 @@
       "Battery thermal management",
       "Finite-difference thermal models",
       "Equivalent-circuit cell fitting",
-      "LCOE / NPV"
+      "LCOE and NPV"
     ],
     "links": [
       {
@@ -98,7 +98,7 @@
           "url": "https://github.com/omlettehead22/PackTherm#validation"
         },
         {
-          "label": "Source on GitHub",
+          "label": "Code on GitHub",
           "url": "https://github.com/omlettehead22/PackTherm"
         }
       ]
@@ -128,7 +128,7 @@
           "url": "https://agile-flex-offpeak.onrender.com"
         },
         {
-          "label": "Source on GitHub",
+          "label": "Code on GitHub",
           "url": "https://github.com/omlettehead22/Agile-Flex-Optimiser"
         }
       ],
@@ -144,7 +144,7 @@
       "title": "Kao Data Harlow grid study",
       "figure": { "value": "34.7 MW", "label": "of IT load the campus can run on its 43.5 MVA supply, with no storage" },
       "role": "Independent case study from public data",
-      "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-system tools.",
+      "summary": "An independent study of the Kao Data Harlow data-centre campus, built only from public data. Phase by phase, it sizes the grid connection, battery storage, backup generators and cooling the campus needs, using open-source energy-systems tools.",
       "results": [
         "On its 43.5 MVA supply, the campus can run about 34.7 MW of IT with no storage (range 33.6–37.2 MW), so the published estimate of 34.4 MW holds.",
         "Phase 3 (about 71 MW of IT) needs 72.5–79 MVA: more than the campus circuits' 46 MVA N-1 capacity and the room left at Harlow West Grid. That is a grid problem, not a storage problem.",
@@ -181,19 +181,19 @@
           "proof": "MSc thesis; PackTherm, with a median error of 0.65 K over 48 blind tests on a commercial cell."
         },
         {
-          "title": "Energy-system and storage optimisation",
+          "title": "Energy-systems and storage optimisation",
           "detail": "Size grid connections, batteries, generators and cooling, or schedule flexible loads, with linear and mixed-integer optimisation.",
-          "proof": "The Kao Harlow study (an hour-by-hour PyPSA model over a year, cross-checked in Pyomo); the Agile Flex Optimiser (a 40% lower bill on real Agile prices)."
+          "proof": "The Kao Data Harlow study (an hour-by-hour PyPSA model over a year, cross-checked in Pyomo); the Agile Flex Optimiser (a 40% lower bill on real Agile prices)."
         },
         {
           "title": "Engineering software other people can use",
           "detail": "Turn a model into a tested tool: command line, library, API and web app, with continuous integration.",
-          "proof": "PackTherm: 300+ tests in CI, built with Python, FastAPI, React, Docker and GitHub Actions."
+          "proof": "PackTherm: over 300 tests in CI, built with Python, FastAPI, React, Docker and GitHub Actions."
         },
         {
           "title": "Techno-economic assessment",
           "detail": "Work out what a design costs and earns: CAPEX, LCOE, NPV and payback, and what extra capacity is worth.",
-          "proof": "A 100 MW floating PV plant with a 100 MW / 400 MWh battery in SAM; in the Kao Harlow study, extra grid capacity valued at £157k per MW-year."
+          "proof": "A 100 MW floating PV plant with a 100 MW / 400 MWh battery in SAM; in the Kao Data Harlow study, extra grid capacity valued at £157k per MW-year."
         },
         {
           "title": "Simulation: CFD and modal analysis",
@@ -208,7 +208,7 @@
         {
           "title": "Checking my own numbers",
           "detail": "Verify results before anyone relies on them: convergence and energy-balance checks, blind validation, and cross-checks between models.",
-          "proof": "Thesis energy-balance error as low as 0.0007%; the Kao Harlow PyPSA and Pyomo models agree to 0.0%."
+          "proof": "Thesis energy-balance error as low as 0.0007%; the Kao Data Harlow PyPSA and Pyomo models agree to 0.0%."
         }
       ],
       "results": [],
@@ -252,17 +252,17 @@
           "year": "2026",
           "doi": "10.1007/978-981-95-8868-8_9",
       "game": { "id": "melt-timing", "label": "Play: Melt timing" },
-      "figure": { "value": "Best Paper", "label": "award at ICRIDME 2024, for the microbeads chapter" },
+      "figure": { "value": "Best Paper", "label": "award at ICRIDME 2024, for the microbeads paper" },
           "url": "https://link.springer.com/chapter/10.1007/978-981-95-8868-8_9",
-          "summary": "Palmitic acid, a phase change material, sealed inside calcium alginate shells by in-situ gelation of sodium alginate with calcium chloride, then characterised with FESEM, EDX, FTIR, XRD, DSC and TGA.",
+          "summary": "Palmitic acid, a phase-change material, sealed inside calcium alginate shells by in-situ gelation of sodium alginate with calcium chloride, then characterised with FESEM, EDX, FTIR, XRD, DSC and TGA.",
           "findings": [
-            "Near-spherical beads, 700–1200 μm across.",
+            "Near-spherical beads, 700–1,200 μm across.",
             "Melting enthalpy of about 80 J/g at a melting point of 56 °C (DSC).",
             "Good thermal stability under TGA."
           ]
         },
         {
-          "title": "Physics-Informed Cascade Neural Network for Reliable Prediction of CO2/H2O Co-Electrolysis in SOEC",
+          "title": "Physics-Informed Cascade Neural Network for Reliable Prediction of CO₂/H₂O Co-Electrolysis in SOEC",
           "authors": [
             "Muwang Cao",
             "Nikhil Kumar Chidem",
@@ -278,7 +278,7 @@
           "year": "2026",
           "doi": "10.1016/j.ijhydene.2026.158778",
           "url": "https://www.sciencedirect.com/science/article/pii/S0360319926054169",
-          "summary": "A neural network for predicting how a solid oxide electrolysis cell performs when it splits steam and CO2 together into syngas. Its outputs feed into each other in the order the chemistry happens, the training balances outputs of very different sizes automatically, and a physics-based part keeps predictions within mass and energy conservation while learning hidden losses.",
+          "summary": "A neural network for predicting how a solid oxide electrolysis cell performs when it splits steam and CO₂ together into syngas. Its outputs feed into each other in the order the chemistry happens, the training balances outputs of very different sizes automatically, and a physics-based part keeps predictions within mass and energy conservation while learning hidden losses.",
           "findings": [
             "Over 99% prediction accuracy, ahead of ANN, CNN, cascade-forward and PINN models, checked against independent experiments.",
             "Estimates Faradaic efficiency and non-ideal heat loss that are not measured directly.",
@@ -294,17 +294,17 @@
       "kind": "story",
       "title": "My story and CV",
       "role": "Looking for entry-level roles in battery and energy storage and energy-systems modelling. UK-based, open to Europe and the US.", "workRights": "UK Graduate visa until 23 December 2028: no sponsorship needed",
-      "summary": "An energy-management elective in my third year at BITS Pilani led to a project on thermal energy storage in micro-beads, which became my first conference paper. That took me to Cranfield for an MSc in Renewable Energy, and towards battery and energy storage, where I want to build things that make clean energy work.",
+      "summary": "An energy-management elective in my third year at BITS Pilani led to a project on thermal energy storage in microbeads, which became my first conference paper. That took me to Cranfield for an MSc in Renewable Energy, and towards battery and energy storage, where I want to build things that make clean energy work.",
       "results": [
         "BE (Hons) Mechanical Engineering, BITS Pilani Hyderabad (2024)",
-        "First conference paper, on micro-bead thermal storage",
+        "First conference paper, on microbead thermal storage",
         "MSc Renewable Energy, Cranfield University, with merit (2026)"
       ],
       "tools": [
         "Python (NumPy, SciPy, pandas)",
         "MATLAB",
         "FastAPI",
-        "React / TypeScript",
+        "React and TypeScript",
         "Git and GitHub Actions",
         "Docker",
         "ANSYS Fluent",
@@ -366,10 +366,10 @@
         "label": "miles of city range when a plain electric heater runs at 0 °C, calculated for a BMW i3-sized battery"
       },
       "role": "Side project, in progress",
-      "summary": "Heating and cooling the cabin eats into an electric car's range. This project works out how much, and how much comes back if the car reuses its cabin air without letting CO2 build up or the windows mist. The model is in Python and is checked against nine real electric cars. It is a rebuild of my 2024 undergraduate thesis, and still in progress.",
+      "summary": "Heating and cooling the cabin eats into an electric car's range. This project works out how much, and how much comes back if the car reuses its cabin air without letting CO₂ build up or the windows mist. The model is in Python and is checked against nine real electric cars. It is a rebuild of my 2024 undergraduate thesis, and still in progress.",
       "results": [
         "At 0 °C, for a driver alone, heating cuts city range from about 119 miles to 75 with a plain electric heater, or to 96 with a heat pump. At 35 °C and sunny, cooling cuts it to about 91.",
-        "Recirculating cabin air gives back about 7 of those winter miles with a plain heater, or 4 with a heat pump, while CO2 stays at or below 1000 ppm. That takes a car that works the flap by itself; a driver pressing the button every ten minutes gets less.",
+        "Recirculating cabin air gives back about 7 of those winter miles with a plain heater, or 4 with a heat pump, while CO₂ stays at or below 1,000 ppm. That takes a car that works the flap by itself; a driver pressing the button every ten minutes gets less.",
         "Tested against real cars, with most pass marks set beforehand and every failure kept in. More checks have failed than passed so far: heater energy over 23 cold-start trips passed (16% error, 20% allowed), but the heating power of a car the model had not seen was 47% out.",
         "An earlier version put the heating saved by full recirculation at 43%. Two real vehicles measured 25–30%, so the model was corrected. At 50% recirculation it now gives 15%, against 17% measured on a Chevrolet Bolt. The direction is solid; the exact percentages are not yet."
       ],
@@ -391,6 +391,10 @@
         {
           "label": "Try the range calculator",
           "url": "cabin/calculator.html"
+        },
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/omlettehead22/Cabin-Comfort"
         },
         {
           "label": "Data: BMW i3 trips, TU Munich (CC BY 4.0)",
