@@ -75,8 +75,8 @@ export function describe(d) {
 }
 
 // Percents as PackTherm's README writes them: mass to one place, energy to two.
-export const massPct = (x) => `${x.toFixed(1)} %`;
-export const energyPct = (x) => `${x.toFixed(2)} %`;
+export const massPct = (x) => `${x.toFixed(1)}%`;
+export const energyPct = (x) => `${x.toFixed(2)}%`;
 export const degC = (x) => `${x.toFixed(1)} °C`;
 export const hm = (min) => {
   const m = Math.round(min);

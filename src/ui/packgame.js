@@ -91,9 +91,9 @@ function tradeChart(data, mine) {
   const parts = [`<rect class="pk-bg" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}"/>`];
   for (const e of [0.05, 0.1, 0.5, 1, 5, 10]) {
     if (Math.log10(e) > hi) continue;
-    parts.push(`<line class="pk-grid" x1="${L}" x2="${W - R}" y1="${y(e)}" y2="${y(e)}"/>`, `<text class="pk-ylab" x="${L - 5}" y="${y(e) + 3}">${e} %</text>`);
+    parts.push(`<line class="pk-grid" x1="${L}" x2="${W - R}" y1="${y(e)}" y2="${y(e)}"/>`, `<text class="pk-ylab" x="${L - 5}" y="${y(e) + 3}">${e}%</text>`);
   }
-  for (let m = 0; m <= xMax; m += 5) parts.push(`<text class="pk-xlab" x="${x(m)}" y="${H - B + 14}">${m} %</text>`);
+  for (let m = 0; m <= xMax; m += 5) parts.push(`<text class="pk-xlab" x="${x(m)}" y="${H - B + 14}">${m}%</text>`);
   parts.push(`<text class="pk-axis" x="${(L + W - R) / 2}" y="${H - 3}">mass added to the pack →</text>`);
   parts.push(`<text class="pk-axis" transform="translate(11 ${(T + H - B) / 2}) rotate(-90)">energy to run it →</text>`);
   for (const d of ds) {
@@ -313,7 +313,7 @@ export function setupPackGame({ onOpen, onClose }) {
         ? "Not ready in time: RT31 melts at 31 °C, below today's air, so only the cooling can freeze it again, and it hadn't within 3 hours."
         : d.filler === "none" ? "Not ready in time: it was still hot 3 hours after the charge."
         : "Not ready in time: it hadn't cooled down, and its wax frozen again, within 3 hours.");
-      else if (r === "not charged") out.push(`The charger wouldn't charge it: the cells stayed too hot to charge, and ${Math.round(d.charge_left_pct)} % of the charge never went in.`);
+      else if (r === "not charged") out.push(`The charger wouldn't charge it: the cells stayed too hot to charge, and ${Math.round(d.charge_left_pct)}% of the charge never went in.`);
       else out.push(`It fails PackTherm's "${r}" check.`);
     }
     return out;

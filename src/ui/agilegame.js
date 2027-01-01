@@ -184,7 +184,7 @@ export function setupAgileGame({ onOpen, onClose }) {
         title: "What this does in real life",
         body: () => [
           para("Smart chargers and apps already do this: you say when you need the car, and software picks the cheap half-hours for you."),
-          para(`That's what my Agile Flex Optimiser does, over a whole year of real prices and with a home battery as well. It cut the household's bill by 40% (£3,591 to £2,142) and moved 3,055 kWh out of the 16:00 to 19:00 peak, when the grid is at its busiest. The household's emissions fell by 22%.`),
+          para(`That's what my Agile Flex Optimiser does, over a whole year of real prices and with a home battery as well. It cut the household's bill by 40% (£3,591 to £2,142) and moved 3,055 kWh out of the 16:00–19:00 peak, when the grid is at its busiest. The household's emissions fell by 22%.`),
         ],
       },
     ];

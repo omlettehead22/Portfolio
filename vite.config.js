@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { keepUnits } from "./src/units.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -8,6 +9,14 @@ const atlasFile = resolve(root, "public/assets/buildings.json");
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Body text as it should be set: a number keeps its unit on the same line, and the 2 of CO₂ is a real
+// subscript (the page's fonts have no ₂). Only between tags: attributes and scripts are left alone.
+const typeset = (html) =>
+  html
+    .split(/(<(?:head|script|svg)[\s>][\s\S]*?<\/(?:head|script|svg)>)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/>([^<]+)</g, (_, text) => `>${keepUnits(text).replace(/₂/g, "<sub>2</sub>")}<`)))
+    .join("");
 
 const list = (items, render) => items.map((i) => `<li>${render(i)}</li>`).join("");
 
@@ -116,7 +125,7 @@ function landingFigures(projects) {
   for (const p of projects) {
     if (p.draft) continue;
     if (p.figure && !p.kind) rows.push({ ...p.figure, from: p.title, to: `#work-${p.id}` });
-    for (const paper of p.papers ?? []) if (paper.figure) rows.push({ ...paper.figure, from: "Microbeads chapter", to: "#papers" });
+    for (const paper of p.papers ?? []) if (paper.figure) rows.push({ ...paper.figure, from: "Microbeads paper", to: "#papers" });
   }
   if (!rows.length) return "";
   return `<table class="figures">
@@ -359,6 +368,7 @@ function projectsHtml() {
         if (path === "") {
           const clash = [...out.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => gameIds.includes(id));
           if (clash.length) throw new Error(`index.html: ids ${clash.join(", ")} are also building or game ids, which open the game`);
+          return typeset(out);
         }
         return out;
       },

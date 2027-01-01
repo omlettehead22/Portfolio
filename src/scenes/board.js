@@ -168,11 +168,11 @@ export default class EnergyBoard {
   // What the board says in full, in the bubble when the player is close.
   say() {
     const d = this.data;
-    if (!d) return "Live grid board: fetching today's figures...";
+    if (!d) return "Live grid board: fetching today's figures…";
     const parts = [];
     parts.push(
       d.carbon
-        ? `Live: Britain's grid is at ${Math.round(d.carbon.value)} gCO2/kWh (${d.carbon.index})${d.wind ? `, ${Math.round(d.wind.percent)}% from wind` : ""}.`
+        ? `Live: Britain's grid is at ${Math.round(d.carbon.value)} g of CO₂ per kWh (${d.carbon.index})${d.wind ? `, ${Math.round(d.wind.percent)}% from wind` : ""}.`
         : "The grid's carbon figures couldn't be reached just now."
     );
     const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

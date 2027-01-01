@@ -746,6 +746,33 @@ body:not(.touch) .touch-only {
    Minecraft-style pixel font, used for the publications book. Latin subset. */
 @font-face {
   font-family: "Monocraft";
+  src: url("/fonts/monocraft-sub2-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2082; /* the ₂ of CO₂ */
+}
+
+@font-face {
+  font-family: "Monocraft";
+  src: url("/fonts/monocraft-sub2-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2082; /* the ₂ of CO₂ */
+}
+
+@font-face {
+  font-family: "Monocraft";
+  src: url("/fonts/monocraft-sub2-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+2082; /* the ₂ of CO₂ */
+}
+
+@font-face {
+  font-family: "Monocraft";
   src: url("/fonts/monocraft-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
@@ -2476,4 +2503,10 @@ button.ag-bar:focus-visible {
 }
 .bk-playrow[hidden] {
   display: none;
+}
+
+/* the 2 of CO₂ */
+#project-modal sub {
+  font-size: 0.7em;
+  line-height: 0;
 }
